@@ -1,0 +1,6 @@
+.dashboard-password
+*.password
+x-growth-radar-live.json
+*.plain.json
+preview/
+node_modules/

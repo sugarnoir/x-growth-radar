@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>X Growth Radar</title>
+<style>
+:root{--bg:#070d1a;--card:#121a2b;--fg:#f1f5f9;--mut:#94a3b8;--bd:#243044;--ac:#10b981}
+*{box-sizing:border-box}html,body{margin:0;min-height:100vh}
+body{display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;padding:16px}
+form{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:26px 24px;width:min(400px,94vw);box-shadow:0 10px 40px rgba(0,0,0,.35)}
+h1{font-size:22px;margin:0 0 4px}.s{color:var(--mut);font-size:13px;margin:0 0 18px}
+label.p{font-size:13px;color:#cbd5e1;display:block;margin-bottom:6px}
+input[type=password]{width:100%;padding:10px 12px;min-height:44px;border-radius:10px;border:1px solid #cbd5e1;background:#0b1322;color:var(--fg);font-size:16px}
+input[type=password]:focus{outline:3px solid #60a5fa;outline-offset:1px}
+label.r{font-size:14px;display:flex;gap:8px;align-items:center;margin:14px 0;cursor:pointer}label.r input{width:18px;height:18px;accent-color:#2563eb}
+button{min-height:40px;padding:8px 18px;border-radius:999px;border:1px solid #0f7a5a;background:#0d3b2e;color:#6ee7b7;font-size:14px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.15)}button:focus-visible{outline:3px solid #60a5fa;outline-offset:2px}
+button.g{background:transparent;color:var(--mut);border-color:var(--bd);margin-left:8px;font-weight:600;font-size:13px}
+#err{color:#fb923c;font-size:13px;min-height:1.3em;margin-top:10px}
+</style></head>
+<body>
+<form id="f" autocomplete="on">
+<h1>X Growth Radar</h1>
+<p class="s">伸びる垢・投稿・タグの観測ダッシュボード</p>
+<p class="s" style="margin-bottom:14px">閲覧するにはパスワードを入力してください。</p>
+<label class="p" for="pw">パスワード</label>
+<input type="password" id="pw" autocomplete="current-password" autofocus>
+<label class="r"><input type="checkbox" id="rem" checked> この端末で記憶</label>
+<div><button type="submit" id="go">ロック解除</button><button type="button" class="g" id="lo" hidden>この端末の記憶を消す</button></div>
+<div id="err" role="status" aria-live="polite"></div>
+</form>
+<script>
+var P=/*__PAYLOAD__*/null;
+function b64(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function ub64(u){var s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+var LK='xgr_k_'+P.s,SK='xgr_s_'+P.s;
+var err=document.getElementById('err'),lo=document.getElementById('lo'),go=document.getElementById('go');
+async function gunzip(buf){if(typeof DecompressionStream!=='function')throw new Error('unsupported');
+ var ds=new DecompressionStream('gzip');var w=ds.writable.getWriter();w.write(new Uint8Array(buf));w.close();
+ return await new Response(ds.readable).arrayBuffer()}
+async function dec(key){var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},key,b64(P.c));
+ var raw=P.z?await gunzip(pt):pt;return new TextDecoder().decode(raw)}
+function show(html){var doc=new DOMParser().parseFromString(html,'text/html');
+ var root=document.importNode(doc.documentElement,true);document.replaceChild(root,document.documentElement);
+ var ss=root.querySelectorAll('script');for(var i=0;i<ss.length;i++){var o=ss[i],n=document.createElement('script');
+  for(var j=0;j<o.attributes.length;j++)n.setAttribute(o.attributes[j].name,o.attributes[j].value);n.textContent=o.textContent;o.parentNode.replaceChild(n,o)}}
+async function derive(pw){var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:b64(P.s),iterations:P.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},true,['decrypt'])}
+function clearSaved(){try{localStorage.removeItem(LK)}catch(e){}try{sessionStorage.removeItem(SK)}catch(e){}}
+function keepTab(raw){try{sessionStorage.setItem(SK,ub64(raw))}catch(e){}}
+function unhide(){document.documentElement.style.visibility=''}
+try{if(localStorage.getItem(LK))lo.hidden=false}catch(e){}
+lo.addEventListener('click',function(){clearSaved();lo.hidden=true;err.textContent='この端末に保存した記憶を消しました'});
+try{if(sessionStorage.getItem(SK)||localStorage.getItem(LK))document.documentElement.style.visibility='hidden'}catch(e){}
+async function tryKey(raw){var key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);return await dec(key)}
+function isWrong(e){return e&&e.name==='OperationError'}
+(async function(){
+ var ks=null;try{ks=sessionStorage.getItem(SK)}catch(e){}
+ if(ks){try{var h1=await tryKey(b64(ks));show(h1);return}catch(e){if(isWrong(e)){try{sessionStorage.removeItem(SK)}catch(_){}}}}
+ var k=null;try{k=localStorage.getItem(LK)}catch(e){}
+ if(k){try{var h2=await tryKey(b64(k));keepTab(b64(k));show(h2);return}catch(e){if(isWrong(e))clearSaved()}}
+ unhide();
+})();
+document.getElementById('f').addEventListener('submit',async function(ev){ev.preventDefault();
+ if(!window.crypto||!crypto.subtle){err.textContent='このブラウザでは開けません（HTTPS で開いてください）';return}
+ err.textContent='確認中…';go.disabled=true;
+ try{var key=await derive(document.getElementById('pw').value);var html=await dec(key);
+  var rawk=new Uint8Array(await crypto.subtle.exportKey('raw',key));keepTab(rawk);
+  if(document.getElementById('rem').checked){try{localStorage.setItem(LK,ub64(rawk))}catch(_){}}else{try{localStorage.removeItem(LK)}catch(_){}}
+  show(html)}
+ catch(e){go.disabled=false;err.textContent=(e&&e.message==='unsupported')?'このブラウザは古いため開けません。最新のブラウザでお試しください':'パスワードが違います'}});
+</script></body></html>

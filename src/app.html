@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<title>X Growth Radar</title>
+<style>
+:root{--bg:#070d1a;--card:#111a2c;--card2:#16213a;--fg:#eef2f8;--mut:#8fa0b8;--bd:#22304a;--ac:#34d399;--acbg:#0f3b2e;--blue:#60a5fa;--org:#fb923c}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;background:var(--bg);color:var(--fg)}
+body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1440px;margin:0 auto;padding:16px 18px 60px}
+header.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
+h1{font-size:24px;margin:0}.sub{color:var(--mut);font-size:13px;margin-top:2px}
+.meta{color:var(--mut);font-size:12.5px;margin-top:6px}.meta b{color:#cbd5e1;font-weight:600}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:13px;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.2)}
+.btn.ok{background:var(--acbg);border-color:#0f7a5a;color:#6ee7b7}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;padding-bottom:12px;border-bottom:1px solid var(--bd)}
+.tab{min-height:36px;padding:6px 16px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:#cbd5e1;font-size:13.5px;font-weight:600;cursor:pointer}
+.tab.on{background:var(--acbg);border-color:#0f7a5a;color:#6ee7b7}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}
+.kpi .l{color:var(--mut);font-size:12.5px;font-weight:600}.kpi .v{font-size:28px;white-space:nowrap;font-weight:800;margin-top:4px;letter-spacing:.5px}
+.kpi .n{color:var(--mut);font-size:11.5px}
+.grid{display:grid;gap:12px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:2fr 1fr}
+.panel{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;min-width:0}
+.panel h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel h2 small{color:var(--mut);font-weight:500;font-size:12px}
+.rank{list-style:none;margin:0;padding:0}.rank li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--bd);font-size:13.5px}
+.rank li:first-child{border-top:0}.rank .r{color:var(--mut);margin-right:4px}.rank .val{font-weight:700;white-space:nowrap}
+.bar{height:8px;background:#1d2a44;border-radius:99px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#34d399);border-radius:99px}
+.tblwrap{overflow:auto;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12.5px;white-space:nowrap;position:sticky;top:0;background:var(--card)}
+th.s{cursor:pointer}th.s:hover{color:var(--fg)}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.uname{font-weight:700;color:var(--fg)}.dname{color:var(--mut);font-size:12px}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;border:1px solid var(--bd);color:#cbd5e1;margin:1px 2px 1px 0;white-space:nowrap}
+.pill.g{background:var(--acbg);border-color:#0f7a5a;color:#6ee7b7}.pill.o{border-color:#9a4a12;color:var(--org)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input[type=search],select{min-height:38px;padding:6px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--card2);color:var(--fg);font-size:14px}
+input[type=search]{min-width:220px;flex:1}
+.txt{white-space:pre-wrap;word-break:break-word;max-width:520px;min-width:240px}
+.muted{color:var(--mut)}.small{font-size:12px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:28px}.spark i{width:7px;background:#3b82f6;border-radius:2px 2px 0 0;opacity:.85}.spark i:last-child{background:#34d399}
+.note{color:var(--mut);font-size:12px;margin-top:8px}
+.empty{color:var(--mut);padding:20px;text-align:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f3b2e;border:1px solid #0f7a5a;color:#d1fae5;padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:9}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
+@media (max-width:640px){.wrap{padding:12px 10px 50px}h1{font-size:21px}.kpis{grid-template-columns:repeat(2,1fr);gap:8px}.kpi{padding:10px 12px}.kpi .v{font-size:24px}input[type=search]{min-width:0;width:100%}.txt{min-width:200px}}
+</style></head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div><h1>X Growth Radar</h1><div class="sub">伸びる垢・投稿・タグの観測ダッシュボード</div><div class="meta" id="meta"></div></div>
+ <div class="acts">
+  <span class="btn ok" id="srcBadge">🔒 暗号化データ（GitHub Pages）</span>
+  <label class="btn" for="imp">JSON取り込み</label><input type="file" id="imp" accept="application/json,.json" hidden>
+  <button class="btn" id="resetImp" hidden>取り込みを戻す</button>
+  <button class="btn" id="lockBtn" title="記憶を消してロックします">🔒 ロック</button>
+ </div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="main"></main>
+</div>
+<div class="toast" id="toast"></div>
+<script id="xgr-data" type="application/json">/*__DATA__*/</script>
+<script>
+(function(){
+var ORIG=JSON.parse(document.getElementById('xgr-data').textContent);
+var D=ORIG, imported=false;
+var TABS=[['overview','概要'],['tags','タグ'],['posts','投稿'],['accounts','垢'],['reposts','リポスト']];
+var state={tab:'overview',pq:'',ptag:'',psort:'impressions',aq:'',atag:'',asort:'followersCount',tq:'',tsort:'counts7d'};
+var $=function(id){return document.getElementById(id)};
+function unent(s){return String(s==null?'':s).replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&')}
+function esc(s){s=unent(s);return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(n){return (n==null||isNaN(n))?'—':Number(n).toLocaleString('ja-JP')}
+function jst(iso,withYear){if(!iso)return '—';var d=new Date(iso);if(isNaN(d))return '—';
+ var o={timeZone:'Asia/Tokyo',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false};if(withYear)o.year='numeric';
+ return new Intl.DateTimeFormat('ja-JP',o).format(d).replace(/\//g,'/')}
+function xuser(u){return 'https://x.com/'+encodeURIComponent(u)}
+function xpost(u,id){return 'https://x.com/'+encodeURIComponent(u)+'/status/'+encodeURIComponent(id)}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display='none'},3500)}
+
+// ---- derived model ----
+var M;
+function build(){
+ var accBy={};(D.accounts||[]).forEach(function(a){accBy[String(a.username).toLowerCase()]=a});
+ var posts=(D.posts||[]).map(function(p){var a=accBy[String(p.authorUsername).toLowerCase()];var f=a?a.followersCount:null;
+  var eng=(p.likes||0)+(p.retweets||0)+(p.replies||0)+(p.quotes||0)+(p.bookmarks||0);
+  return Object.assign({},p,{author:a||null,followers:f,eng:eng,er:p.impressions>0?eng/p.impressions:0,mult:(f&&f>0)?p.impressions/f:0})});
+ var postBy={};posts.forEach(function(p){postBy[p.xPostId]=p});
+ var cnt={};posts.forEach(function(p){var k=String(p.authorUsername).toLowerCase();cnt[k]=(cnt[k]||0)+1});
+ var tagsOf={};posts.forEach(function(p){var k=String(p.authorUsername).toLowerCase();var s=tagsOf[k]||(tagsOf[k]={});(p.hashtags||[]).forEach(function(h){s[h]=1})});
+ var accounts=(D.accounts||[]).map(function(a){var k=String(a.username).toLowerCase();return Object.assign({},a,{postCount:cnt[k]||0,tags:Object.keys(tagsOf[k]||{})})});
+ var reposts=(D.reposts||[]).map(function(r){return Object.assign({},r,{post:postBy[r.xPostId]||null})});
+ var tags=(D.tags||[]).slice();
+ M={posts:posts,accounts:accounts,reposts:reposts,tags:tags};
+}
+function dayLabels(){var s=new Date(D.syncedAt||Date.now());var out=[];var n=(M.tags[0]&&M.tags[0].dailyCounts||[]).length||7;
+ for(var i=n-1;i>=0;i--){var d=new Date(s.getTime()-i*864e5);out.push(new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric'}).format(d))}return out}
+
+function renderMeta(){
+ $('meta').innerHTML='データ取得 <b>'+esc(jst(D.syncedAt,true))+' JST</b>　観測タグ <b>'+M.tags.length+'</b>　追跡アカウント <b>'+M.accounts.length+'</b>　投稿 <b>'+M.posts.length+'</b>　リポスト <b>'+M.reposts.length+'</b>'+(imported?'　<span class="pill o">取り込みデータ表示中</span>':'');
+ $('srcBadge').textContent=imported?'📂 取り込みデータ（このブラウザのみ）':'🔒 暗号化データ（GitHub Pages）';
+ $('resetImp').hidden=!imported;
+}
+function renderTabs(){$('tabs').innerHTML=TABS.map(function(t){return '<button class="tab'+(state.tab===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')}
+
+function tagBars(limit){var tags=M.tags.slice().sort(function(a,b){return b.counts7d-a.counts7d});var max=Math.max.apply(null,tags.map(function(t){return t.counts7d}).concat([1]));
+ return tags.slice(0,limit||tags.length).map(function(t,i){return '<li style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span><span class="r">'+(i+1)+'.</span>'+esc(t.name)+' <span class="pill">'+esc(t.category||'')+'</span></span><span class="val">'+num(t.counts7d)+'</span></div><div class="bar"><i style="width:'+(t.counts7d/max*100).toFixed(1)+'%"></i></div></li>'}).join('')}
+
+function postRow(p,i){return '<li><span style="min-width:0"><span class="r">'+(i+1)+'.</span><a href="'+xuser(p.authorUsername)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a> <span class="muted small">'+esc((p.text||'').replace(/\s+/g,' ').slice(0,40))+'</span></span><span class="val"><a href="'+xpost(p.authorUsername,p.xPostId)+'" target="_blank" rel="noopener noreferrer">'+num(p.impressions)+' 表示</a></span></li>'}
+
+function overview(){
+ var sum7=M.tags.reduce(function(s,t){return s+ (t.counts7d||0)},0);
+ var alive=M.accounts.filter(function(a){return a.status==='生存'}).length;
+ var topImp=M.posts.slice().sort(function(a,b){return b.impressions-a.impressions}).slice(0,6);
+ var lowF=M.posts.filter(function(p){return p.followers!=null}).slice().sort(function(a,b){return b.mult-a.mult}).slice(0,6);
+ var topEng=M.posts.filter(function(p){return p.impressions>=100}).slice().sort(function(a,b){return b.er-a.er}).slice(0,6);
+ var rpCount={};M.reposts.forEach(function(r){rpCount[r.xPostId]=(rpCount[r.xPostId]||0)+1});
+ return '<section class="kpis">'+
+  kpi('観測タグ',M.tags.length,'監視中のハッシュタグ')+kpi('追跡アカウント',M.accounts.length,'生存 '+alive)+
+  kpi('収集投稿',M.posts.length,'追跡アカウントの投稿')+kpi('リポスト',M.reposts.length,'観測したリポスト')+
+  kpi('タグ7日投稿 合計',sum7,'観測タグの7日間投稿数')+kpi('最終同期','<span style="font-size:22px">'+esc(jst(D.syncedAt))+'</span>','JST')+
+  '</section>'+
+  '<section class="grid g3">'+
+  '<div class="panel"><h2>タグ別 7日投稿数 <small>投稿数</small></h2><ul class="rank">'+tagBars()+'</ul></div>'+
+  '<div class="panel"><h2>急上昇投稿 <small>表示回数順</small></h2><ul class="rank">'+topImp.map(postRow).join('')+'</ul></div>'+
+  '<div class="panel"><h2>少フォロワーバズ投稿 <small>表示÷フォロワー</small></h2><ul class="rank">'+lowF.map(function(p,i){return '<li><span><span class="r">'+(i+1)+'.</span><a href="'+xpost(p.authorUsername,p.xPostId)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a> <span class="muted small">フォロワー '+num(p.followers)+'</span></span><span class="val">'+p.mult.toFixed(1)+'倍</span></li>'}).join('')+'</ul></div>'+
+  '</section>'+
+  '<section class="grid g2" style="margin-top:12px">'+
+  '<div class="panel"><h2>エンゲージメント率が高い投稿 <small>表示100以上・(いいね+RP+返信+引用+保存)÷表示</small></h2><ul class="rank">'+topEng.map(function(p,i){return '<li><span style="min-width:0"><span class="r">'+(i+1)+'.</span><a href="'+xpost(p.authorUsername,p.xPostId)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a> <span class="muted small">'+esc((p.text||'').replace(/\s+/g,' ').slice(0,50))+'</span></span><span class="val">'+(p.er*100).toFixed(1)+'%</span></li>'}).join('')+'</ul></div>'+
+  '<div class="panel"><h2>リポストされた投稿 <small>'+M.reposts.length+'件</small></h2><ul class="rank">'+(Object.keys(rpCount).length?Object.keys(rpCount).map(function(id,i){var p=M.posts.filter(function(x){return x.xPostId===id})[0];return '<li><span><span class="r">'+(i+1)+'.</span>'+(p?'<a href="'+xpost(p.authorUsername,id)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a>':'<span class="muted">'+esc(id)+'</span>')+'</span><span class="val">'+rpCount[id]+' 回</span></li>'}).join(''):'<li class="muted">なし</li>')+'</ul></div>'+
+  '</section>';
+}
+function kpi(l,v,n){return '<div class="kpi"><div class="l">'+l+'</div><div class="v">'+(typeof v==='number'?num(v):String(v).indexOf('<span')===0?v:esc(v))+'</div><div class="n">'+esc(n||'')+'</div></div>'}
+
+function spark(arr){if(!arr||!arr.length)return '';var m=Math.max.apply(null,arr.concat([1]));return '<span class="spark" title="'+esc(arr.join(' / '))+'">'+arr.map(function(v){return '<i style="height:'+Math.max(2,v/m*28)+'px"></i>'}).join('')+'</span>'}
+function tagsView(){
+ var labels=dayLabels();
+ var rows=M.tags.filter(function(t){return !state.tq||t.name.toLowerCase().indexOf(state.tq.toLowerCase())>=0||String(t.category||'').indexOf(state.tq)>=0});
+ var k=state.tsort;rows.sort(function(a,b){return (b[k]||0)-(a[k]||0)});
+ var max=Math.max.apply(null,M.tags.map(function(t){return t.counts7d}).concat([1]));
+ function th(key,label){return '<th class="num s" data-tsort="'+key+'">'+label+(k===key?' ▼':'')+'</th>'}
+ return '<div class="panel"><h2>タグのトレンド <small>7日間の投稿数と日別推移</small></h2>'+
+  '<div class="filters"><input type="search" id="tq" placeholder="タグ・カテゴリで検索" value="'+esc(state.tq)+'"></div>'+
+  '<div class="tblwrap"><table><thead><tr><th>#</th><th>タグ</th><th>カテゴリ</th>'+th('counts7d','7日投稿')+'<th>割合</th>'+th('countPrev3d','前3日')+th('countToday','今日')+'<th>日別推移（'+esc(labels[0])+'〜'+esc(labels[labels.length-1])+'）</th></tr></thead><tbody>'+
+  rows.map(function(t,i){return '<tr><td>'+(i+1)+'</td><td><a href="https://x.com/search?q='+encodeURIComponent(t.name)+'&f=live" target="_blank" rel="noopener noreferrer"><b>'+esc(t.name)+'</b></a></td><td><span class="pill">'+esc(t.category||'')+'</span></td><td class="num"><b>'+num(t.counts7d)+'</b></td><td style="min-width:120px"><div class="bar"><i style="width:'+(t.counts7d/max*100).toFixed(1)+'%"></i></div></td><td class="num">'+num(t.countPrev3d)+'</td><td class="num">'+num(t.countToday)+'</td><td>'+spark(t.dailyCounts)+' <span class="muted small">'+esc((t.dailyCounts||[]).join(' / '))+'</span></td></tr>'}).join('')+
+  '</tbody></table></div><div class="note">「今日」は同期時点までの当日分です。</div></div>';
+}
+
+function tagOptions(sel){var set={};M.tags.forEach(function(t){set[t.name]=1});M.posts.forEach(function(p){(p.hashtags||[]).forEach(function(h){set[h]=1})});
+ return '<option value="">タグすべて</option>'+Object.keys(set).map(function(h){return '<option value="'+esc(h)+'"'+(h===sel?' selected':'')+'>'+esc(h)+'</option>'}).join('')}
+var PSORTS=[['impressions','表示回数'],['likes','いいね'],['replies','返信'],['retweets','リポスト'],['bookmarks','保存'],['er','エンゲージメント率'],['mult','フォロワー倍率'],['createdAt','新しい順']];
+function postsView(){
+ var q=state.pq.toLowerCase();
+ var rows=M.posts.filter(function(p){return (!state.ptag||(p.hashtags||[]).indexOf(state.ptag)>=0)&&(!q||(p.text||'').toLowerCase().indexOf(q)>=0||String(p.authorUsername).toLowerCase().indexOf(q)>=0||(p.author&&String(p.author.name||'').toLowerCase().indexOf(q)>=0))});
+ var k=state.psort;rows.sort(function(a,b){if(k==='createdAt')return String(b.createdAt).localeCompare(String(a.createdAt));return (b[k]||0)-(a[k]||0)});
+ function th(key,label){return '<th class="num s" data-psort="'+key+'">'+label+(k===key?' ▼':'')+'</th>'}
+ return '<div class="panel"><h2>注目投稿 <small>'+rows.length+' / '+M.posts.length+' 件</small></h2>'+
+  '<div class="filters"><input type="search" id="pq" placeholder="本文・@ユーザー名・名前で検索" value="'+esc(state.pq)+'"><select id="ptag">'+tagOptions(state.ptag)+'</select><select id="psort">'+PSORTS.map(function(s){return '<option value="'+s[0]+'"'+(s[0]===k?' selected':'')+'>並び替え: '+s[1]+'</option>'}).join('')+'</select></div>'+
+  (rows.length?'<div class="tblwrap"><table><thead><tr><th>投稿者</th><th>本文</th><th>タグ</th>'+th('createdAt','日時')+'<th class="num">フォロワー</th>'+th('impressions','表示')+th('likes','いいね')+th('replies','返信')+th('retweets','RP')+th('er','反応率')+th('mult','倍率')+'<th></th></tr></thead><tbody>'+
+  rows.map(function(p){return '<tr><td><a class="uname" href="'+xuser(p.authorUsername)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a>'+(p.author?'<div class="dname">'+esc(p.author.name)+'</div>':'')+(p.mediaType?'<span class="pill">'+(p.mediaType==='photo'?'画像':p.mediaType==='video'?'動画':esc(p.mediaType))+'</span>':'')+'</td>'+
+   '<td class="txt">'+esc(p.text)+'</td><td>'+(p.hashtags||[]).map(function(h){return '<span class="pill'+(M.tags.some(function(t){return t.name===h})?' g':'')+'">'+esc(h)+'</span>'}).join('')+'</td>'+
+   '<td class="num small">'+esc(jst(p.createdAt))+'</td><td class="num">'+num(p.followers)+'</td><td class="num"><b>'+num(p.impressions)+'</b></td><td class="num">'+num(p.likes)+'</td><td class="num">'+num(p.replies)+'</td><td class="num">'+num(p.retweets)+'</td><td class="num">'+(p.er*100).toFixed(1)+'%</td><td class="num">'+(p.followers?p.mult.toFixed(1)+'倍':'—')+'</td>'+
+   '<td><a class="btn" style="min-height:30px;padding:3px 10px" href="'+xpost(p.authorUsername,p.xPostId)+'" target="_blank" rel="noopener noreferrer">X で開く</a></td></tr>'}).join('')+
+  '</tbody></table></div>':'<div class="empty">該当する投稿がありません</div>')+'</div>';
+}
+
+var ASORTS=[['followersCount','フォロワー'],['followingCount','フォロー中'],['tweetCount','総投稿'],['postCount','収集投稿'],['createdAt','登録が新しい']];
+function accountsView(){
+ var q=state.aq.toLowerCase();
+ var rows=M.accounts.filter(function(a){return (!state.atag||a.tags.indexOf(state.atag)>=0)&&(!q||String(a.username).toLowerCase().indexOf(q)>=0||String(a.name||'').toLowerCase().indexOf(q)>=0||String(a.description||'').toLowerCase().indexOf(q)>=0)});
+ var k=state.asort;rows.sort(function(a,b){if(k==='createdAt')return String(b.createdAt).localeCompare(String(a.createdAt));return (b[k]||0)-(a[k]||0)});
+ function th(key,label){return '<th class="num s" data-asort="'+key+'">'+label+(k===key?' ▼':'')+'</th>'}
+ return '<div class="panel"><h2>追跡アカウント <small>'+rows.length+' / '+M.accounts.length+' 件</small></h2>'+
+  '<div class="filters"><input type="search" id="aq" placeholder="@ユーザー名・名前・プロフィールで検索" value="'+esc(state.aq)+'"><select id="atag">'+tagOptions(state.atag)+'</select><select id="asort">'+ASORTS.map(function(s){return '<option value="'+s[0]+'"'+(s[0]===k?' selected':'')+'>並び替え: '+s[1]+'</option>'}).join('')+'</select></div>'+
+  (rows.length?'<div class="tblwrap"><table><thead><tr><th>垢</th><th>プロフィール</th>'+th('followersCount','フォロワー')+th('followingCount','フォロー中')+th('tweetCount','総投稿')+th('postCount','収集投稿')+'<th>状態</th><th>使ったタグ</th><th>開設</th></tr></thead><tbody>'+
+  rows.map(function(a){return '<tr><td><a class="uname" href="'+xuser(a.username)+'" target="_blank" rel="noopener noreferrer">@'+esc(a.username)+'</a><div class="dname">'+esc(a.name)+'</div>'+(a.isProtected?'<span class="pill o">鍵</span>':'')+'</td>'+
+   '<td class="txt small" style="max-width:380px">'+esc(a.description)+'</td><td class="num"><b>'+num(a.followersCount)+'</b></td><td class="num">'+num(a.followingCount)+'</td><td class="num">'+num(a.tweetCount)+'</td><td class="num">'+num(a.postCount)+'</td>'+
+   '<td><span class="pill '+(a.status==='生存'?'g':'')+'">'+esc(a.status||'—')+'</span></td><td>'+a.tags.map(function(h){return '<span class="pill">'+esc(h)+'</span>'}).join('')+'</td><td class="num small">'+esc(a.createdAt?jst(a.createdAt,true).split(' ')[0]:'—')+'</td></tr>'}).join('')+
+  '</tbody></table></div>':'<div class="empty">該当するアカウントがありません</div>')+'</div>';
+}
+
+function repostsView(){
+ return '<div class="panel"><h2>リポスト <small>'+M.reposts.length+' 件</small></h2>'+
+  (M.reposts.length?'<div class="tblwrap"><table><thead><tr><th>リポストした垢</th><th class="num">フォロワー</th><th class="num">フォロー中</th><th class="num">総投稿</th><th>元の投稿</th><th>元の投稿者</th><th class="num">表示</th><th class="num">いいね</th></tr></thead><tbody>'+
+  M.reposts.map(function(r){var p=r.post;return '<tr><td><a class="uname" href="'+xuser(r.reposterUsername)+'" target="_blank" rel="noopener noreferrer">@'+esc(r.reposterUsername)+'</a></td><td class="num">'+num(r.reposterFollowers)+'</td><td class="num">'+num(r.reposterFollowing)+'</td><td class="num">'+num(r.reposterTweetCount)+'</td>'+
+   '<td class="txt small">'+(p?esc(p.text):'<span class="muted">（収集データ外の投稿）</span>')+'</td><td>'+(p?'<a href="'+xpost(p.authorUsername,p.xPostId)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a>':'<a href="https://x.com/i/status/'+encodeURIComponent(r.xPostId)+'" target="_blank" rel="noopener noreferrer">投稿を開く</a>')+'</td><td class="num">'+(p?num(p.impressions):'—')+'</td><td class="num">'+(p?num(p.likes):'—')+'</td></tr>'}).join('')+
+  '</tbody></table></div>':'<div class="empty">リポストはありません</div>')+'</div>';
+}
+
+function render(){build();renderMeta();renderTabs();var m=$('main');
+ m.innerHTML=state.tab==='overview'?overview():state.tab==='tags'?tagsView():state.tab==='posts'?postsView():state.tab==='accounts'?accountsView():repostsView();}
+function rerenderKeepFocus(id){var el=$(id);var pos=el?el.selectionStart:null;render();var n=$(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+
+document.addEventListener('click',function(e){
+ var t=e.target.closest('[data-tab]');if(t){state.tab=t.getAttribute('data-tab');render();window.scrollTo(0,0);return}
+ var s=e.target.closest('[data-psort]');if(s){state.psort=s.getAttribute('data-psort');render();return}
+ s=e.target.closest('[data-asort]');if(s){state.asort=s.getAttribute('data-asort');render();return}
+ s=e.target.closest('[data-tsort]');if(s){state.tsort=s.getAttribute('data-tsort');render();return}
+});
+document.addEventListener('input',function(e){var id=e.target.id;
+ if(id==='pq'){state.pq=e.target.value;rerenderKeepFocus('pq')}
+ else if(id==='aq'){state.aq=e.target.value;rerenderKeepFocus('aq')}
+ else if(id==='tq'){state.tq=e.target.value;rerenderKeepFocus('tq')}});
+document.addEventListener('change',function(e){var id=e.target.id;
+ if(id==='ptag'){state.ptag=e.target.value;render()}
+ else if(id==='psort'){state.psort=e.target.value;render()}
+ else if(id==='atag'){state.atag=e.target.value;render()}
+ else if(id==='asort'){state.asort=e.target.value;render()}
+ else if(id==='imp'){var f=e.target.files&&e.target.files[0];if(!f)return;var rd=new FileReader();
+  rd.onload=function(){try{var j=JSON.parse(rd.result);if(!j||!Array.isArray(j.tags)||!Array.isArray(j.accounts)||!Array.isArray(j.posts))throw new Error('形式が違います');
+    if(!Array.isArray(j.reposts))j.reposts=[];D=j;imported=true;render();toast('取り込みました: タグ '+j.tags.length+' / 垢 '+j.accounts.length+' / 投稿 '+j.posts.length+' / リポスト '+j.reposts.length)}
+   catch(err){toast('JSONを読み込めませんでした: '+(err.message||err))}};
+  rd.readAsText(f);e.target.value=''}});
+$('resetImp').addEventListener('click',function(){D=ORIG;imported=false;render();toast('公開時のデータに戻しました')});
+$('lockBtn').addEventListener('click',function(){
+ try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('xgr_k_')===0)localStorage.removeItem(k)})}catch(e){}
+ try{Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('xgr_s_')===0)sessionStorage.removeItem(k)})}catch(e){}
+ location.reload()});
+render();
+})();
+</script>
+</body></html>
