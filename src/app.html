@@ -322,7 +322,7 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     hotPeriod: "ALL", hotVelMode: "ALL", hotTag: "ALL", hotMedia: "ALL", hotFactor: "ALL", hotTactic: "ALL", hotDest: "ALL", hotOperator: "ALL", hotQ: "", hotSort: "velocity", hotStarOnly: false,
     hotFlwPreset: "ALL", hotFlwMin: "", hotFlwMax: "", hotAccStatus: "ALL", hotDiff: "ALL", hotBuzzOnly: false, hotExtraCols: false, hotView: "table", hotLimit: 100,
     accSub: "all", accStatus: "ALL", accFunnel: "ALL", accTactic: "ALL", accChara: "ALL", accStage: "ALL", accAutoPattern: "ALL", accAdvOpen: false, accAutoOnly: false, accStarOnly: false, accQ: "", accSort: "imp", accLimit: 80, accExpanded: {},
-    selectedRegion: "ALL",
+    selectedRegion: "ALL", regionSub: "summary", regionPref: "ALL",
     groupsSub: "operators", groupsQ: "", groupsConf: "ALL", opExpanded: {}, pairMinScore: 25,
     candFilter: "ALL",
     drawerUser: null,
@@ -2298,17 +2298,161 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     const regions = DATA.analytics?.regions || [];
     const active = STATE.selectedRegion === "ALL" ? null : regions.find(r => r.region === STATE.selectedRegion);
     const shownRegions = active ? [active] : regions;
+    const scPosts = scopedPosts();
+    const regPosts = scPosts.filter(p => {
+      if (!p.region) return false;
+      if (STATE.selectedRegion !== "ALL" && p.region !== STATE.selectedRegion) return false;
+      if (STATE.regionPref !== "ALL" && p.prefecture !== STATE.regionPref) return false;
+      return true;
+    }).sort((a, b) => (b.impressions || 0) - (a.impressions || 0));
     LAST_ROWS.region = shownRegions;
+
+    // Collect prefecture chips for current region
+    const prefChips = [];
+    for (const r of shownRegions) {
+      for (const pf of r.prefectures || []) {
+        if (pf.posts > 0) prefChips.push({ region: r.region, prefecture: pf.prefecture, posts: pf.posts });
+      }
+    }
+    prefChips.sort((a, b) => b.posts - a.posts);
+
+    let subBody = "";
+    if (STATE.regionSub === "summary") {
+      subBody = `
+        <div class="card">
+          <h2>地域別KPI比較表</h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>地方</th><th class="num">アカウント</th><th class="num">投稿数</th><th class="num">総インプ</th><th class="num">中央インプ</th><th>主要エリア</th></tr></thead>
+            <tbody>${shownRegions.map(r => `<tr>
+              <td><button type="button" class="btn sm ${STATE.selectedRegion===r.region?"on":""}" data-reg="${esc(r.region)}">${esc(r.region)}</button></td>
+              <td class="num">${fmtN(r.accounts)}</td>
+              <td class="num"><b>${fmtN(r.posts)}</b></td>
+              <td class="num">${fmtN(r.totalImpressions)}</td>
+              <td class="num">${fmtN(r.medianImpressions)}</td>
+              <td>${(r.prefectures||[]).slice(0,5).map(p => `<button type="button" class="badge ${STATE.regionPref===p.prefecture?"b-ac":""}" style="cursor:pointer;border:none;margin-right:3px" data-reg-pref="${esc(p.prefecture)}">${esc(p.prefecture)} ${p.posts}</button>`).join("") || '<span class="muted small">-</span>'}</td>
+            </tr>`).join("")}</tbody>
+          </table></div>
+        </div>
+        ${shownRegions.map(r => `
+          <div class="card">
+            <h2>${esc(r.region)} の共起タグ・自動追跡候補</h2>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+              ${(r.topTags||[]).map(t => `<button type="button" class="btn sm" data-goto-hot="${esc(t.tag)}">${esc(t.tag)} (${t.count})</button>`).join("") || '<span class="muted small">共起タグなし</span>'}
+            </div>
+            <div class="tbl-wrap"><table>
+              <thead><tr><th>候補アカウント</th><th>エリア</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th>導線</th></tr></thead>
+              <tbody>${(r.regionalCandidates||[]).filter(a => STATE.regionPref === "ALL" || a.prefecture === STATE.regionPref).map(a => `<tr>
+                <td>${accTrigger(a.username)} <span class="muted small">${esc(a.name)}</span></td>
+                <td><span class="badge b-purple">${esc(a.prefecture)}</span></td>
+                <td class="num">${fmtN(a.followersCount)}</td>
+                <td class="num">${fmtN(a.totalImpressions)}</td>
+                <td class="num"><b>${a.maxImpPerFollower}x</b></td>
+                <td><span class="badge">${esc(a.funnel)}</span></td>
+              </tr>`).join("") || '<tr><td colspan="6" class="muted">候補なし</td></tr>'}</tbody>
+            </table></div>
+          </div>
+        `).join("")}
+      `;
+    } else if (STATE.regionSub === "posts") {
+      // Daily breakdown for selected region/pref
+      const dayMap = new Map();
+      for (const p of regPosts) {
+        const d = jstDayKey(p.createdAt);
+        if (!d) continue;
+        const cur = dayMap.get(d) || { day: d, posts: [], sumImp: 0 };
+        cur.posts.push(p);
+        cur.sumImp += (p.impressions || 0);
+        dayMap.set(d, cur);
+      }
+      const dailyRows = [...dayMap.values()].sort((a, b) => b.day.localeCompare(a.day)).map(r => {
+        const imps = r.posts.map(p => p.impressions || 0).sort((a, b) => a - b);
+        const med = imps.length ? imps[Math.floor(imps.length / 2)] : 0;
+        const top = r.posts[0];
+        return { day: r.day, count: r.posts.length, sumImp: r.sumImp, med, top };
+      });
+      subBody = `
+        <div class="card">
+          <h2>地域別 日別まとめ（${esc(STATE.selectedRegion === "ALL" ? "全国" : STATE.selectedRegion)}${STATE.regionPref !== "ALL" ? " / " + esc(STATE.regionPref) : ""}・${fmtN(regPosts.length)}投稿）</h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>日付 (JST)</th><th class="num">投稿数</th><th class="num">総インプ</th><th class="num">中央インプ</th><th>当日トップ投稿</th></tr></thead>
+            <tbody>${dailyRows.slice(0, 14).map(r => `<tr>
+              <td><b>${esc(r.day)}</b></td>
+              <td class="num">${r.count}</td>
+              <td class="num">${fmtN(r.sumImp)}</td>
+              <td class="num">${fmtN(r.med)}</td>
+              <td class="small">${r.top ? `${accTrigger(r.top.authorUsername, false)}（${fmtN(r.top.impressions)} imp）: ${esc((r.top.text||"").replace(/\s+/g," ").slice(0,60))}` : "-"}</td>
+            </tr>`).join("") || '<tr><td colspan="5" class="muted">該当地域の投稿がありません</td></tr>'}</tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <h2>地域の伸びている投稿（インプ順・上位60件）</h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>アカウント</th><th>地域</th><th>日時</th><th>本文・実遷移先</th><th class="num">インプ</th><th class="num">いいね</th><th class="num">倍率</th><th>X</th></tr></thead>
+            <tbody>${regPosts.slice(0, 60).map(p => `<tr>
+              <td>${accTrigger(p.authorUsername, false)}</td>
+              <td><span class="badge b-purple">${esc(p.prefecture || p.region)}</span></td>
+              <td class="small muted" style="white-space:nowrap">${fmtJst(p.createdAt)}</td>
+              <td style="min-width:200px;max-width:380px"><div style="font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere">${esc((p.text||"").slice(0,160))}${(p.text||"").length>160?"…":""}</div><div style="margin-top:3px;display:flex;gap:3px;flex-wrap:wrap">${realDestBadgesHtml(p.realDestinations, 2)}${operatorBadgeHtml(p.operatorId, p.operatorName)}</div></td>
+              <td class="num"><b>${fmtN(p.impressions)}</b></td>
+              <td class="num">${fmtN(p.likes)}</td>
+              <td class="num">${p.impPerFollower || 0}x</td>
+              <td><a class="btn sm" href="https://x.com/${encodeURIComponent(p.authorUsername)}/status/${encodeURIComponent(p.xPostId)}" target="_blank" rel="noopener">開く ↗</a></td>
+            </tr>`).join("") || '<tr><td colspan="8" class="muted">投稿なし</td></tr>'}</tbody>
+          </table></div>
+        </div>
+      `;
+    } else {
+      // Regional tag performance table
+      const tAgg = new Map();
+      for (const p of regPosts) {
+        for (const h of p.hashtags || []) {
+          const cur = tAgg.get(h) || { tag: h, count: 0, imps: [], ratios: [], regions: new Set() };
+          cur.count++;
+          cur.imps.push(p.impressions || 0);
+          if (p.impPerFollower) cur.ratios.push(p.impPerFollower);
+          if (p.region) cur.regions.add(p.region);
+          tAgg.set(h, cur);
+        }
+      }
+      const tagRows = [...tAgg.values()].map(t => {
+        const s = [...t.imps].sort((a, b) => a - b);
+        const med = s.length ? s[Math.floor(s.length / 2)] : 0;
+        const avgR = t.ratios.length ? Math.round((t.ratios.reduce((a, b) => a + b, 0) / t.ratios.length) * 10) / 10 : 0;
+        return { tag: t.tag, count: t.count, sumImp: t.imps.reduce((a, b) => a + b, 0), med, avgR, regions: [...t.regions] };
+      }).sort((a, b) => b.count - a.count || b.sumImp - a.sumImp);
+      subBody = `
+        <div class="card">
+          <h2>地域別タグ成績（${esc(STATE.selectedRegion === "ALL" ? "全国" : STATE.selectedRegion)}・${tagRows.length}タグ）</h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>タグ</th><th class="num">出現投稿</th><th class="num">総インプ</th><th class="num">中央インプ</th><th class="num">平均倍率</th><th>出現地方</th><th>操作</th></tr></thead>
+            <tbody>${tagRows.slice(0, 60).map(t => `<tr>
+              <td><b>${esc(t.tag)}</b></td>
+              <td class="num">${t.count}</td>
+              <td class="num">${fmtN(t.sumImp)}</td>
+              <td class="num">${fmtN(t.med)}</td>
+              <td class="num">${t.avgR}x</td>
+              <td class="small">${t.regions.slice(0, 4).map(r => `<span class="badge">${esc(r)}</span>`).join(" ")}</td>
+              <td><button type="button" class="btn sm" data-goto-hot="${esc(t.tag)}">投稿を見る</button></td>
+            </tr>`).join("") || '<tr><td colspan="7" class="muted">該当地域のタグデータなし</td></tr>'}</tbody>
+          </table></div>
+        </div>
+      `;
+    }
 
     return `
       <div class="card">
         <h2>
-          <span>地域別ダッシュボード（全国8地方・14主要エリア）</span>
-          <div style="display:flex;gap:6px">
-            ${active ? '<button type="button" class="btn sm" data-reg="ALL">全国に戻す</button>' : ''}
+          <span>地域別ダッシュボード（全国8地方・都道府県別）</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${active || STATE.regionPref !== "ALL" ? '<button type="button" class="btn sm" data-reg="ALL">全国に戻す</button>' : ''}
             <button type="button" class="btn sm" data-csv="region">⬇ CSV出力</button>
           </div>
         </h2>
+        <div class="subtabs">
+          <button type="button" class="btn sm ${STATE.regionSub==="summary"?"on":""}" data-reg-sub="summary">まとめ</button>
+          <button type="button" class="btn sm ${STATE.regionSub==="posts"?"on":""}" data-reg-sub="posts">投稿・日別 (${fmtN(regPosts.length)})</button>
+          <button type="button" class="btn sm ${STATE.regionSub==="tags"?"on":""}" data-reg-sub="tags">タグ</button>
+        </div>
         <div class="region-grid">
           ${regions.map(r => `
             <div class="reg-card ${STATE.selectedRegion===r.region?"active":""}" data-reg="${esc(r.region)}">
@@ -2323,27 +2467,13 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
             </div>
           `).join("")}
         </div>
+        ${prefChips.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:10px;align-items:center">
+          <span class="small muted">都道府県絞り込み:</span>
+          <button type="button" class="btn sm ${STATE.regionPref==="ALL"?"on":""}" data-reg-pref="ALL">すべて</button>
+          ${prefChips.slice(0, 18).map(p => `<button type="button" class="btn sm ${STATE.regionPref===p.prefecture?"on":""}" data-reg-pref="${esc(p.prefecture)}">${esc(p.prefecture)} (${p.posts})</button>`).join("")}
+        </div>` : ""}
       </div>
-
-      ${shownRegions.map(r => `
-        <div class="card">
-          <h2>${esc(r.region)} の共起タグ・自動追跡候補</h2>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
-            ${(r.topTags||[]).map(t => `<button type="button" class="btn sm" data-goto-hot="${esc(t.tag)}">${esc(t.tag)} (${t.count})</button>`).join("") || '<span class="muted small">共起タグなし</span>'}
-          </div>
-          <div class="tbl-wrap"><table>
-            <thead><tr><th>候補アカウント</th><th>エリア</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th>導線</th></tr></thead>
-            <tbody>${(r.regionalCandidates||[]).map(a => `<tr>
-              <td>${accTrigger(a.username)} <span class="muted small">${esc(a.name)}</span></td>
-              <td><span class="badge b-purple">${esc(a.prefecture)}</span></td>
-              <td class="num">${fmtN(a.followersCount)}</td>
-              <td class="num">${fmtN(a.totalImpressions)}</td>
-              <td class="num"><b>${a.maxImpPerFollower}x</b></td>
-              <td><span class="badge">${esc(a.funnel)}</span></td>
-            </tr>`).join("") || '<tr><td colspan="6" class="muted">候補なし</td></tr>'}</tbody>
-          </table></div>
-        </div>
-      `).join("")}
+      ${subBody}
     `;
   }
 
@@ -2364,6 +2494,9 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     });
     const groups = (an.diffusionGroups || []).filter(g => !hasActiveScope() || scAccSet.has(g.reposterUsername.toLowerCase()) || (g.targets||[]).some(t => scAccSet.has(t.toLowerCase())));
     const pairs = (an.suspicionPairs || []).filter(p => p.score >= STATE.pairMinScore && (!hasActiveScope() || scAccSet.has(p.accountA.toLowerCase()) || scAccSet.has(p.accountB.toLowerCase())));
+    const combined = (an.combinedGroupScores || []).filter(x => !hasActiveScope() || scAccSet.has(x.username.toLowerCase()));
+    const tagOverlaps = (an.tagOverlapPairs || []).filter(p => !hasActiveScope() || scAccSet.has(p.accountA.toLowerCase()) || scAccSet.has(p.accountB.toLowerCase()));
+    const comp = an.operatorComparison || null;
 
     let bodyHtml = "";
     if (STATE.groupsSub === "operators") {
@@ -2437,7 +2570,7 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
           </tr>`).join("") || '<tr><td colspan="7" class="muted">リポストデータなし</td></tr>'}</tbody>
         </table></div>
       `;
-    } else {
+    } else if (STATE.groupsSub === "pairs") {
       bodyHtml = `
         <div class="filters">
           <label class="small">最低スコア: <b>${STATE.pairMinScore}</b> <input type="range" id="f-pair-min" min="25" max="80" step="5" value="${STATE.pairMinScore}" style="vertical-align:middle"></label>
@@ -2452,18 +2585,88 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
           </tr>`).join("") || '<tr><td colspan="4" class="muted">条件に一致するペアはありません</td></tr>'}</tbody>
         </table></div>
       `;
+    } else if (STATE.groupsSub === "combined") {
+      bodyHtml = `
+        <div class="small muted" style="margin-bottom:10px">業者クラスタ所属・拡散網(RT)・同一運営疑い・タグ運用被りの4軸を統合した組織運用スコア上位80垢</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>アカウント</th><th class="num">統合スコア</th><th>業者クラスタ</th><th>拡散網</th><th class="num">疑い最大</th><th class="num">タグ被り</th><th class="num">総インプ</th><th>根拠</th></tr></thead>
+          <tbody>${combined.map(x => `<tr>
+            <td>${accTrigger(x.username)} <span class="muted small">${esc((x.name||"").slice(0,16))}</span></td>
+            <td class="num"><span class="score-pill ${x.combinedScore>=60?"b-rose":x.combinedScore>=35?"b-amber":"sc-lo"}">${x.combinedScore}</span></td>
+            <td>${x.operatorId ? operatorBadgeHtml(x.operatorId, x.operatorName, "hot") : '<span class="muted small">-</span>'}</td>
+            <td><span class="badge">${esc(x.diffusionRole)}</span></td>
+            <td class="num">${x.maxPairScore || "-"}</td>
+            <td class="num">${x.maxTagJaccard ? Math.round(x.maxTagJaccard * 100) + "%" : "-"}</td>
+            <td class="num"><b>${fmtN(x.totalImpressions)}</b></td>
+            <td class="small">${(x.reasons||[]).map(r => `<span class="badge">${esc(r)}</span>`).join(" ")}</td>
+          </tr>`).join("") || '<tr><td colspan="8" class="muted">該当アカウントなし</td></tr>'}</tbody>
+        </table></div>
+      `;
+    } else if (STATE.groupsSub === "tagoverlap") {
+      bodyHtml = `
+        <div class="small muted" style="margin-bottom:10px">使用タグ集合のJaccard類似度が35%以上かつ共通タグ2個以上のアカウントペア（テンプレタグ運用の検出）</div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>アカウント A</th><th>アカウント B</th><th class="num">一致率 (Jaccard)</th><th class="num">共通タグ数</th><th>共通タグ</th></tr></thead>
+          <tbody>${tagOverlaps.map(p => `<tr>
+            <td>${accTrigger(p.accountA)} <span class="muted small">(${fmtN(p.impA)}imp)</span></td>
+            <td>${accTrigger(p.accountB)} <span class="muted small">(${fmtN(p.impB)}imp)</span></td>
+            <td class="num"><span class="score-pill ${p.jaccard>=0.7?"b-rose":p.jaccard>=0.5?"b-amber":"sc-lo"}">${Math.round(p.jaccard*100)}%</span></td>
+            <td class="num"><b>${p.sharedCount}</b> <span class="muted small">(${p.countA}/${p.countB})</span></td>
+            <td>${(p.sharedTags||[]).map(t => `<button type="button" class="btn sm" style="margin:1px" data-goto-hot="${esc(t)}">${esc(t)}</button>`).join("")}</td>
+          </tr>`).join("") || '<tr><td colspan="5" class="muted">該当するタグ被りペアはありません</td></tr>'}</tbody>
+        </table></div>
+      `;
+    } else {
+      // compare: Operator Clusters vs Standalone
+      const cl = comp?.clustered || { accountCount: 0, postCount: 0, totalImpressions: 0, medianImpressions: 0, avgImpressions: 0, medianImpPerFollower: 0, lowFollowerBuzzRate: 0, monetizationRate: 0, topDests: [] };
+      const st = comp?.standalone || { accountCount: 0, postCount: 0, totalImpressions: 0, medianImpressions: 0, avgImpressions: 0, medianImpPerFollower: 0, lowFollowerBuzzRate: 0, monetizationRate: 0, topDests: [] };
+      bodyHtml = `
+        <div class="small muted" style="margin-bottom:10px">業者クラスタ所属アカウントと単独運用アカウントの伸び・収益化率を横並び比較</div>
+        <div class="tbl-wrap" style="margin-bottom:14px"><table>
+          <thead><tr><th>コホート</th><th class="num">アカウント数</th><th class="num">投稿数</th><th class="num">総インプ</th><th class="num">中央インプ</th><th class="num">平均インプ</th><th class="num">倍率中央値</th><th class="num">少fバズ率</th><th class="num">収益化導線率</th><th>主な実遷移先</th></tr></thead>
+          <tbody>
+            ${[cl, st].map(c => `<tr>
+              <td><b>${esc(c.label)}</b></td>
+              <td class="num">${fmtN(c.accountCount)}</td>
+              <td class="num">${fmtN(c.postCount)}</td>
+              <td class="num"><b>${fmtN(c.totalImpressions)}</b></td>
+              <td class="num">${fmtN(c.medianImpressions)}</td>
+              <td class="num">${fmtN(c.avgImpressions)}</td>
+              <td class="num">${c.medianImpPerFollower}x</td>
+              <td class="num">${c.lowFollowerBuzzRate}%</td>
+              <td class="num"><span class="badge b-ac">${c.monetizationRate}%</span></td>
+              <td>${(c.topDests||[]).map(d => `<span class="badge">${esc(d.dest)} ${d.count}</span>`).join(" ") || "-"}</td>
+            </tr>`).join("")}
+          </tbody>
+        </table></div>
+        <h3 style="font-size:13.5px;margin:12px 0 8px">業者クラスタ別パフォーマンス比較</h3>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>業者クラスタ</th><th>信頼度</th><th class="num">垢数</th><th class="num">投稿数</th><th class="num">総インプ</th><th class="num">中央インプ</th><th class="num">最大インプ</th><th>実遷移先</th></tr></thead>
+          <tbody>${allClusters.map(c => `<tr>
+            <td><button type="button" class="btn sm" data-jump-op="${esc(c.id)}" data-jump-op-tab="hot">${esc(c.name)}</button></td>
+            <td><span class="badge ${c.confidence==="高"?"b-ac":"b-amber"}">${esc(c.confidence)}</span></td>
+            <td class="num">${c.accountCount}</td>
+            <td class="num">${c.postCount}</td>
+            <td class="num"><b>${fmtN(c.totalImpressions)}</b></td>
+            <td class="num">${fmtN(c.medianImpressions)}</td>
+            <td class="num">${fmtN(c.maxImpressions)}</td>
+            <td>${realDestBadgesHtml(c.realDestinations, 3) || "-"}</td>
+          </tr>`).join("") || '<tr><td colspan="8" class="muted">業者クラスタなし</td></tr>'}</tbody>
+        </table></div>
+      `;
     }
 
     return `
       <div class="card">
-        <h2>
-          <span>つながり・同じ業者の分類 (#groups)</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn sm ${STATE.groupsSub==="operators"?"on":""}" data-grp-sub="operators">🏢 同じ業者（業者クラスタ: ${clusters.length}）</button>
-            <button type="button" class="btn sm ${STATE.groupsSub==="diffusion"?"on":""}" data-grp-sub="diffusion">拡散グループ（RT網: ${groups.length}）</button>
-            <button type="button" class="btn sm ${STATE.groupsSub==="pairs"?"on":""}" data-grp-sub="pairs">同一運営疑いペア (${pairs.length})</button>
-          </div>
-        </h2>
+        <h2><span>つながり・同じ業者の分類 (#groups)</span></h2>
+        <div class="subtabs">
+          <button type="button" class="btn sm ${STATE.groupsSub==="operators"?"on":""}" data-grp-sub="operators">🏢 同じ業者 (${clusters.length})</button>
+          <button type="button" class="btn sm ${STATE.groupsSub==="diffusion"?"on":""}" data-grp-sub="diffusion">拡散グループ (${groups.length})</button>
+          <button type="button" class="btn sm ${STATE.groupsSub==="pairs"?"on":""}" data-grp-sub="pairs">使い回し・同一運営 (${pairs.length})</button>
+          <button type="button" class="btn sm ${STATE.groupsSub==="combined"?"on":""}" data-grp-sub="combined">統合スコア (${combined.length})</button>
+          <button type="button" class="btn sm ${STATE.groupsSub==="tagoverlap"?"on":""}" data-grp-sub="tagoverlap">タグ運用の被り (${tagOverlaps.length})</button>
+          <button type="button" class="btn sm ${STATE.groupsSub==="compare"?"on":""}" data-grp-sub="compare">比較</button>
+        </div>
         ${bodyHtml}
       </div>
     `;
@@ -2861,7 +3064,9 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
       render();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }));
-    root.querySelectorAll("[data-reg]").forEach(b => b.addEventListener("click", () => { STATE.selectedRegion = b.dataset.reg; render(); }));
+    root.querySelectorAll("[data-reg]").forEach(b => b.addEventListener("click", () => { STATE.selectedRegion = b.dataset.reg; STATE.regionPref = "ALL"; render(); }));
+    root.querySelectorAll("[data-reg-sub]").forEach(b => b.addEventListener("click", () => { STATE.regionSub = b.dataset.regSub; render(); }));
+    root.querySelectorAll("[data-reg-pref]").forEach(b => b.addEventListener("click", () => { STATE.regionPref = STATE.regionPref === b.dataset.regPref ? "ALL" : b.dataset.regPref; render(); }));
     root.querySelectorAll("[data-cand-act]").forEach(b => b.addEventListener("click", () => {
       const u = b.dataset.u, act = b.dataset.candAct;
       candDecisions[u] = candDecisions[u] === act ? "pending" : act;

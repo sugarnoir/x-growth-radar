@@ -2180,6 +2180,148 @@ export function computeAnalytics(rawData) {
   for (const p of posts) {
     for (const d of p.realDestinations || []) resolvedDestPostCounts[d] = (resolvedDestPostCounts[d] || 0) + 1;
   }
+
+  // 10. Tag Overlap Pairs (タグ運用の被り — Jaccard overlap on hashtags)
+  const accTagSets = [];
+  for (const a of enrichedAccounts) {
+    const uKey = a.username.toLowerCase();
+    const ap = posts.filter(p => (p.authorUsername || "").toLowerCase() === uKey);
+    const tSet = new Set();
+    for (const p of ap) {
+      for (const h of p.hashtags || []) {
+        if (h) tSet.add(h.toLowerCase());
+      }
+    }
+    if (tSet.size >= 2) {
+      accTagSets.push({ username: a.username, name: a.name || "", followersCount: a.followersCount || 0, totalImpressions: a.totalImpressions || 0, set: tSet });
+    }
+  }
+  const tagOverlapPairs = [];
+  const maxTagJaccardByAcc = new Map();
+  for (let i = 0; i < accTagSets.length; i++) {
+    for (let j = i + 1; j < accTagSets.length; j++) {
+      const A = accTagSets[i], B = accTagSets[j];
+      let shared = [];
+      for (const t of A.set) if (B.set.has(t)) shared.push(t);
+      if (shared.length < 2) continue;
+      const union = A.set.size + B.set.size - shared.length;
+      const jac = union > 0 ? shared.length / union : 0;
+      if (jac < 0.35) continue;
+      const jacRound = Math.round(jac * 100) / 100;
+      tagOverlapPairs.push({
+        accountA: A.username,
+        accountB: B.username,
+        jaccard: jacRound,
+        sharedCount: shared.length,
+        sharedTags: shared.slice(0, 8),
+        countA: A.set.size,
+        countB: B.set.size,
+        impA: A.totalImpressions,
+        impB: B.totalImpressions,
+      });
+      const kA = A.username.toLowerCase(), kB = B.username.toLowerCase();
+      maxTagJaccardByAcc.set(kA, Math.max(maxTagJaccardByAcc.get(kA) || 0, jacRound));
+      maxTagJaccardByAcc.set(kB, Math.max(maxTagJaccardByAcc.get(kB) || 0, jacRound));
+    }
+  }
+  tagOverlapPairs.sort((a, b) => b.jaccard - a.jaccard || b.sharedCount - a.sharedCount);
+  const topTagOverlapPairs = tagOverlapPairs.slice(0, 60);
+
+  // 11. Combined Group Scores (統合スコア: 業者クラスタ + 拡散網 + 使い回し疑い + タグ被り)
+  const diffReposterSet = new Set(diffusionGroups.map(g => (g.reposterUsername || "").toLowerCase()));
+  const diffTargetCount = new Map();
+  for (const g of diffusionGroups) {
+    for (const t of g.targets || []) {
+      const tk = t.toLowerCase();
+      diffTargetCount.set(tk, (diffTargetCount.get(tk) || 0) + 1);
+    }
+  }
+  const maxPairByAcc = new Map();
+  for (const pr of suspicionPairs) {
+    const kA = (pr.accountA || "").toLowerCase(), kB = (pr.accountB || "").toLowerCase();
+    maxPairByAcc.set(kA, Math.max(maxPairByAcc.get(kA) || 0, pr.score || 0));
+    maxPairByAcc.set(kB, Math.max(maxPairByAcc.get(kB) || 0, pr.score || 0));
+  }
+  const opConfMap = new Map(operatorClusters.map(c => [c.id, c.confidence]));
+  const combinedGroupScores = enrichedAccounts.map(a => {
+    const k = a.username.toLowerCase();
+    const reasons = [];
+    let score = 0;
+    if (a.operatorId) {
+      const conf = opConfMap.get(a.operatorId) || "中";
+      score += conf === "高" ? 45 : 30;
+      reasons.push("業者クラスタ(" + conf + ")");
+    }
+    let diffusionRole = "なし";
+    if (diffReposterSet.has(k)) {
+      score += 25;
+      diffusionRole = "拡散元";
+      reasons.push("拡散元(RT網)");
+    } else if ((diffTargetCount.get(k) || 0) >= 2) {
+      score += 20;
+      diffusionRole = "被拡散(" + diffTargetCount.get(k) + "垢)";
+      reasons.push("複数垢から拡散");
+    } else if ((diffTargetCount.get(k) || 0) === 1) {
+      score += 10;
+      diffusionRole = "被拡散(1垢)";
+    }
+    const mp = maxPairByAcc.get(k) || 0;
+    if (mp > 0) {
+      score += Math.round(mp * 0.35);
+      reasons.push("同一運営疑い(" + mp + ")");
+    }
+    const mj = maxTagJaccardByAcc.get(k) || 0;
+    if (mj >= 0.35) {
+      score += Math.round(mj * 20);
+      reasons.push("タグ被り(" + Math.round(mj * 100) + "%)");
+    }
+    return {
+      username: a.username,
+      name: a.name || "",
+      followersCount: a.followersCount || 0,
+      totalImpressions: a.totalImpressions || 0,
+      postCount: a.postCount || 0,
+      operatorId: a.operatorId || null,
+      operatorName: a.operatorName || null,
+      diffusionRole,
+      maxPairScore: mp,
+      maxTagJaccard: mj,
+      combinedScore: Math.min(100, score),
+      reasons,
+    };
+  }).filter(x => x.combinedScore >= 15)
+    .sort((a, b) => b.combinedScore - a.combinedScore || b.totalImpressions - a.totalImpressions)
+    .slice(0, 80);
+
+  // 12. Operator Cluster vs Standalone Comparison (比較)
+  function summarizeCohort(label, cohortAccs) {
+    const uSet = new Set(cohortAccs.map(a => a.username.toLowerCase()));
+    const cPosts = posts.filter(p => uSet.has((p.authorUsername || "").toLowerCase()));
+    const imps = cPosts.map(p => p.impressions || 0);
+    const ratios = cPosts.map(p => p.impPerFollower || 0).filter(x => x > 0);
+    const buzzCount = cPosts.filter(p => p.isLowFollowerBuzz).length;
+    const monetizedAccs = cohortAccs.filter(a => (a.realDestinations || []).length > 0 || (a.funnel && a.funnel !== "なし")).length;
+    const destMap = new Map();
+    for (const p of cPosts) for (const d of p.realDestinations || []) destMap.set(d, (destMap.get(d) || 0) + 1);
+    const topDests = [...destMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([dest, count]) => ({ dest, count }));
+    return {
+      label,
+      accountCount: cohortAccs.length,
+      postCount: cPosts.length,
+      totalImpressions: imps.reduce((s, v) => s + v, 0),
+      medianImpressions: Math.round(median(imps)),
+      avgImpressions: cPosts.length ? Math.round(imps.reduce((s, v) => s + v, 0) / cPosts.length) : 0,
+      medianImpPerFollower: Math.round(median(ratios) * 100) / 100,
+      lowFollowerBuzzRate: cPosts.length ? Math.round((buzzCount / cPosts.length) * 1000) / 10 : 0,
+      monetizationRate: cohortAccs.length ? Math.round((monetizedAccs / cohortAccs.length) * 1000) / 10 : 0,
+      topDests,
+    };
+  }
+  const operatorComparison = {
+    clustered: summarizeCohort("業者クラスタ所属", enrichedAccounts.filter(a => Boolean(a.operatorId))),
+    standalone: summarizeCohort("単独運用アカウント", enrichedAccounts.filter(a => !a.operatorId)),
+  };
+
   const linkResolutionStats = {
     cachedTotalUrls: Object.keys(linkCache).length,
     resolvedExternalUrls: Object.values(linkCache).filter(e => !(e.destTypes || []).includes("X内部")).length,
@@ -2211,6 +2353,9 @@ export function computeAnalytics(rawData) {
       diffusionGroups,
       suspicionPairs,
       operatorClusters,
+      tagOverlapPairs: topTagOverlapPairs,
+      combinedGroupScores,
+      operatorComparison,
       linkResolutionStats,
       candidates: candidates.slice(0, 80),
       exclusions: {

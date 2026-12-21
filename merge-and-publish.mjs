@@ -96,6 +96,28 @@ export function isGrowingPost(p, a) {
   return false;
 }
 
+// 4. Off-topic Business / Political / Disaster / TV News Exclusion
+export const OFF_TOPIC_NEWS_RE = /(?:報道制作部|放送局|災害火災|消防車|出動情報|交通情報|ホリエモン|REAL VALUE|新経済エンタメ|溝口勇児|起業家記録|オンラインスクール|生徒数\d+名|ニュース速報|政治ニュース|時事ニュース|株価速報|自治体公式|市役所公式|県庁公式|気象庁|地震速報|緊急地震速報|政党公式|衆議院議員|参議院議員)/i;
+
+export const ON_TOPIC_DOMAIN_RE = /(?:裏垢女子|裏アカ女子|ネカマ|ニューハーフ|男の娘|女装|お姉さん|人妻|熟女|メルレ|チャトレ|メールレディ|チャットレディ|自撮り界隈|地雷系女子|病み垢|メンヘラ|TikTok\s*Lite|lite\.tiktok\.com|tiktok\.com\/t\/|ランダムチャット|ランチャ|lnk-to\.com|hoot\.ne\.jp|twostrangers|mgstage\.com|al\.dmm\.co\.jp|myfans\.jp|candfans\.jp|fantia\.jp|linkmisty\.com|setlog\.cc|echi\.casa|momentary\.link|livestartnow\.com|b-short\.link|fans-video\.com|ほしい物リスト|欲しいものリスト|PayPay乞食|貢いで|アマギフ|ハッピーメール|ワクワクメール|PCMAX|アダアフィ|抜ける動画)/i;
+
+export function isOffTopicAccount(a) {
+  if (!a) return false;
+  const txt = `${a.username || ""} ${a.name || ""} ${a.description || ""} ${(a.bioUrls || []).join(" ")}`;
+  if (!OFF_TOPIC_NEWS_RE.test(txt)) return false;
+  if (FEMALE_PERSONA_RE.test(txt) || ON_TOPIC_DOMAIN_RE.test(txt)) return false;
+  return true;
+}
+
+export function isOffTopicPost(p, a) {
+  if (isOffTopicAccount(a)) return true;
+  const txt = `${p?.text || ""} ${(p?.expandedUrls || []).join(" ")}`;
+  if (!OFF_TOPIC_NEWS_RE.test(txt)) return false;
+  if (FEMALE_PERSONA_RE.test(txt) || ON_TOPIC_DOMAIN_RE.test(txt)) return false;
+  return true;
+}
+
+
 function loadHistory() {
   if (fs.existsSync(HISTORY_PATH)) {
     return JSON.parse(fs.readFileSync(HISTORY_PATH, "utf8"));
@@ -120,6 +142,8 @@ function enforcePermanentFilters(hist) {
     removedMaleAccounts: 0,
     removedMalePosts: 0,
     removedLowImpPosts: 0,
+    removedOffTopicAccounts: 0,
+    removedOffTopicPosts: 0,
     prunedZeroPostAccounts: 0,
   };
 
@@ -135,11 +159,16 @@ function enforcePermanentFilters(hist) {
   // 2. Build account map & remove male-side / minor accounts
   const rawAccMap = new Map((hist.accounts || []).map(a => [a.username.toLowerCase(), a]));
   const maleAccSet = new Set();
+  const offTopicAccSet = new Set();
   for (const [k, a] of rawAccMap.entries()) {
     if (isMaleSideAccount(a)) {
       maleAccSet.add(k);
       rawAccMap.delete(k);
       stats.removedMaleAccounts++;
+    } else if (isOffTopicAccount(a)) {
+      offTopicAccSet.add(k);
+      rawAccMap.delete(k);
+      stats.removedOffTopicAccounts++;
     }
   }
 
@@ -150,6 +179,10 @@ function enforcePermanentFilters(hist) {
     const acc = rawAccMap.get(uKey);
     if (maleAccSet.has(uKey) || isMaleSidePost(p, acc)) {
       stats.removedMalePosts++;
+      continue;
+    }
+    if (offTopicAccSet.has(uKey) || isOffTopicPost(p, acc)) {
+      stats.removedOffTopicPosts++;
       continue;
     }
     if (!isGrowingPost(p, acc)) {
@@ -233,7 +266,7 @@ function mergeIntoHistory(hist, delta, runKind = "sync") {
       accMap.delete(a.username.toLowerCase());
       continue;
     }
-    if (isMaleSideAccount(a)) {
+    if (isMaleSideAccount(a) || isOffTopicAccount(a)) {
       accMap.delete(a.username.toLowerCase());
       continue;
     }
@@ -258,7 +291,7 @@ function mergeIntoHistory(hist, delta, runKind = "sync") {
       continue;
     }
     const acc = accMap.get(uKey);
-    if (isMaleSidePost(p, acc)) {
+    if (isMaleSidePost(p, acc) || isOffTopicPost(p, acc)) {
       postMap.delete(p.xPostId);
       continue;
     }
@@ -341,13 +374,13 @@ function mergeIntoHistory(hist, delta, runKind = "sync") {
     }
   }
 
-  // Keep posts from last 21 days (or up to 5000 posts)
-  const cutoff = Date.now() - 21 * 86400000;
+  // Keep posts from last 30 days (or up to 15000 posts)
+  const cutoff = Date.now() - 30 * 86400000;
   hist.posts = [...postMap.values()]
     .filter(p => !exMap.has((p.authorUsername || "").toLowerCase()))
     .filter(p => new Date(p.createdAt || ts).getTime() >= cutoff)
     .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
-    .slice(0, 5000);
+    .slice(0, 15000);
 
   // Merge reposts (dedup by xPostId + reposterUsername)
   const rpMap = new Map((hist.reposts || []).map(r => [r.xPostId + "::" + (r.reposterUsername || "").toLowerCase(), r]));
