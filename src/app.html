@@ -158,12 +158,25 @@ tr:hover td{background:rgba(30,41,59,.35)}
     .tactic-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 14px}
     @media(max-width:900px){.tactic-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(max-width:560px){.tactic-grid{grid-template-columns:1fr}}
-    .tactic-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;transition:border-color .15s,transform .15s}
+    .tactic-card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;cursor:pointer;transition:border-color .15s,transform .15s}
     .tactic-card:hover{border-color:var(--ac);transform:translateY(-1px)}
     .tactic-card.active{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
-    .tactic-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);cursor:pointer;white-space:nowrap}
+    .tactic-pill{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;border:1px solid var(--bd);background:rgba(255,255,255,.04);color:var(--fg);cursor:pointer;white-space:nowrap}
     .tactic-pill:hover{border-color:var(--ac)}
     .tactic-dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex-shrink:0}
+    .tpill-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+    .tpill{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;border:1px solid var(--bd);background:rgba(255,255,255,.03);color:var(--fg);font-size:12.5px;font-weight:600;cursor:pointer;min-height:34px;line-height:1.2}
+    .tpill:hover{border-color:var(--ac)}
+    .tpill.on{background:var(--ac);border-color:var(--ac);color:#fff}
+    .tpill.on .tactic-dot{box-shadow:0 0 0 2px rgba(255,255,255,.7)}
+    .tpill .cnt{font-weight:500;opacity:.75;font-size:11.5px}
+    .tfeed-sum{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 10px}
+    @media(max-width:760px){.tfeed-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .tfeed-meta{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11.5px;color:var(--mut);margin-top:2px}
+    .tfeed-links{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+    .tfeed-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+    #tactic-feed .post-text{white-space:pre-wrap;overflow-wrap:anywhere}
+    @media(max-width:560px){.tpill-bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.tpill{flex-shrink:0}}
 </style>
 </head>
 <body>
@@ -216,7 +229,8 @@ tr:hover td{background:rgba(30,41,59,.35)}
     tab: "summary",
     pbGenre: "全体", hmMetric: "ratio", hmHour: null,
     tagCat: "ALL", tagLife: "ALL", tagAdult: "ALL", tagQ: "", tagSort: "score", tagStarOnly: false, selectedTag: null,
-    selectedTactic: "海外垢・名義便乗/模倣",
+    selectedTactic: "ネカマ・裏垢導線",
+    tacSort: "imp", tacPeriod: "ALL", tacMedia: "ALL", tacQ: "", tacStarOnly: false, tacView: "card", tacLimit: 30, tacScroll: false,
     hotPeriod: "ALL", hotVelMode: "ALL", hotTag: "ALL", hotMedia: "ALL", hotFactor: "ALL", hotTactic: "ALL", hotQ: "", hotSort: "velocity", hotStarOnly: false, hotLimit: 60,
     accSub: "all", accStatus: "ALL", accFunnel: "ALL", accTactic: "ALL", accAutoOnly: false, accStarOnly: false, accQ: "", accSort: "imp", accLimit: 80,
     selectedRegion: "ALL",
@@ -1025,6 +1039,177 @@ tr:hover td{background:rgba(30,41,59,.35)}
   }
 
 
+
+  function accInfoMap() {
+    const m = new Map();
+    for (const a of DATA.accounts || []) m.set(a.username.toLowerCase(), a);
+    return m;
+  }
+  function postDomains(p) {
+    const out = [];
+    for (const raw of p.expandedUrls || []) {
+      try { const u = new URL(raw); const host = u.hostname.replace(/^www\./, "").toLowerCase(); if (/^(t\.co|x\.com|twitter\.com|pic\.x\.com)$/.test(host)) continue; out.push({ url: raw, host }); } catch {}
+    }
+    return out;
+  }
+  function medianOf(arr) { if (!arr.length) return 0; const s = [...arr].sort((a, b) => a - b); const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+  function tacticPillBar(selected, attr) {
+    const list = (DATA.analytics && DATA.analytics.tacticSummary) || [];
+    const total = (DATA.posts || []).length;
+    const all = `<button type="button" class="tpill ${selected === "ALL" ? "on" : ""}" ${attr}="ALL">すべて <span class="cnt">${fmtN(total)}</span></button>`;
+    return `<div class="tpill-bar" role="group" aria-label="手法で絞り込み">${all}${list.map(t => `<button type="button" class="tpill ${selected === t.tactic ? "on" : ""}" ${attr}="${esc(t.tactic)}"><span class="tactic-dot" style="background:${t.color || "#64748b"}"></span>${esc(t.tactic)} <span class="cnt">${fmtN(t.postCount)}</span></button>`).join("")}</div>`;
+  }
+  function tacticFeedPosts() {
+    const now = new Date(DATA.syncedAt || Date.now()).getTime();
+    const sel = STATE.selectedTactic;
+    let list = (DATA.posts || []).filter(p => {
+      if (sel !== "ALL" && !(p.tactics || []).includes(sel)) return false;
+      if (STATE.tacPeriod !== "ALL") {
+        const ageH = (now - new Date(p.createdAt).getTime()) / 3600000;
+        if (STATE.tacPeriod === "24h" && ageH > 24) return false;
+        if (STATE.tacPeriod === "72h" && ageH > 72) return false;
+        if (STATE.tacPeriod === "7d" && ageH > 168) return false;
+      }
+      if (STATE.tacMedia === "media" && !p.mediaType) return false;
+      if (STATE.tacMedia === "text" && p.mediaType) return false;
+      if (STATE.tacStarOnly && !isStarred("posts", p.xPostId)) return false;
+      if (STATE.tacQ) {
+        const q = STATE.tacQ.toLowerCase();
+        const hay = [(p.text || ""), (p.authorUsername || ""), (p.authorName || ""), (p.hashtags || []).join(" "), (p.expandedUrls || []).join(" ")].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+    const sm = {
+      imp: (a, b) => (b.impressions || 0) - (a.impressions || 0),
+      ratio: (a, b) => (b.impPerFollower || 0) - (a.impPerFollower || 0),
+      likes: (a, b) => (b.likes || 0) - (a.likes || 0),
+      rt: (a, b) => (b.retweets || 0) - (a.retweets || 0),
+      bm: (a, b) => (b.bookmarks || 0) - (a.bookmarks || 0),
+      velocity: (a, b) => (b.impressionsPerHour || 0) - (a.impressionsPerHour || 0),
+      newest: (a, b) => new Date(b.createdAt) - new Date(a.createdAt),
+    };
+    list.sort(sm[STATE.tacSort] || sm.imp);
+    return list;
+  }
+  function mediaBadgeHtml(p) {
+    if (p.mediaType === "photo") return '<span class="badge">🖼 画像</span>';
+    if (p.mediaType === "video" || p.mediaType === "animated_gif") return '<span class="badge">🎬 動画</span>';
+    return '<span class="badge">📝 テキスト</span>';
+  }
+  function renderTacticFeed() {
+    const sel = STATE.selectedTactic;
+    const list = tacticFeedPosts();
+    LAST_ROWS.tacticPosts = list;
+    const amap = accInfoMap();
+    const shown = list.slice(0, STATE.tacLimit);
+    const accN = new Set(list.map(p => (p.authorUsername || "").toLowerCase())).size;
+    const medImp = Math.round(medianOf(list.map(p => p.impressions || 0)));
+    const maxImp = list.length ? Math.max(...list.map(p => p.impressions || 0)) : 0;
+    const medRatio = Math.round(medianOf(list.map(p => p.impPerFollower || 0)) * 100) / 100;
+    const dom = new Map();
+    for (const p of list) for (const d of postDomains(p)) dom.set(d.host, (dom.get(d.host) || 0) + 1);
+    const topDom = [...dom.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const hooks = [...list].filter(p => (p.impressions || 0) > 0).sort((a, b) => (b.impressions || 0) - (a.impressions || 0)).slice(0, 3)
+      .map(p => ({ hook: ((p.text || "").split(/\r?\n/).map(l => l.replace(/https?:\/\/\S+/g, "").trim()).find(Boolean) || "").slice(0, 50), imp: p.impressions }))
+      .filter(x => x.hook);
+    const accMeta = (p) => {
+      const a = amap.get((p.authorUsername || "").toLowerCase());
+      const age = a && a.accountAgeDays != null ? (a.accountAgeDays >= 365 ? Math.round(a.accountAgeDays / 365 * 10) / 10 + "年" : a.accountAgeDays + "日") : "";
+      const yr = a && a.createdAt ? String(a.createdAt).slice(0, 4) + "年作成" : "";
+      return `<span>フォロワー ${fmtN(p.authorFollowers)}</span>${age ? `<span>垢歴 ${age}</span>` : ""}${yr ? `<span>${yr}</span>` : ""}`;
+    };
+    const cards = shown.map(p => {
+      const doms = postDomains(p);
+      return `
+        <div class="post-card tfeed-post" data-post-id="${esc(p.xPostId)}">
+          <div class="post-head">
+            <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
+              ${starBtnHtml("posts", p.xPostId)}
+              ${accTrigger(p.authorUsername)}
+              <span class="muted small">${esc(p.authorName || "")}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <span class="muted small">${fmtJst(p.createdAt)}</span>
+              <a class="btn sm" href="https://x.com/${esc(p.authorUsername)}/status/${esc(p.xPostId)}" target="_blank" rel="noopener">Xで投稿を見る ↗</a>
+            </div>
+          </div>
+          <div class="tfeed-meta">${accMeta(p)}</div>
+          <div class="post-text">${esc(p.text)}</div>
+          ${(p.hashtags || []).length ? `<div class="tfeed-tags">${p.hashtags.map(t => `<span class="badge b-purple">${esc(t)}</span>`).join("")}</div>` : ""}
+          ${doms.length ? `<div class="tfeed-links">${doms.map(d => `<a class="badge b-blue" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" title="${esc(d.url)}">🔗 ${esc(d.host)}</a>`).join("")}</div>` : ""}
+          <div class="post-metrics">
+            <span>👁 <b>${fmtN(p.impressions)}</b></span>
+            <span>🔥 倍率 <b>${p.impPerFollower}x</b></span>
+            <span>❤️ ${fmtN(p.likes)}</span>
+            <span>🔁 ${fmtN(p.retweets)}</span>
+            <span>💬 ${fmtN(p.replies)}</span>
+            <span>🔖 ${fmtN(p.bookmarks)}</span>
+            <span>⚡ ${fmtN(p.impressionsPerHour)} imp/時</span>
+            <span>📊 ER <b>${p.engagementRate}%</b></span>
+            ${mediaBadgeHtml(p)}
+          </div>
+          ${p.series ? postSeriesSparkline(p.series, p.xPostId) : ""}
+          <div class="post-factors"><span class="small muted">手法:</span> ${tacticPillsHtml(p.tactics, 4)}</div>
+        </div>`;
+    }).join("") || '<p class="muted">条件に一致する投稿がありません。</p>';
+    const table = `<div class="tbl-wrap"><table>
+        <thead><tr><th>★</th><th>投稿者</th><th>投稿日時 (JST)</th><th>本文</th><th>遷移先</th><th class="num">表示</th><th class="num">いいね</th><th class="num">RT</th><th class="num">ブクマ</th><th class="num">倍率</th><th class="num">imp/時</th><th>手法</th><th>X</th></tr></thead>
+        <tbody>${shown.map(p => `<tr class="tfeed-post" data-post-id="${esc(p.xPostId)}">
+          <td>${starBtnHtml("posts", p.xPostId)}</td>
+          <td>${accTrigger(p.authorUsername)}<div class="muted small">${fmtN(p.authorFollowers)}f</div></td>
+          <td class="small">${fmtJst(p.createdAt)}</td>
+          <td style="min-width:220px;max-width:420px"><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px">${esc((p.text || "").slice(0, 220))}${(p.text || "").length > 220 ? "…" : ""}</div>${p.mediaType ? `<div>${mediaBadgeHtml(p)}</div>` : ""}</td>
+          <td class="small">${postDomains(p).map(d => esc(d.host)).join("<br>") || '<span class="muted">—</span>'}</td>
+          <td class="num"><b>${fmtN(p.impressions)}</b></td>
+          <td class="num">${fmtN(p.likes)}</td>
+          <td class="num">${fmtN(p.retweets)}</td>
+          <td class="num">${fmtN(p.bookmarks)}</td>
+          <td class="num">${p.impPerFollower}x</td>
+          <td class="num">${fmtN(p.impressionsPerHour)}</td>
+          <td><div style="display:flex;flex-wrap:wrap;gap:3px">${tacticPillsHtml(p.tactics, 2)}</div></td>
+          <td><a class="btn sm" href="https://x.com/${esc(p.authorUsername)}/status/${esc(p.xPostId)}" target="_blank" rel="noopener">X ↗</a></td>
+        </tr>`).join("") || '<tr><td colspan="13" class="muted">条件に一致する投稿がありません。</td></tr>'}</tbody>
+      </table></div>`;
+    const opt = (v, cur, label) => `<option value="${v}" ${cur === v ? "selected" : ""}>${label}</option>`;
+    return `
+      <div class="card" id="tactic-feed">
+        <h2>
+          <span>${sel === "ALL" ? "すべての手法" : esc(sel)} の投稿一覧 <span class="small muted">${fmtN(list.length)}件</span></span>
+          <button type="button" class="btn sm" data-csv="tacticPosts">⬇ この手法の投稿をCSV出力</button>
+        </h2>
+        ${tacticPillBar(sel, "data-feed-tactic")}
+        <div class="tfeed-sum">
+          <div class="kpi"><div class="lb">該当投稿</div><div class="vl" style="font-size:18px">${fmtN(list.length)}</div></div>
+          <div class="kpi"><div class="lb">アカウント</div><div class="vl" style="font-size:18px">${fmtN(accN)}</div></div>
+          <div class="kpi"><div class="lb">中央値インプ</div><div class="vl" style="font-size:18px">${fmtN(medImp)}</div></div>
+          <div class="kpi"><div class="lb">最大インプ</div><div class="vl" style="font-size:18px">${fmtN(maxImp)}</div></div>
+          <div class="kpi"><div class="lb">中央倍率</div><div class="vl" style="font-size:18px">${medRatio}x</div></div>
+        </div>
+        ${topDom.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0 0 6px"><span class="small muted">よく使われる遷移ドメイン:</span>${topDom.map(([d, c]) => `<span class="badge b-blue">${esc(d)} (${c})</span>`).join("")}</div>` : ""}
+        ${hooks.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin:0 0 8px"><span class="small muted">冒頭フック:</span>${hooks.map(x => `<span class="badge">「${esc(x.hook)}」 ${fmtN(x.imp)}imp</span>`).join("")}</div>` : ""}
+        <div class="filters">
+          <input type="search" id="f-tac-q" placeholder="本文・@ユーザー名・タグ・URLで検索…" value="${esc(STATE.tacQ)}">
+          <select id="f-tac-sort">
+            ${opt("imp", STATE.tacSort, "表示数順")}${opt("ratio", STATE.tacSort, "フォロワー倍率順")}${opt("likes", STATE.tacSort, "いいね順")}${opt("rt", STATE.tacSort, "RT順")}${opt("bm", STATE.tacSort, "ブクマ順")}${opt("velocity", STATE.tacSort, "伸び速度(インプ/時)順")}${opt("newest", STATE.tacSort, "新着順")}
+          </select>
+          <select id="f-tac-period">
+            ${opt("ALL", STATE.tacPeriod, "期間: すべて")}${opt("24h", STATE.tacPeriod, "24時間以内")}${opt("72h", STATE.tacPeriod, "72時間以内")}${opt("7d", STATE.tacPeriod, "7日以内")}
+          </select>
+          <select id="f-tac-media">
+            ${opt("ALL", STATE.tacMedia, "メディア: すべて")}${opt("media", STATE.tacMedia, "画像・動画あり")}${opt("text", STATE.tacMedia, "テキストのみ")}
+          </select>
+          <button type="button" class="btn sm ${STATE.tacStarOnly ? "star-on" : ""}" id="f-tac-star">★ ウォッチリストのみ</button>
+          <div class="subtabs" style="margin:0">
+            <button type="button" class="btn sm ${STATE.tacView === "card" ? "on" : ""}" data-tac-view="card">投稿カード表示</button>
+            <button type="button" class="btn sm ${STATE.tacView === "table" ? "on" : ""}" data-tac-view="table">コンパクト表表示</button>
+          </div>
+        </div>
+        ${STATE.tacView === "table" ? table : `<div class="post-list">${cards}</div>`}
+        ${list.length > STATE.tacLimit ? `<div style="text-align:center;margin-top:14px"><button type="button" class="btn" id="tac-more">さらに表示（残り ${list.length - STATE.tacLimit}件）</button></div>` : ""}
+      </div>`;
+  }
+
   function renderTactics() {
     const an = DATA.analytics || {};
     const list = an.tacticSummary || [];
@@ -1033,11 +1218,12 @@ tr:hover td{background:rgba(30,41,59,.35)}
     LAST_ROWS.tactics = list;
 
     return `
-      <div class="card">
+      <div class="card" id="tactic-overview">
         <h2>
           <span>手法・導線別 徹底比較 (#tactics) <span class="small muted">ネカマ・ランチャ・TikTok Lite・海外垢便乗・アダアフィ等を横断分析</span></span>
           <button type="button" class="btn sm" data-csv="tactics">⬇ CSV出力</button>
         </h2>
+        ${tacticPillBar(STATE.selectedTactic, "data-feed-tactic")}
         <div class="tactic-grid">
           ${list.map(t => `
             <div class="tactic-card ${t.tactic === sel.tactic ? "active" : ""}" data-sel-tactic="${esc(t.tactic)}">
@@ -1056,6 +1242,8 @@ tr:hover td{background:rgba(30,41,59,.35)}
           `).join("")}
         </div>
       </div>
+
+      ${renderTacticFeed()}
 
       <div class="card">
         <h2>
@@ -1081,7 +1269,7 @@ tr:hover td{background:rgba(30,41,59,.35)}
           <div style="margin:0 0 12px">
             <div class="small muted" style="margin-bottom:5px">伸びている1行目フック実例:</div>
             <div style="display:flex;flex-direction:column;gap:5px">
-              ${sel.topHooks.map(h => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:8px;font-size:12.5px"><span>「${esc(h.hook)}」 <span class="muted small">(@${esc(h.authorUsername)})</span></span><span class="badge b-ac">${fmtN(h.impressions)} imp</span></div>`).join("")}
+              ${sel.topHooks.map(h => `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;background:rgba(255,255,255,.03);border:1px solid var(--bd);border-radius:8px;font-size:12.5px"><span>「${esc(h.hook)}」 <span class="muted small">(@${esc(h.authorUsername)})</span></span><span class="badge b-ac">${fmtN(h.impressions)} imp</span></div>`).join("")}
             </div>
           </div>
         ` : ""}
@@ -1192,6 +1380,7 @@ tr:hover td{background:rgba(30,41,59,.35)}
           <span>伸びている投稿 (#hot) <span class="small muted">${fmtN(list.length)}件ヒット（追従推移 ${list.filter(p=>p.series).length}件）</span></span>
           <button type="button" class="btn sm" data-csv="hot">⬇ CSV出力</button>
         </h2>
+        ${tacticPillBar(STATE.hotTactic, "data-hot-tactic")}
         <div class="filters">
           <input type="search" id="f-hot-q" placeholder="本文・@ユーザー名で検索…" value="${esc(STATE.hotQ)}">
           <select id="f-hot-period">
@@ -1596,6 +1785,10 @@ tr:hover td{background:rgba(30,41,59,.35)}
     } else if (kind === "region") {
       const rows = (LAST_ROWS.region || []).map(r => [r.region, r.posts, r.accounts, r.totalImpressions, r.medianImpressions, (r.topTags||[]).map(t=>t.tag).join(" ")]);
       downloadCsv("xgr-region-" + stamp + ".csv", ["地方","投稿数","垢数","総インプ","中央インプ","主要タグ"], rows);
+    } else if (kind === "tacticPosts") {
+      const amap = accInfoMap();
+      const rows = (LAST_ROWS.tacticPosts || []).map(p => { const a = amap.get((p.authorUsername || "").toLowerCase()); return [p.xPostId, p.authorUsername, p.authorName || "", p.authorFollowers, a?.accountAgeDays ?? "", a?.createdAt ? String(a.createdAt).slice(0, 10) : "", fmtJst(p.createdAt), p.impressions, p.likes, p.retweets, p.replies, p.bookmarks, p.impPerFollower, p.impressionsPerHour, p.mediaType || "text", (p.hashtags || []).join(" "), postDomains(p).map(d => d.url).join(" "), (p.tactics || []).join("・"), "https://x.com/" + p.authorUsername + "/status/" + p.xPostId, p.text]; });
+      downloadCsv("xgr-tactic-posts-" + stamp + ".csv", ["投稿ID","ユーザー名","表示名","フォロワー","垢歴日数","作成日","投稿日時JST","表示回数","いいね","RT","リプ","ブクマ","倍率","インプ_時","メディア","タグ","遷移先URL","手法","投稿URL","本文"], rows);
     } else if (kind === "tactics") {
       const rows = (LAST_ROWS.tactics || []).map(t => [t.tactic, t.accountCount, t.postCount, t.medianImpressions, t.maxImpressions, t.medianVelocity, t.medianImpPerFollower, t.medianER, (t.topDomains||[]).map(d=>d.domain).join(" ")]);
       downloadCsv("xgr-tactics-" + stamp + ".csv", ["手法","垢数","投稿数","中央imp","最大imp","中央imp_h","中央倍率","中央ER%","主要ドメイン"], rows);
@@ -1682,6 +1875,16 @@ tr:hover td{background:rgba(30,41,59,.35)}
     else if (STATE.tab === "cands") root.innerHTML = renderCands();
     else root.innerHTML = renderGuide();
     bindEvents();
+    if (STATE.focusId) {
+      const fi = document.getElementById(STATE.focusId);
+      if (fi) { fi.focus(); const v = fi.value; try { fi.setSelectionRange(v.length, v.length); } catch {} }
+      STATE.focusId = null;
+    }
+    if (STATE.tacScroll) {
+      STATE.tacScroll = false;
+      const f = document.getElementById("tactic-feed");
+      if (f && STATE.tab === "tactics") f.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
   }
 
   function bindEvents() {
@@ -1713,8 +1916,19 @@ tr:hover td{background:rgba(30,41,59,.35)}
     }));
 
     root.querySelectorAll("[data-sel-tactic]").forEach(el => el.addEventListener("click", () => {
-      STATE.selectedTactic = el.dataset.selTactic; render();
+      STATE.selectedTactic = el.dataset.selTactic; STATE.tacLimit = 30; STATE.tacScroll = true; render();
     }));
+    root.querySelectorAll("[data-feed-tactic]").forEach(el => el.addEventListener("click", () => {
+      STATE.selectedTactic = el.dataset.feedTactic; STATE.tacLimit = 30; STATE.tacScroll = true; render();
+    }));
+    root.querySelectorAll("[data-hot-tactic]").forEach(el => el.addEventListener("click", () => {
+      STATE.hotTactic = el.dataset.hotTactic; STATE.hotLimit = 60; render();
+    }));
+    root.querySelectorAll("[data-tac-view]").forEach(el => el.addEventListener("click", () => {
+      STATE.tacView = el.dataset.tacView; render();
+    }));
+    document.getElementById("f-tac-star")?.addEventListener("click", () => { STATE.tacStarOnly = !STATE.tacStarOnly; render(); });
+    document.getElementById("tac-more")?.addEventListener("click", () => { STATE.tacLimit += 30; render(); });
     root.querySelectorAll("[data-jump-tactic]").forEach(el => el.addEventListener("click", ev => {
       ev.stopPropagation(); STATE.selectedTactic = el.dataset.jumpTactic; location.hash = "#tactics";
     }));
@@ -1756,9 +1970,10 @@ tr:hover td{background:rgba(30,41,59,.35)}
 
     const bindVal = (id, key, evName="change") => {
       const el = document.getElementById(id);
-      if (el) el.addEventListener(evName, () => { STATE[key] = el.type === "checkbox" ? el.checked : (el.type === "range" ? Number(el.value) : el.value); render(); });
+      if (el) el.addEventListener(evName, () => { if (evName === "input") STATE.focusId = id; STATE[key] = el.type === "checkbox" ? el.checked : (el.type === "range" ? Number(el.value) : el.value); render(); });
     };
     bindVal("f-tag-q", "tagQ", "input"); bindVal("f-tag-cat", "tagCat"); bindVal("f-tag-life", "tagLife"); bindVal("f-tag-adult", "tagAdult"); bindVal("f-tag-sort", "tagSort");
+    bindVal("f-tac-q", "tacQ", "input"); bindVal("f-tac-sort", "tacSort"); bindVal("f-tac-period", "tacPeriod"); bindVal("f-tac-media", "tacMedia");
     bindVal("f-hot-q", "hotQ", "input"); bindVal("f-hot-period", "hotPeriod"); bindVal("f-hot-vel", "hotVelMode"); bindVal("f-hot-tag", "hotTag"); bindVal("f-hot-media", "hotMedia"); bindVal("f-hot-tactic", "hotTactic"); bindVal("f-hot-factor", "hotFactor"); bindVal("f-hot-sort", "hotSort");
     bindVal("f-acc-q", "accQ", "input"); bindVal("f-acc-status", "accStatus"); bindVal("f-acc-funnel", "accFunnel"); bindVal("f-acc-tactic", "accTactic"); bindVal("f-acc-auto", "accAutoOnly"); bindVal("f-acc-sort", "accSort");
     bindVal("f-pair-min", "pairMinScore", "change");
