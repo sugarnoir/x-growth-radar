@@ -2357,7 +2357,7 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
       // Daily breakdown for selected region/pref
       const dayMap = new Map();
       for (const p of regPosts) {
-        const d = jstDayKey(p.createdAt);
+        const d = p.createdAt ? new Date(new Date(p.createdAt).getTime() + 9 * 3600000).toISOString().slice(0, 10) : "";
         if (!d) continue;
         const cur = dayMap.get(d) || { day: d, posts: [], sumImp: 0 };
         cur.posts.push(p);
