@@ -10,6 +10,7 @@ const CACHE_PATH = path.join(DATA_DIR, "link-cache.json");
 
 const args = process.argv.slice(2);
 const FORCE = args.includes("--force");
+const RECLASSIFY = args.includes("--reclassify");
 const limitIdx = args.indexOf("--limit");
 const LIMIT = limitIdx >= 0 ? Number(args[limitIdx + 1]) || 0 : 0;
 
@@ -52,6 +53,7 @@ const GENERIC_DOMAINS = new Set([
   "yay.space", "randomchat.jp", "saitousan.net",
   "wikipedia.org", "ja.wikipedia.org", "prtimes.jp", "nhk.or.jp", "nikkei.com",
   "cloudflare.com", "w3.org", "schema.org", "fonts.googleapis.com", "fonts.gstatic.com", "cdn.jsdelivr.net", "unpkg.com",
+  "app.adjust.com", "app.appsflyer.com", "snssdk473824.onelink.me", "app-va.tiktokv.com", "threads.com", "taittsuu.com", "blog.livedoor.com", "blog.livedoor.jp", "m.twitch.tv", "pls.fans", "hoot.ne.jp", "appollo.jp", "download-campaign.com", "blogger.com", "feedly.com", "thebase.com", "pinterest.com", "jp.pinterest.com", "accounts.google.com", "services.amazon.co.jp",
 ]);
 
 const HUB_DOMAINS = new Set([
@@ -60,6 +62,7 @@ const HUB_DOMAINS = new Set([
 ]);
 
 const SNS_DOMAINS = new Set([
+  "m.youtube.com", "m.twitch.tv", "note.com", "threads.com", "taittsuu.com",
   "instagram.com", "www.instagram.com", "youtube.com", "www.youtube.com", "youtu.be",
   "twitch.tv", "www.twitch.tv", "pixiv.net", "www.pixiv.net", "threads.net", "bsky.app",
   "discord.gg", "discord.com", "marshmallow-qa.com", "peing.net", "mond.how", "wavebox.me",
@@ -273,8 +276,8 @@ function classifyDestinations({ chain, finalUrl, title, ogTitle, ogDesc, textSni
   if (isTikTokLite) dests.add("TikTok Lite");
 
   if (
-    /randomchat|yay\.space|himachat|saitousan|orca\.jp|chat\.jp\/random/i.test(allUrlsLower) ||
-    /(?:ランダムチャット|ランチャ|ひまチャット|斎藤さん|オルカ|ひまトーク|ランダム通話)/i.test(metaText + " " + (textSnippet || "").slice(0, 1500))
+    /randomchat|yay\.space|himachat|saitousan|orca\.jp|chat\.jp\/random|hoot\.ne\.jp|twostrangers\.social|futari-chat|jimotalk/i.test(allUrlsLower) ||
+    /(?:ランダムチャット|ランチャ|ひまチャット|斎藤さん|オルカ|ひまトーク|ランダム通話|匿名チャット|知らない誰かと)/i.test(metaText + " " + (textSnippet || "").slice(0, 1500))
   ) dests.add("ランダムチャット");
 
   if (/mgstage\.com|mgs_affiliate|aff\.mgstage\.com/i.test(allUrlsLower) || /MGS動画|mgstage/i.test(metaText)) {
@@ -286,12 +289,12 @@ function classifyDestinations({ chain, finalUrl, title, ogTitle, ogDesc, textSni
   }
 
   if (
-    /pcmax|happymail|550909\.com|mintj\.com|jmail|194964\.com|ikukuru|wakuwakumail|px\.a8\.net|a8\.net|accesstrade|afi-b\.com|rentracks|felmat|fam-ad|circuit-x|smart-c|adcrops|j-a-net|zucks|maist|adlantis|adtrack|ad-nex/i.test(allUrlsLower) ||
-    /(?:ハッピーメール|ワクワクメール|PCMAX|イククル|ミントC|Jメール|出会い系|セフレ募集|大人募集|ママ活|パパ活アプリ)/i.test(metaText)
+    /pcmax|happymail|550909\.com|mintj\.com|jmail|194964\.com|ikukuru|wakuwakumail|px\.a8\.net|a8\.net|accesstrade|afi-b\.com|rentracks|felmat|fam-ad|circuit-x|smart-c|adcrops|j-a-net|zucks|maist|adlantis|adtrack|ad-nex|adnex|appollo\.jp|deaiappnews\.com|matching-jp\.com|linematchapp\.com/i.test(allUrlsLower) ||
+    /(?:ハッピーメール|ワクワクメール|PCMAX|イククル|ミントC|Jメール|出会い系|セフレ募集|大人募集|ママ活|パパ活アプリ|スワイプマッチング|えちえちアプリ|人気ビデオ通話アプリ)/i.test(metaText)
   ) dests.add("出会い系ASP");
 
   if (
-    /myfans\.jp|candfans\.jp|fantia\.jp|onlyfans\.com|fansly\.com|patreon\.com|adult\.contents\.fc2\.com|gcolle\.net/i.test(allUrlsLower) ||
+    /myfans\.jp|candfans\.jp|fantia\.jp|onlyfans\.com|fansly\.com|patreon\.com|adult\.contents\.fc2\.com|gcolle\.net|pls\.fans/i.test(allUrlsLower) ||
     /(?:myfans|CandFans|Fantia|OnlyFans|ファンクラブ|有料動画|限定公開)/i.test(metaText)
   ) dests.add("ファンサイト");
 
@@ -301,7 +304,7 @@ function classifyDestinations({ chain, finalUrl, title, ogTitle, ogDesc, textSni
 
   if (
     /vi-vo\.jp|berry-live|chatpia|dxlive|job\.mocom\.mobi|mocom\.mobi|famu\.jp|girlschat|angel-live|madamlive|chatlady|merure/i.test(allUrlsLower) ||
-    /(?:メールレディ|チャットレディ|メルレ|チャトレ|モコム|ビーボ|ライブチャット出演|日払い.*チャット)/i.test(metaText)
+    /(?:メールレディ|チャットレディ|メルレ|チャトレ|モコム|ビーボ|ライブチャット出演|日払い.*チャット|おなライブ|ライブ配信アプリ)/i.test(metaText)
   ) dests.add("メルレ・チャトレ");
 
   if (/amazon\.(?:co\.jp|jp)\/(?:hz\/wishlist|gp\/registry)|amzn\.asia\/|giftee\.(?:com|co)/i.test(allUrlsLower) || /ほしい物リスト|ほしいものリスト|Amazon Wishlist/i.test(metaText)) {
@@ -333,11 +336,17 @@ function extractAffKeys({ chain, finalUrl, outboundLinks, resolvedOutbounds }) {
     const h = baseHost(u.hostname);
     const p = u.pathname.replace(/\/+$/, "");
 
-    if (h === "lite.tiktok.com" || h === "vt.tiktok.com" || h === "vm.tiktok.com" || (h === "tiktok.com" && p.startsWith("/t/"))) {
+    if (h === "lite.tiktok.com" || h === "vt.tiktok.com" || h === "vm.tiktok.com" || h === "tiktok.com") {
+      const uid = u.searchParams.get("user_id");
+      if (uid && /^\d{8,}$/.test(uid)) keys.add("tiktok_lite_user:" + uid);
+      const ucode = u.searchParams.get("u_code");
+      if (ucode && ucode.length >= 6) keys.add("tiktok_lite_ucode:" + ucode);
+      if (h !== "tiktok.com" || p.startsWith("/t/")) {
       const m = /^\/t\/([A-Za-z0-9_-]{5,30})/.exec(p) || /^\/([A-Za-z0-9_-]{6,20})$/.exec(p);
       if (m) keys.add("tiktok_lite_code:" + m[1]);
       const inv = u.searchParams.get("invitationCode") || u.searchParams.get("invite_code") || u.searchParams.get("r_code");
       if (inv && inv.length >= 4) keys.add("tiktok_lite_code:" + inv);
+      }
     }
 
     if (h.endsWith("mgstage.com")) {
@@ -361,7 +370,7 @@ function extractAffKeys({ chain, finalUrl, outboundLinks, resolvedOutbounds }) {
       }
     }
 
-    if (h && !GENERIC_DOMAINS.has(h) && !h.endsWith(".twitter.com") && !h.endsWith(".x.com") && !h.endsWith(".google.com") && !h.endsWith(".apple.com") && !h.endsWith(".tiktok.com") && !h.endsWith(".youtube.com") && !h.endsWith(".amazon.co.jp")) {
+    if (h && h.includes(".") && !GENERIC_DOMAINS.has(h) && !/(?:\.twitter\.com|\.x\.com|\.google\.com|\.apple\.com|\.tiktok\.com|\.tiktokv\.com|\.onelink\.me|\.youtube\.com|\.amazon\.co\.jp|\.dmm\.com|\.dmm\.co\.jp|\.fanza\.jp|\.lp-note\.com|\.help-note\.com|\.hatenablog\.com|\.livedoor\.jp|\.blog\.jp|\.blog\.fc2\.com|\.neocities\.org)$/i.test(h)) {
       const isFinal = raw === finalUrl;
       keys.add((isFinal ? "final_host:" : "redir_domain:") + h);
     }
@@ -498,7 +507,39 @@ export function collectExternalUrls(hist) {
   return [...urls];
 }
 
-export async function runResolveLinks({ force = false, limit = 0 } = {}) {
+export async function runResolveLinks({ force = false, limit = 0, reclassify = false } = {}) {
+  if (reclassify && fs.existsSync(CACHE_PATH)) {
+    const cache = JSON.parse(fs.readFileSync(CACHE_PATH, "utf8"));
+    const destCounts = {};
+    let tt = 0;
+    for (const [u, e] of Object.entries(cache)) {
+      const outUrls = (e.outboundSample || []).map(o => o.url).filter(Boolean);
+      const { destTypes, isTikTokLite } = classifyDestinations({
+        chain: e.chain || [u],
+        finalUrl: e.finalUrl || u,
+        title: e.title || "",
+        ogTitle: "",
+        ogDesc: "",
+        textSnippet: (e.outboundDomains || []).join(" "),
+        outboundLinks: outUrls,
+        resolvedOutbounds: (e.outboundSample || []).map(o => ({ sourceUrl: o.url, finalUrl: o.url, title: o.title || "", chain: [o.url] })),
+      });
+      const affKeys = extractAffKeys({
+        chain: e.chain || [u],
+        finalUrl: e.finalUrl || u,
+        outboundLinks: outUrls,
+        resolvedOutbounds: (e.outboundSample || []).map(o => ({ sourceUrl: o.url, finalUrl: o.url, chain: [o.url] })),
+      });
+      e.destTypes = destTypes;
+      e.isTikTokLite = isTikTokLite;
+      e.affKeys = affKeys;
+      if (isTikTokLite) tt++;
+      for (const d of destTypes) destCounts[d] = (destCounts[d] || 0) + 1;
+    }
+    fs.writeFileSync(CACHE_PATH, JSON.stringify(cache, null, 2));
+    console.log("[resolve-links] Reclassified", Object.keys(cache).length, "entries. TikTok Lite:", tt, "destCounts:", JSON.stringify(destCounts));
+    return { reclassified: Object.keys(cache).length, tiktokLiteCount: tt, destCounts };
+  }
   if (!fs.existsSync(HISTORY_PATH)) throw new Error("history.json not found at " + HISTORY_PATH);
   const hist = JSON.parse(fs.readFileSync(HISTORY_PATH, "utf8"));
   const cache = fs.existsSync(CACHE_PATH) ? JSON.parse(fs.readFileSync(CACHE_PATH, "utf8")) : {};
@@ -565,7 +606,7 @@ export async function runResolveLinks({ force = false, limit = 0 } = {}) {
 }
 
 if (import.meta.url === "file://" + process.argv[1]) {
-  runResolveLinks({ force: FORCE, limit: LIMIT }).catch(err => {
+  runResolveLinks({ force: FORCE, limit: LIMIT, reclassify: RECLASSIFY }).catch(err => {
     console.error(err);
     process.exit(1);
   });

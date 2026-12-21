@@ -1,3 +1,4 @@
+import fs from "node:fs";
 // X Growth Radar — nk-dash 互換スコア・分析エンジン (pure ESM)
 
 export const MINOR_RE = /(?:高校生|中学生|小学生|高[1-3１-３]|中[1-3１-３]|(?:^|[^a-zA-Z0-9])(?:[LF]?JK[1-3]?|JC[1-3]?|DK[1-3]?|JS|U18|u18|U20|u20)(?:[^a-zA-Z0-9]|$)|(?:1[0-9]|20)\s*(?:歳|才|yo)|(?:1[0-9]|20)歳|未成年|０[6-9]line|0[6-9]line|0[6-9]年(?:生|まれ)|200[6-9]年|201[0-9]年|現役JK|女子高生|男子高生|専門学生1年|大学1年|18↑|19↓|20↓)/i;
@@ -495,7 +496,404 @@ function buildPostInsights(p, acc) {
   return bullets.slice(0, 3);
 }
 
+
+const LINK_CACHE_PATH = "/workspace/x-growth-radar-data/link-cache.json";
+const URL_IN_TEXT_EXTRACT_RE = /https?:\/\/[^\s\u3000"'<>()）\]】」』]+/g;
+const MONETIZATION_DESTS = new Set([
+  "TikTok Lite", "ランダムチャット", "MGS動画アフィ", "FANZA・DMMアフィ",
+  "出会い系ASP", "ファンサイト", "LINE誘導", "メルレ・チャトレ", "ほしいものリスト",
+]);
+
+function normalizeUrlForCache(raw) {
+  if (!raw || typeof raw !== "string") return "";
+  const cleaned = raw.trim().replace(/[.,;:!?。、）】」』'"<>]+$/, "");
+  if (!/^https?:\/\//i.test(cleaned)) return "";
+  try {
+    const u = new URL(cleaned);
+    u.hash = "";
+    return u.toString();
+  } catch {
+    return "";
+  }
+}
+
+function loadLinkCache() {
+  try {
+    if (fs.existsSync(LINK_CACHE_PATH)) {
+      return JSON.parse(fs.readFileSync(LINK_CACHE_PATH, "utf8"));
+    }
+  } catch {}
+  return {};
+}
+
+function extractRawUrlsFromStrings(urls = [], texts = []) {
+  const out = new Set();
+  const add = (raw) => {
+    const norm = normalizeUrlForCache(raw);
+    if (norm) out.add(norm);
+  };
+  for (const u of urls || []) add(typeof u === "string" ? u : u?.expanded_url || u?.url);
+  for (const t of texts || []) {
+    if (!t || typeof t !== "string") continue;
+    for (const m of t.match(URL_IN_TEXT_EXTRACT_RE) || []) add(m);
+  }
+  return [...out];
+}
+
+function resolveUrlsWithCache(rawUrls, linkCache) {
+  const resolvedLinks = [];
+  const seenFinal = new Set();
+  const destSet = new Set();
+  const domainSet = new Set();
+  const affKeySet = new Set();
+  const expandedUrlStrings = [];
+  let isTikTokLite = false;
+
+  for (const u of rawUrls || []) {
+    const entry = linkCache[u];
+    if (!entry) {
+      try {
+        const h = new URL(u).hostname.replace(/^www\./, "").toLowerCase();
+        if (h && !/^(t\.co|x\.com|twitter\.com|pic\.twitter\.com|pic\.x\.com)$/.test(h)) {
+          domainSet.add(h);
+          expandedUrlStrings.push(u);
+        }
+      } catch {}
+      continue;
+    }
+    const dts = (entry.destTypes || []).filter(d => d !== "X内部");
+    if (dts.length === 0 && (entry.destTypes || []).includes("X内部")) continue;
+    if (entry.isTikTokLite) isTikTokLite = true;
+    for (const d of dts) destSet.add(d);
+    if (entry.finalDomain && !/^(t\.co|x\.com|twitter\.com)$/.test(entry.finalDomain)) domainSet.add(entry.finalDomain);
+    for (const od of entry.outboundDomains || []) {
+      if (od && !/^(t\.co|x\.com|twitter\.com)$/.test(od)) domainSet.add(od);
+    }
+    for (const k of entry.affKeys || []) affKeySet.add(k);
+    for (const cu of entry.chain || []) expandedUrlStrings.push(cu);
+    if (entry.finalUrl) expandedUrlStrings.push(entry.finalUrl);
+    for (const os of entry.outboundSample || []) if (os.url) expandedUrlStrings.push(os.url);
+
+    const key = entry.finalUrl || u;
+    if (!seenFinal.has(key)) {
+      seenFinal.add(key);
+      let srcDom = "";
+      try { srcDom = new URL(u).hostname.replace(/^www\./, "").toLowerCase(); } catch {}
+      resolvedLinks.push({
+        sourceUrl: u,
+        sourceDomain: srcDom,
+        finalUrl: entry.finalUrl || u,
+        finalDomain: entry.finalDomain || srcDom,
+        title: (entry.title || "").slice(0, 120),
+        destTypes: dts,
+        isTikTokLite: Boolean(entry.isTikTokLite),
+        outboundDomains: (entry.outboundDomains || []).slice(0, 5),
+      });
+    }
+  }
+
+  // Prioritize monetization destinations ahead of generic リンク集 / SNS・動画 / その他LP
+  const allDests = [...destSet];
+  const primaryDests = allDests.filter(d => MONETIZATION_DESTS.has(d));
+  const secondaryDests = allDests.filter(d => !MONETIZATION_DESTS.has(d));
+  const realDestinations = primaryDests.length ? primaryDests : secondaryDests;
+
+  return {
+    resolvedLinks: resolvedLinks.slice(0, 8),
+    realDestinations,
+    realDomains: [...domainSet].slice(0, 10),
+    affKeys: [...affKeySet],
+    expandedUrlStrings,
+    isTikTokLite,
+  };
+}
+
+function applyResolvedDestToTactics(tactics, realDestinations, isTikTokLite) {
+  const set = new Set((tactics || []).filter(t => t !== "通常・タグ運用"));
+  const ds = new Set(realDestinations || []);
+  if (isTikTokLite || ds.has("TikTok Lite")) set.add("TikTok Lite・ポイ活");
+  if (ds.has("ランダムチャット")) set.add("ランダムチャット誘導");
+  if (ds.has("MGS動画アフィ") || ds.has("FANZA・DMMアフィ") || ds.has("出会い系ASP")) set.add("出会い系・アダアフィ");
+  if (ds.has("メルレ・チャトレ")) set.add("メルレ・チャトレ");
+  if (!set.size) return ["通常・タグ運用"];
+  return TACTIC_DEFINITIONS.map(d => d.key).filter(k => set.has(k));
+}
+
+function applyResolvedDestToFunnels(funnels, realDestinations, isTikTokLite) {
+  const set = new Set(funnels || []);
+  const ds = new Set(realDestinations || []);
+  if (isTikTokLite || ds.has("TikTok Lite")) set.add("出会い系・招待");
+  if (ds.has("ランダムチャット")) set.add("出会い系・招待");
+  if (ds.has("MGS動画アフィ")) set.add("ASP・アフィリンク");
+  if (ds.has("FANZA・DMMアフィ")) { set.add("DMMリンク"); set.add("ASP・アフィリンク"); }
+  if (ds.has("出会い系ASP")) { set.add("出会い系・招待"); set.add("ASP・アフィリンク"); }
+  if (ds.has("ファンサイト")) set.add("ファンサイト");
+  if (ds.has("LINE誘導")) set.add("LINE誘導");
+  if (ds.has("メルレ・チャトレ")) set.add("ASP・アフィリンク");
+  if (ds.has("ほしいものリスト")) set.add("ほしいものリスト");
+  if (ds.has("リンク集")) set.add("リンク集");
+  return NK_FUNNELS.filter(f => set.has(f));
+}
+
+function normalizeBioForCluster(s) {
+  if (!s) return "";
+  return s
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/@[A-Za-z0-9_]+/g, "")
+    .replace(/[\s\u3000・｜|／\/\-_―ー〜~!?！？。、.,「」『』（）()\[\]【】★☆♪♡♥❤️💕✨🔥👇⬇️⏬→⇒]+/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function normalizeCopyForCluster(s) {
+  if (!s) return "";
+  return s
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/#[\p{L}\p{N}_ー]+/gu, "")
+    .replace(/@[A-Za-z0-9_]+/g, "")
+    .replace(/[\s\u3000]+/g, "")
+    .toLowerCase()
+    .trim();
+}
+
+function buildOperatorClusters(enrichedAccounts, posts, diffusionGroups, reposts) {
+  const accByKey = new Map(enrichedAccounts.map(a => [a.username.toLowerCase(), a]));
+  const keys = [...accByKey.keys()];
+  const parent = new Map(keys.map(k => [k, k]));
+  function find(x) {
+    let r = x;
+    while (parent.get(r) !== r) r = parent.get(r);
+    while (parent.get(x) !== r) { const nx = parent.get(x); parent.set(x, r); x = nx; }
+    return r;
+  }
+  function union(a, b) {
+    const ra = find(a), rb = find(b);
+    if (ra !== rb) parent.set(ra, rb);
+  }
+
+  // Edge evidence per pair/account
+  const edges = []; // { u, v, weight, type, label, domain? }
+  const addGroupEdges = (accList, weight, type, label, domain = "") => {
+    const uniq = [...new Set(accList.filter(k => accByKey.has(k)))];
+    if (uniq.length < 2) return;
+    for (let i = 1; i < uniq.length; i++) {
+      union(uniq[0], uniq[i]);
+      edges.push({ u: uniq[0], v: uniq[i], weight, type, label, domain });
+    }
+  };
+
+  // 1. Exact affKeys (aff_id, tiktok_lite_user/code, hub, custom redir_domain/final_host)
+  const affKeyMap = new Map();
+  for (const a of enrichedAccounts) {
+    const ak = a.username.toLowerCase();
+    for (const k of a.affKeys || []) {
+      if (!affKeyMap.has(k)) affKeyMap.set(k, new Set());
+      affKeyMap.get(k).add(ak);
+    }
+  }
+  for (const [k, set] of affKeyMap.entries()) {
+    if (set.size < 2) continue;
+    const members = [...set];
+    if (/^(?:tiktok_lite_user|tiktok_lite_ucode|tiktok_lite_code|mgs_aff|dmm_aff|asp_id):/.test(k)) {
+      addGroupEdges(members, 100, "aff_id", "共通アフィID/招待コード: " + k);
+    } else if (k.startsWith("hub:")) {
+      const hubVal = k.slice(4);
+      addGroupEdges(members, 95, "hub", "同一リンク集/誘導ページ共有: " + hubVal, hubVal.split("/")[0]);
+    } else if (k.startsWith("redir_domain:") || k.startsWith("final_host:")) {
+      const dom = k.split(":")[1];
+      if (set.size <= 80) {
+        const lbl = k.startsWith("redir_domain:") ? "共通転送ドメイン: " + dom : "共通独自LPドメイン: " + dom;
+        addGroupEdges(members, 80, "domain", lbl, dom);
+      }
+    }
+  }
+
+  // 2. Identical normalized bio (>= 14 chars)
+  const bioMap = new Map();
+  for (const a of enrichedAccounts) {
+    const nb = normalizeBioForCluster(a.description || "");
+    if (nb.length >= 14) {
+      if (!bioMap.has(nb)) bioMap.set(nb, { sample: (a.description || "").replace(/\s+/g, " ").trim().slice(0, 36), accs: new Set() });
+      bioMap.get(nb).accs.add(a.username.toLowerCase());
+    }
+  }
+  for (const { sample, accs } of bioMap.values()) {
+    if (accs.size >= 2 && accs.size <= 60) {
+      addGroupEdges([...accs], 75, "bio", "同一bio一致「" + sample + "」");
+    }
+  }
+
+  // 3. Identical normalized promo copy (>= 25 chars)
+  const copyMap = new Map();
+  for (const p of posts) {
+    const nc = normalizeCopyForCluster(p.text || "");
+    if (nc.length >= 25) {
+      if (!copyMap.has(nc)) copyMap.set(nc, { sample: (p.text || "").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim().slice(0, 32), accs: new Set() });
+      copyMap.get(nc).accs.add((p.authorUsername || "").toLowerCase());
+    }
+  }
+  for (const { sample, accs } of copyMap.values()) {
+    if (accs.size >= 2 && accs.size <= 40) {
+      addGroupEdges([...accs], 65, "copy", "同一本文テンプレ一致「" + sample + "」");
+    }
+  }
+
+  // 4. Tight RT ring (same post reposted by >= 3 accounts or mutual repost pairs)
+  const rpByPost = new Map();
+  for (const r of reposts || []) {
+    if (!r.xPostId) continue;
+    if (!rpByPost.has(r.xPostId)) rpByPost.set(r.xPostId, new Set());
+    if (r.authorUsername) rpByPost.get(r.xPostId).add(r.authorUsername.toLowerCase());
+    if (r.reposterUsername) rpByPost.get(r.xPostId).add(r.reposterUsername.toLowerCase());
+  }
+  for (const [pid, set] of rpByPost.entries()) {
+    const valid = [...set].filter(k => accByKey.has(k));
+    if (valid.length >= 3 && valid.length <= 20) {
+      addGroupEdges(valid, 65, "rt_ring", "相互RTリング拡散（" + valid.length + "垢連動）");
+    }
+  }
+
+  // Group accounts by connected component root
+  const compMap = new Map();
+  for (const k of keys) {
+    const r = find(k);
+    if (!compMap.has(r)) compMap.set(r, []);
+    compMap.get(r).push(k);
+  }
+
+  const postsByAcc = new Map();
+  for (const p of posts) {
+    const ak = (p.authorUsername || "").toLowerCase();
+    if (!postsByAcc.has(ak)) postsByAcc.set(ak, []);
+    postsByAcc.get(ak).push(p);
+  }
+
+  // Map edges to components
+  const compEdges = new Map();
+  for (const e of edges) {
+    const r = find(e.u);
+    if (!compEdges.has(r)) compEdges.set(r, []);
+    compEdges.get(r).push(e);
+  }
+
+  const rawClusters = [];
+  for (const [root, memberKeys] of compMap.entries()) {
+    if (memberKeys.length < 2) continue;
+    const cEdges = compEdges.get(root) || [];
+    const maxWeight = cEdges.length ? Math.max(...cEdges.map(e => e.weight)) : 65;
+    const confidence = maxWeight >= 80 ? "高" : "中";
+
+    // Deduplicate signals prioritized by weight
+    const sigMap = new Map();
+    const sharedDomSet = new Set();
+    for (const e of cEdges) {
+      const prev = sigMap.get(e.label);
+      if (!prev || e.weight > prev.weight) sigMap.set(e.label, { label: e.label, weight: e.weight, type: e.type });
+      if (e.domain) sharedDomSet.add(e.domain);
+    }
+    const signals = [...sigMap.values()].sort((a, b) => b.weight - a.weight).slice(0, 6).map(s => s.label);
+    const sharedDomains = [...sharedDomSet].slice(0, 6);
+
+    const cAccs = memberKeys.map(k => accByKey.get(k)).filter(Boolean);
+    const cPosts = memberKeys.flatMap(k => postsByAcc.get(k) || []);
+    const totalImpressions = cPosts.reduce((s, p) => s + (p.impressions || 0), 0);
+    const medianImpressions = Math.round(median(cPosts.map(p => p.impressions || 0)));
+    const maxImpressions = cPosts.length ? Math.max(...cPosts.map(p => p.impressions || 0)) : 0;
+
+    // Top real destinations in this cluster
+    const destCounts = new Map();
+    const tacticCounts = new Map();
+    for (const a of cAccs) {
+      for (const d of a.realDestinations || []) destCounts.set(d, (destCounts.get(d) || 0) + 1);
+      for (const t of a.tactics || []) if (t !== "通常・タグ運用") tacticCounts.set(t, (tacticCounts.get(t) || 0) + 1);
+    }
+    const realDestinations = [...destCounts.entries()]
+      .sort((a, b) => (MONETIZATION_DESTS.has(b[0]) ? 1 : 0) - (MONETIZATION_DESTS.has(a[0]) ? 1 : 0) || b[1] - a[1])
+      .map(([d]) => d)
+      .slice(0, 4);
+
+    const topDestLabel = realDestinations[0] || [...tacticCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || "共通運用網";
+    let mainSigShort = "";
+    if (sharedDomains.length) mainSigShort = sharedDomains[0] + " 網";
+    else if (signals.some(s => s.startsWith("共通アフィID"))) mainSigShort = "同一アフィID";
+    else if (signals.some(s => s.startsWith("同一bio"))) mainSigShort = "同一bio群";
+    else if (signals.some(s => s.startsWith("相互RT"))) mainSigShort = "相互RTリング";
+    else mainSigShort = "同一テンプレ群";
+
+    rawClusters.push({
+      confidence,
+      maxWeight,
+      signals,
+      realDestinations,
+      sharedDomains,
+      topDestLabel,
+      mainSigShort,
+      accountCount: cAccs.length,
+      postCount: cPosts.length,
+      totalImpressions,
+      medianImpressions,
+      maxImpressions,
+      accounts: [...cAccs]
+        .sort((a, b) => (b.totalImpressions || 0) - (a.totalImpressions || 0))
+        .map(a => ({
+          username: a.username,
+          name: a.name || a.username,
+          followersCount: a.followersCount || 0,
+          createdYear: a.createdAt ? new Date(a.createdAt).getFullYear() : null,
+          totalImpressions: a.totalImpressions || 0,
+          postCount: a.postCount || 0,
+          status: a.status || "生存",
+        })),
+      topPosts: [...cPosts]
+        .sort((a, b) => (b.impressions || 0) - (a.impressions || 0))
+        .slice(0, 3)
+        .map(p => ({
+          xPostId: p.xPostId,
+          authorUsername: p.authorUsername,
+          text: (p.text || "").slice(0, 120),
+          impressions: p.impressions || 0,
+          likes: p.likes || 0,
+          retweets: p.retweets || 0,
+          realDestinations: p.realDestinations || [],
+        })),
+    });
+  }
+
+  rawClusters.sort((a, b) => b.totalImpressions - a.totalImpressions || b.accountCount - a.accountCount);
+
+  const operatorClusters = rawClusters.map((c, idx) => {
+    const num = String(idx + 1).padStart(2, "0");
+    const id = "OP-" + num;
+    const name = "業者#" + num + "｜" + c.topDestLabel + "（" + c.mainSigShort + "）";
+    return {
+      id,
+      name,
+      confidence: c.confidence,
+      signals: c.signals,
+      realDestinations: c.realDestinations,
+      sharedDomains: c.sharedDomains,
+      accountCount: c.accountCount,
+      postCount: c.postCount,
+      totalImpressions: c.totalImpressions,
+      medianImpressions: c.medianImpressions,
+      maxImpressions: c.maxImpressions,
+      accounts: c.accounts,
+      topPosts: c.topPosts,
+    };
+  });
+
+  // Build lookup map username -> { operatorId, operatorName }
+  const accOperatorMap = new Map();
+  for (const oc of operatorClusters) {
+    for (const a of oc.accounts) {
+      accOperatorMap.set(a.username.toLowerCase(), { operatorId: oc.id, operatorName: oc.name });
+    }
+  }
+  return { operatorClusters, accOperatorMap };
+}
+
 export function computeAnalytics(rawData) {
+  const linkCache = loadLinkCache();
   const nowIso = rawData.syncedAt || new Date().toISOString();
   const nowMs = new Date(nowIso).getTime();
 
@@ -591,12 +989,22 @@ export function computeAnalytics(rawData) {
     const hourJst = jstHour(p.createdAt || nowIso);
     const dateJst = jstDateStr(p.createdAt || nowIso);
     const repostedBy = [...new Set((repostsByPost.get(p.xPostId) || []).map(r => r.reposterUsername).filter(Boolean))];
-    const postFunnels = classifyNkFunnels({
+    const rawPostUrls = extractRawUrlsFromStrings(
+      [...(p.expandedUrls || []), ...(p.urls || [])],
+      [p.text || ""]
+    );
+    const rawAuthorUrls = extractRawUrlsFromStrings(
+      [...(acc?.bioUrls || []), acc?.url || ""],
+      [acc?.description || ""]
+    );
+    const postRes = resolveUrlsWithCache([...new Set([...rawPostUrls, ...rawAuthorUrls])], linkCache);
+    const postFunnelsRaw = classifyNkFunnels({
       text: p.text || "",
-      urls: [...(p.expandedUrls || []), ...(acc?.bioUrls || []), acc?.url || ""],
+      urls: [...(p.expandedUrls || []), ...(acc?.bioUrls || []), acc?.url || "", ...postRes.expandedUrlStrings],
       bio: acc?.description || "",
       name: acc?.name || "",
     });
+    const postFunnels = applyResolvedDestToFunnels(postFunnelsRaw, postRes.realDestinations, postRes.isTikTokLite);
 
     // Detect region if not set
     let region = p.region || null;
@@ -609,7 +1017,7 @@ export function computeAnalytics(rawData) {
       }
     }
 
-    const pTactics = classifyTactics({
+    const pTacticsBefore = classifyTactics({
       text: p.text || "",
       urls: [...(p.expandedUrls || []), ...(acc?.bioUrls || []), acc?.url || ""],
       bio: acc?.description || "",
@@ -622,11 +1030,30 @@ export function computeAnalytics(rawData) {
       inRing: ringPostIds.has(p.xPostId) || ringAccountKeys.has((p.authorUsername || "").toLowerCase()),
       sourceTag: p.sourceTag || "",
     });
+    const pTacticsWithUrls = classifyTactics({
+      text: p.text || "",
+      urls: [...(p.expandedUrls || []), ...(acc?.bioUrls || []), acc?.url || "", ...postRes.expandedUrlStrings],
+      bio: acc?.description || "",
+      name: acc?.name || "",
+      username: p.authorUsername || "",
+      createdAt: acc?.createdAt || null,
+      retweets: rts,
+      impressions: imp,
+      replies,
+      inRing: ringPostIds.has(p.xPostId) || ringAccountKeys.has((p.authorUsername || "").toLowerCase()),
+      sourceTag: p.sourceTag || "",
+    });
+    const pTactics = applyResolvedDestToTactics(pTacticsWithUrls, postRes.realDestinations, postRes.isTikTokLite);
 
     return {
       ...p,
       tactics: pTactics,
       primaryTactic: pTactics[0],
+      _beforeTikTokLite: pTacticsBefore.includes("TikTok Lite・ポイ活"),
+      resolvedLinks: postRes.resolvedLinks,
+      realDestinations: postRes.realDestinations,
+      realDomains: postRes.realDomains,
+      isTikTokLite: postRes.isTikTokLite,
       authorFollowers: acc?.followersCount ?? 0,
       authorName: acc?.name || p.authorUsername,
       impressionsPerHour,
@@ -721,9 +1148,14 @@ export function computeAnalytics(rawData) {
     const funnel = classifyFunnel(acc, ap);
     const accTacticSet = new Set();
     for (const p of ap) for (const t of (p.tactics || [])) if (t !== "通常・タグ運用") accTacticSet.add(t);
+    const accRawUrls = extractRawUrlsFromStrings(
+      [...(acc.bioUrls || []), acc.url || "", ...ap.flatMap(p => p.expandedUrls || [])],
+      [acc.description || "", ...ap.map(p => p.text || "")]
+    );
+    const accRes = resolveUrlsWithCache(accRawUrls, linkCache);
     const directAccTactics = classifyTactics({
       text: ap.map(p => p.text || "").join(" "),
-      urls: [...(acc.bioUrls || []), acc.url || "", ...ap.flatMap(p => p.expandedUrls || [])],
+      urls: [...(acc.bioUrls || []), acc.url || "", ...ap.flatMap(p => p.expandedUrls || []), ...accRes.expandedUrlStrings],
       bio: acc.description || "",
       name: acc.name || "",
       username: acc.username || "",
@@ -734,7 +1166,7 @@ export function computeAnalytics(rawData) {
       inRing: ringAccountKeys.has(k),
     });
     for (const t of directAccTactics) if (t !== "通常・タグ運用") accTacticSet.add(t);
-    const accTactics = accTacticSet.size ? TACTIC_DEFINITIONS.map(d => d.key).filter(k2 => accTacticSet.has(k2)) : ["通常・タグ運用"];
+    const accTactics = applyResolvedDestToTactics([...accTacticSet], accRes.realDestinations, accRes.isTikTokLite);
 
     // Automation suspicion (0-100 across 7 patterns) with detailed breakdown
     const autoBreakdown = [];
@@ -893,6 +1325,11 @@ export function computeAnalytics(rawData) {
       topTags: accTopTags,
       tactics: accTactics,
       primaryTactic: accTactics[0],
+      resolvedLinks: accRes.resolvedLinks,
+      realDestinations: accRes.realDestinations,
+      realDomains: accRes.realDomains,
+      affKeys: accRes.affKeys,
+      isTikTokLite: accRes.isTikTokLite,
       autoScore,
       autoFlagged: autoScore >= 40,
       autoReasons,
@@ -1653,12 +2090,9 @@ export function computeAnalytics(rawData) {
     const tAccs = enrichedAccounts.filter(a => (a.tactics || []).includes(def.key));
     const domainCounts = new Map();
     for (const p of tPosts) {
-      for (const rawUrl of p.expandedUrls || []) {
-        try {
-          const host = new URL(rawUrl).hostname.replace(/^www\./, "").toLowerCase();
-          if (/^(t\.co|x\.com|twitter\.com)$/.test(host)) continue;
-          domainCounts.set(host, (domainCounts.get(host) || 0) + 1);
-        } catch {}
+      for (const host of p.realDomains || []) {
+        if (!host || /^(t\.co|x\.com|twitter\.com)$/.test(host)) continue;
+        domainCounts.set(host, (domainCounts.get(host) || 0) + 1);
       }
     }
     const topDomains = [...domainCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([domain, count]) => ({ domain, count }));
@@ -1721,6 +2155,44 @@ export function computeAnalytics(rawData) {
     };
   });
 
+
+  // 9. Same-Operator Clustering (同じ業者の自動分類)
+  const { operatorClusters, accOperatorMap } = buildOperatorClusters(enrichedAccounts, posts, diffusionGroups, reposts);
+  for (const a of enrichedAccounts) {
+    const op = accOperatorMap.get(a.username.toLowerCase());
+    if (op) {
+      a.operatorId = op.operatorId;
+      a.operatorName = op.operatorName;
+    }
+    delete a.affKeys; // keep live.json compact
+  }
+  const beforeTikTokLitePosts = posts.filter(p => p._beforeTikTokLite).length;
+  for (const p of posts) {
+    const op = accOperatorMap.get((p.authorUsername || "").toLowerCase());
+    if (op) {
+      p.operatorId = op.operatorId;
+      p.operatorName = op.operatorName;
+    }
+    delete p._beforeTikTokLite;
+  }
+  const afterTikTokLitePosts = posts.filter(p => (p.tactics || []).includes("TikTok Lite・ポイ活")).length;
+  const resolvedDestPostCounts = {};
+  for (const p of posts) {
+    for (const d of p.realDestinations || []) resolvedDestPostCounts[d] = (resolvedDestPostCounts[d] || 0) + 1;
+  }
+  const linkResolutionStats = {
+    cachedTotalUrls: Object.keys(linkCache).length,
+    resolvedExternalUrls: Object.values(linkCache).filter(e => !(e.destTypes || []).includes("X内部")).length,
+    postsWithResolvedLinks: posts.filter(p => (p.resolvedLinks || []).length > 0).length,
+    accountsWithResolvedLinks: enrichedAccounts.filter(a => (a.resolvedLinks || []).length > 0).length,
+    tiktokLitePostsBefore: beforeTikTokLitePosts,
+    tiktokLitePostsAfter: afterTikTokLitePosts,
+    tiktokLiteAccounts: enrichedAccounts.filter(a => a.isTikTokLite || (a.realDestinations || []).includes("TikTok Lite")).length,
+    operatorClusterCount: operatorClusters.length,
+    operatorClusteredAccounts: enrichedAccounts.filter(a => a.operatorId).length,
+    resolvedDestPostCounts,
+  };
+
   return {
     ...rawData,
     syncedAt: nowIso,
@@ -1738,6 +2210,8 @@ export function computeAnalytics(rawData) {
       regions: regionSummaries,
       diffusionGroups,
       suspicionPairs,
+      operatorClusters,
+      linkResolutionStats,
       candidates: candidates.slice(0, 80),
       exclusions: {
         under21: rawData.exclusions?.under21 || [],

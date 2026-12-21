@@ -10,6 +10,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { computeAnalytics, MINOR_RE } from "./analytics.mjs";
+import { runResolveLinks } from "./resolve-links.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = "/workspace/x-growth-radar-data";
@@ -20,6 +21,7 @@ fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const args = process.argv.slice(2);
 const noPush = args.includes("--no-push");
+const skipLinks = args.includes("--skip-links");
 const seedBatches = args.includes("--seed-batches");
 const recomputeOnly = args.includes("--recompute");
 const mergeIdx = args.indexOf("--merge");
@@ -235,6 +237,16 @@ if (seedBatches) {
 } else if (!recomputeOnly) {
   console.error("Usage: node merge-and-publish.mjs [--seed-batches | --merge <delta.json> | --recompute] [--no-push]");
   process.exit(1);
+}
+
+// Resolve any newly collected external URLs (skips URLs cached within 7 days)
+fs.writeFileSync(HISTORY_PATH, JSON.stringify(hist, null, 2));
+if (!skipLinks) {
+  try {
+    await runResolveLinks();
+  } catch (err) {
+    console.warn("[merge-and-publish] resolve-links warning:", err?.message || err);
+  }
 }
 
 // Compute full analytics & append latest tag score snapshot

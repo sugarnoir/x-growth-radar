@@ -243,6 +243,25 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
 .bar-click{cursor:pointer;border-radius:6px;padding:3px 4px;transition:background .12s}
 .bar-click:hover{background:rgba(56,189,248,.09)}
 
+
+/* ── Deep Link Destinations & Operator Clusters ── */
+.dest-badge{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;border:1px solid rgba(148,163,184,.35);background:rgba(30,41,59,.85);color:#e2e8f0;white-space:nowrap}
+.dest-tt{background:rgba(244,63,94,.2);border-color:rgba(244,63,94,.55);color:#fda4af}
+.dest-rc{background:rgba(6,182,212,.2);border-color:rgba(6,182,212,.55);color:#67e8f9}
+.dest-asp{background:rgba(245,158,11,.2);border-color:rgba(245,158,11,.55);color:#fcd34d}
+.dest-fan{background:rgba(168,85,247,.2);border-color:rgba(168,85,247,.55);color:#d8b4fe}
+.dest-line{background:rgba(16,185,129,.2);border-color:rgba(16,185,129,.55);color:#6ee7b7}
+.op-badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid rgba(56,189,248,.5);background:rgba(56,189,248,.14);color:#7dd3fc;cursor:pointer;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.op-badge:hover{background:rgba(56,189,248,.28);border-color:#38bdf8}
+.res-link-line{font-size:11px;color:#94a3b8;margin-top:3px;line-height:1.4;overflow-wrap:anywhere}
+.res-link-line a{color:#7dd3fc;text-decoration:none}
+.res-link-line a:hover{text-decoration:underline}
+.op-card{background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:13px 15px;margin-bottom:10px}
+.op-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.op-sigs{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.op-sig{font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(148,163,184,.12);border:1px solid rgba(148,163,184,.25);color:#cbd5e1}
+.op-accs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.op-acc-pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 8px;border-radius:8px;background:var(--card);border:1px solid var(--bd)}
 </style>
 </head>
 <body>
@@ -298,13 +317,13 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     tagCat: "ALL", tagLife: "ALL", tagAdult: "ALL", tagQ: "", tagSort: "score", tagStarOnly: false, selectedTag: null,
     selectedTactic: "ネカマ・裏垢導線",
     tacSort: "imp", tacPeriod: "ALL", tacMedia: "ALL", tacQ: "", tacStarOnly: false, tacView: "card", tacLimit: 30, tacScroll: false,
-    scopeGenre: "ALL", scopeTactic: "ALL", scopeFunnel: "ALL", scopeRegion: "ALL", scopeChara: "ALL", scopeAdvOpen: false, scopeFunnelOpen: false,
+    scopeGenre: "ALL", scopeTactic: "ALL", scopeFunnel: "ALL", scopeRegion: "ALL", scopeChara: "ALL", scopeOperator: "ALL", scopeAdvOpen: false, scopeFunnelOpen: false,
     hotDay: "ALL", hotDateRangeOpen: false, hotDateFrom: "", hotDateTo: "", hotDailyOpen: false, hotAdvOpen: false, hotMobOpen: false,
-    hotPeriod: "ALL", hotVelMode: "ALL", hotTag: "ALL", hotMedia: "ALL", hotFactor: "ALL", hotTactic: "ALL", hotQ: "", hotSort: "velocity", hotStarOnly: false,
+    hotPeriod: "ALL", hotVelMode: "ALL", hotTag: "ALL", hotMedia: "ALL", hotFactor: "ALL", hotTactic: "ALL", hotDest: "ALL", hotOperator: "ALL", hotQ: "", hotSort: "velocity", hotStarOnly: false,
     hotFlwPreset: "ALL", hotFlwMin: "", hotFlwMax: "", hotAccStatus: "ALL", hotDiff: "ALL", hotBuzzOnly: false, hotExtraCols: false, hotView: "table", hotLimit: 100,
     accSub: "all", accStatus: "ALL", accFunnel: "ALL", accTactic: "ALL", accChara: "ALL", accStage: "ALL", accAutoPattern: "ALL", accAdvOpen: false, accAutoOnly: false, accStarOnly: false, accQ: "", accSort: "imp", accLimit: 80, accExpanded: {},
     selectedRegion: "ALL",
-    pairMinScore: 25,
+    groupsSub: "operators", groupsQ: "", groupsConf: "ALL", opExpanded: {}, pairMinScore: 25,
     candFilter: "ALL",
     drawerUser: null,
   };
@@ -480,7 +499,7 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
   const NK_REGIONS_DEF = ["北海道", "東北", "関東", "中部", "近畿", "中国", "四国", "九州・沖縄"];
 
   function hasActiveScope() {
-    return STATE.scopeGenre !== "ALL" || STATE.scopeTactic !== "ALL" || STATE.scopeFunnel !== "ALL" || STATE.scopeRegion !== "ALL" || STATE.scopeChara !== "ALL";
+    return STATE.scopeGenre !== "ALL" || STATE.scopeTactic !== "ALL" || STATE.scopeFunnel !== "ALL" || STATE.scopeRegion !== "ALL" || STATE.scopeChara !== "ALL" || STATE.scopeOperator !== "ALL";
   }
   function clearScope() {
     STATE.scopeGenre = "ALL";
@@ -488,6 +507,36 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     STATE.scopeFunnel = "ALL";
     STATE.scopeRegion = "ALL";
     STATE.scopeChara = "ALL";
+    STATE.scopeOperator = "ALL";
+  }
+  function destBadgeClass(d) {
+    if (d === "TikTok Lite") return "dest-badge dest-tt";
+    if (d === "ランダムチャット") return "dest-badge dest-rc";
+    if (d === "出会い系ASP" || d === "FANZA・DMMアフィ" || d === "MGS動画アフィ" || d === "メルレ・チャトレ") return "dest-badge dest-asp";
+    if (d === "ファンサイト") return "dest-badge dest-fan";
+    if (d === "LINE誘導") return "dest-badge dest-line";
+    return "dest-badge";
+  }
+  function realDestBadgesHtml(dests, max = 3) {
+    const arr = (dests || []).filter(d => d && d !== "X内部");
+    if (!arr.length) return "";
+    return arr.slice(0, max).map(d => `<span class="${destBadgeClass(d)}" title="リダイレクト追跡で判明した実遷移先">実遷移先: ${esc(d)}</span>`).join(" ");
+  }
+  function operatorBadgeHtml(opId, opName, jumpTab = "") {
+    if (!opId) return "";
+    const shortName = (opName || opId).slice(0, 28);
+    return `<button type="button" class="op-badge" data-jump-op="${esc(opId)}" data-jump-op-tab="${esc(jumpTab)}" title="クリックでこの業者(${esc(opName||opId)})に絞り込み">🏢 ${esc(shortName)}</button>`;
+  }
+  function resolvedLinksInlineHtml(resolvedLinks, max = 2) {
+    const arr = (resolvedLinks || []).slice(0, max);
+    if (!arr.length) return "";
+    return arr.map(l => {
+      const src = l.sourceDomain || "";
+      const fin = l.finalDomain || "";
+      const chainLabel = (src && fin && src !== fin) ? `${esc(src)} → <b>${esc(fin)}</b>` : `<b>${esc(fin || src)}</b>`;
+      const titlePart = l.title ? `（${esc(l.title.slice(0, 44))}）` : "";
+      return `<div class="res-link-line">🔗 <a href="${esc(l.finalUrl || l.sourceUrl)}" target="_blank" rel="noopener">${chainLabel}${titlePart}</a></div>`;
+    }).join("");
   }
   function accountMatchesScope(a, ignore = {}) {
     if (!a) return false;
@@ -499,6 +548,7 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
       else if (a.region !== STATE.scopeRegion && !(STATE.scopeRegion === "近畿" && a.region === "関西")) return false;
     }
     if (!ignore.chara && STATE.scopeChara !== "ALL" && (a.chara || "不明") !== STATE.scopeChara) return false;
+    if (!ignore.operator && STATE.scopeOperator !== "ALL" && a.operatorId !== STATE.scopeOperator) return false;
     return true;
   }
   function postMatchesScope(p, ignore = {}) {
@@ -511,6 +561,7 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
       else if (p.region !== STATE.scopeRegion && !(STATE.scopeRegion === "近畿" && p.region === "関西")) return false;
     }
     if (!ignore.chara && STATE.scopeChara !== "ALL" && (p.authorChara || "不明") !== STATE.scopeChara) return false;
+    if (!ignore.operator && STATE.scopeOperator !== "ALL" && p.operatorId !== STATE.scopeOperator) return false;
     return true;
   }
   function scopedAccounts() {
@@ -565,6 +616,10 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     if (STATE.scopeFunnel !== "ALL") activeLabels.push("誘導:" + STATE.scopeFunnel);
     if (STATE.scopeRegion !== "ALL") activeLabels.push("地域:" + (STATE.scopeRegion === "REGIONAL_ONLY" ? "地域タグの垢" : STATE.scopeRegion));
     if (STATE.scopeChara !== "ALL") activeLabels.push("キャラ:" + STATE.scopeChara);
+    if (STATE.scopeOperator !== "ALL") {
+      const oc = ((DATA.analytics?.operatorClusters)||[]).find(c => c.id === STATE.scopeOperator);
+      activeLabels.push("業者:" + (oc ? oc.name : STATE.scopeOperator));
+    }
 
     el.innerHTML = `<div class="scope-in">
       <div class="scope-row">
@@ -762,6 +817,22 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
         </div>
       ` : ""}
 
+      
+      ${(acc.operatorId || (acc.resolvedLinks||[]).length) ? `
+        <div class="card" style="padding:11px 13px">
+          <h3 style="margin-top:0">所属業者・解決済みリンク先</h3>
+          ${acc.operatorId ? `<div style="margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            ${operatorBadgeHtml(acc.operatorId, acc.operatorName, "hot")}
+            <button type="button" class="btn sm" data-jump-op="${esc(acc.operatorId)}" data-jump-op-tab="hot">この業者の投稿を見る</button>
+          </div>` : ""}
+          ${(acc.realDestinations||[]).length ? `<div style="margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px">${realDestBadgesHtml(acc.realDestinations, 5)}</div>` : ""}
+          ${(acc.resolvedLinks||[]).length ? (acc.resolvedLinks||[]).map(l => `<div style="padding:6px 0;border-bottom:1px solid #1b263b;font-size:11.5px">
+            <div>${(l.destTypes||[]).map(d => `<span class="${destBadgeClass(d)}">${esc(d)}</span>`).join(" ")}</div>
+            <div class="res-link-line"><a href="${esc(l.finalUrl||l.sourceUrl)}" target="_blank" rel="noopener">${esc(l.sourceDomain||"")} → <b>${esc(l.finalDomain||"")}</b>${l.title ? "（" + esc(l.title.slice(0, 60)) + "）" : ""}</a></div>
+          </div>`).join("") : '<div class="small muted">外部リンク解決なし</div>'}
+        </div>
+      ` : ""}
+  
       <div class="card" style="padding:11px 13px">
         <h3 style="margin-top:0">使用ハッシュタグ (${usedTags.length}件)</h3>
         <div style="display:flex;gap:5px;flex-wrap:wrap">
@@ -819,6 +890,7 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     document.getElementById("drawer-close")?.addEventListener("click", closeAccountDrawer);
     dr.querySelectorAll("[data-open-acc]").forEach(b => b.addEventListener("click", () => openAccountDrawer(b.dataset.openAcc)));
     dr.querySelectorAll("[data-jump-tactic]").forEach(b => b.addEventListener("click", () => { closeAccountDrawer(); STATE.selectedTactic = b.dataset.jumpTactic; location.hash = "#tactics"; }));
+    dr.querySelectorAll("[data-jump-op]").forEach(b => b.addEventListener("click", () => { closeAccountDrawer(); STATE.scopeOperator = b.dataset.jumpOp; if (b.dataset.jumpOpTab) location.hash = "#" + b.dataset.jumpOpTab; render(); }));
     dr.querySelectorAll("[data-star-type]").forEach(b => b.addEventListener("click", () => {
       toggleStar(b.dataset.starType, b.dataset.starId);
       openAccountDrawer(STATE.drawerUser);
@@ -1745,6 +1817,8 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
       if (STATE.hotMedia === "text" && p.mediaType) return false;
       if (STATE.hotMedia === "unknown" && p.mediaType != null) return false;
       if (STATE.hotTactic !== "ALL" && !(p.tactics||[]).includes(STATE.hotTactic)) return false;
+      if (STATE.hotDest !== "ALL" && !(p.realDestinations||[]).includes(STATE.hotDest)) return false;
+      if (STATE.hotOperator !== "ALL" && p.operatorId !== STATE.hotOperator) return false;
       if (STATE.hotFlwPreset !== "ALL" && (p.authorFollowers || 0) >= Number(STATE.hotFlwPreset)) return false;
       if (STATE.hotFlwMin !== "" && (p.authorFollowers || 0) < Number(STATE.hotFlwMin)) return false;
       if (STATE.hotFlwMax !== "" && (p.authorFollowers || 0) > Number(STATE.hotFlwMax)) return false;
@@ -1834,7 +1908,14 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
             ${p.isLowFollowerBuzz ? '<div><span class="badge b-amber" style="margin-top:3px">少fバズ</span></div>' : ""}
           </td>
           <td style="white-space:nowrap" class="small muted">${fmtJst(p.createdAt)}</td>
-          <td class="hot-txt-cell"><div class="hot-txt-in">${formatPostTextHtml((p.text||"").trim())}</div>${(p.tactics||[]).length ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:3px">${tacticPillsHtml(p.tactics, 3)}</div>` : ""}</td>
+          <td class="hot-txt-cell"><div class="hot-txt-in">${formatPostTextHtml((p.text||"").trim())}</div>
+            <div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center">
+              ${realDestBadgesHtml(p.realDestinations, 3)}
+              ${operatorBadgeHtml(p.operatorId, p.operatorName)}
+              ${tacticPillsHtml(p.tactics, 2)}
+            </div>
+            ${resolvedLinksInlineHtml(p.resolvedLinks, 1)}
+          </td>
           <td class="num">${fmtN(p.impressions)}</td>
           <td class="num">${fmtN(p.likes)}</td>
           <td class="num"><b>${fmtN(p.impressionsPerHour)}</b><div class="small muted">${p.velocityMode==="follow"?"追従":"平均"}</div></td>
@@ -1863,6 +1944,8 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
           <div><span class="badge b-ac">${fmtN(p.impressionsPerHour)} imp/時</span> <a class="btn sm" href="https://x.com/${esc(p.authorUsername)}/status/${esc(p.xPostId)}" target="_blank" rel="noopener">開く ↗</a></div>
         </div>
         <div class="post-text">${formatPostTextHtml(p.text)}</div>
+        ${((p.realDestinations||[]).length || p.operatorId) ? `<div style="margin:6px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center">${realDestBadgesHtml(p.realDestinations, 3)} ${operatorBadgeHtml(p.operatorId, p.operatorName)}</div>` : ""}
+        ${resolvedLinksInlineHtml(p.resolvedLinks, 2)}
         <div class="post-meta">
           <span>インプ <b>${fmtN(p.impressions)}</b></span>
           <span>倍率 <b>${p.impPerFollower}x</b></span>
@@ -1954,6 +2037,17 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
               ${tagOpts.slice(0, 60).map(([t, c]) => `<option value="${esc(t)}" ${STATE.hotTag===t?"selected":""}>${esc(t)} (${c})</option>`).join("")}
             </select>
             <button type="button" class="btn sm ${STATE.hotAdvOpen?"on":""}" id="hot-adv-btn">詳細 ${STATE.hotAdvOpen?"▴":"▾"}</button>
+            <select id="f-hot-dest">
+              <option value="ALL">実遷移先: すべて</option>
+              ${["TikTok Lite","出会い系ASP","FANZA・DMMアフィ","MGS動画アフィ","ランダムチャット","ファンサイト","LINE誘導","メルレ・チャトレ","ほしいものリスト","リンク集","その他LP"].map(d => {
+                const cnt = basePosts.filter(p => (p.realDestinations||[]).includes(d)).length;
+                return cnt ? `<option value="${esc(d)}" ${STATE.hotDest===d?"selected":""}>${esc(d)} (${cnt})</option>` : "";
+              }).join("")}
+            </select>
+            <select id="f-hot-op">
+              <option value="ALL">業者: すべて</option>
+              ${((DATA.analytics?.operatorClusters)||[]).map(c => `<option value="${esc(c.id)}" ${STATE.hotOperator===c.id?"selected":""}>${esc(c.name.slice(0,30))} (${c.postCount})</option>`).join("")}
+            </select>
             <button type="button" class="btn sm ${STATE.hotStarOnly?"star-on":""}" id="f-hot-star">★ のみ</button>
           </div>
 
@@ -2156,7 +2250,8 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
               </td>
               <td>
                 <span class="badge ${a.stage==="収益化リンクあり"?"b-ac":a.stage==="誘導段階"?"b-blue":""}">${esc(a.stage||"インプ稼ぎ段階")}</span>
-                <div style="margin-top:3px;display:flex;flex-wrap:wrap;gap:3px">${(a.funnels||[]).slice(0,3).map(f => `<span class="badge" style="font-size:10px">${esc(f)}</span>`).join("")}</div>
+                <div style="margin-top:3px;display:flex;flex-wrap:wrap;gap:3px">${realDestBadgesHtml(a.realDestinations, 2)}${(a.funnels||[]).slice(0,2).map(f => `<span class="badge" style="font-size:10px">${esc(f)}</span>`).join("")}</div>
+                ${a.operatorId ? `<div style="margin-top:3px">${operatorBadgeHtml(a.operatorId, a.operatorName, "hot")}</div>` : ""}
               </td>
               <td>${statusBadge(a.status)}</td>
               <td class="num">${fmtN(a.followersCount)}</td>
@@ -2252,13 +2347,81 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
 
   function renderGroups() {
     const an = DATA.analytics || {};
+    const lr = an.linkResolutionStats || {};
     const scAccSet = new Set(scopedAccounts().map(a => a.username.toLowerCase()));
+    const allClusters = an.operatorClusters || [];
+    const clusters = allClusters.filter(c => {
+      if (hasActiveScope() && !(c.accounts||[]).some(a => scAccSet.has(a.username.toLowerCase()))) return false;
+      if (STATE.groupsConf !== "ALL" && c.confidence !== STATE.groupsConf) return false;
+      if (STATE.groupsQ) {
+        const q = STATE.groupsQ.toLowerCase();
+        const hay = [c.id, c.name, ...(c.signals||[]), ...(c.realDestinations||[]), ...(c.sharedDomains||[]), ...(c.accounts||[]).map(a => a.username)].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
     const groups = (an.diffusionGroups || []).filter(g => !hasActiveScope() || scAccSet.has(g.reposterUsername.toLowerCase()) || (g.targets||[]).some(t => scAccSet.has(t.toLowerCase())));
     const pairs = (an.suspicionPairs || []).filter(p => p.score >= STATE.pairMinScore && (!hasActiveScope() || scAccSet.has(p.accountA.toLowerCase()) || scAccSet.has(p.accountB.toLowerCase())));
 
-    return `
-      <div class="card">
-        <h2>拡散グループ（リポスト網: ${groups.length}垢）</h2>
+    let bodyHtml = "";
+    if (STATE.groupsSub === "operators") {
+      bodyHtml = `
+        <div class="kpi-grid" style="margin-bottom:14px">
+          <div class="kpi"><div class="kpi-lb">検出した業者クラスタ</div><div class="kpi-v">${fmtN(allClusters.length)}<span class="small muted"> 業者</span></div><div class="kpi-sub">所属アカウント ${fmtN(lr.operatorClusteredAccounts || 0)}垢</div></div>
+          <div class="kpi"><div class="kpi-lb">リンク深層解決（外部）</div><div class="kpi-v">${fmtN(lr.resolvedExternalUrls || 0)}<span class="small muted"> / ${fmtN(lr.cachedTotalUrls || 0)} URL</span></div><div class="kpi-sub">実遷移先判明: ${fmtN(lr.postsWithResolvedLinks || 0)}投稿</div></div>
+          <div class="kpi"><div class="kpi-lb">TikTok Lite 検出</div><div class="kpi-v" style="color:#fda4af">${fmtN(lr.tiktokLiteAccounts || 0)}<span class="small muted"> 垢</span></div><div class="kpi-sub">該当投稿 ${fmtN(lr.tiktokLitePostsAfter || 0)}件（リンク先確定済）</div></div>
+          <div class="kpi"><div class="kpi-lb">信頼度「高」クラスタ</div><div class="kpi-v" style="color:#38bdf8">${fmtN(allClusters.filter(c => c.confidence === "高").length)}<span class="small muted"> 業者</span></div><div class="kpi-sub">アフィID・共通転送/LPドメイン一致</div></div>
+        </div>
+        <div class="filters">
+          <input type="search" id="f-grp-q" placeholder="業者名・ドメイン・アフィID・@アカウントで検索…" value="${esc(STATE.groupsQ)}">
+          <select id="f-grp-conf">
+            <option value="ALL" ${STATE.groupsConf==="ALL"?"selected":""}>信頼度: すべて (${allClusters.length})</option>
+            <option value="高" ${STATE.groupsConf==="高"?"selected":""}>信頼度: 高のみ</option>
+            <option value="中" ${STATE.groupsConf==="中"?"selected":""}>信頼度: 中のみ</option>
+          </select>
+        </div>
+        ${clusters.map(c => {
+          const isExp = Boolean(STATE.opExpanded[c.id]);
+          return `<div class="op-card">
+            <div class="op-card-head">
+              <div>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <b style="font-size:14px">${esc(c.name)}</b>
+                  <span class="badge ${c.confidence==="高"?"b-ac":"b-amber"}">信頼度: ${esc(c.confidence)}</span>
+                  ${realDestBadgesHtml(c.realDestinations, 4)}
+                </div>
+                <div class="small muted" style="margin-top:4px">
+                  所属 <b>${c.accountCount}垢</b> · 観測 <b>${c.postCount}投稿</b> · 総インプ <b>${fmtN(c.totalImpressions)}</b> · 中央インプ <b>${fmtN(c.medianImpressions)}</b> · 最大 <b>${fmtN(c.maxImpressions)}</b>
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="btn sm on" data-jump-op="${esc(c.id)}" data-jump-op-tab="hot">この業者の投稿を見る (${c.postCount})</button>
+                <button type="button" class="btn sm" data-jump-op="${esc(c.id)}" data-jump-op-tab="accounts">垢一覧 (${c.accountCount})</button>
+                <button type="button" class="btn sm" data-op-exp="${esc(c.id)}">${isExp?"詳細を閉じる ▴":"代表投稿 ▾"}</button>
+              </div>
+            </div>
+            <div class="op-sigs">
+              ${(c.signals||[]).map(s => `<span class="op-sig">✓ ${esc(s)}</span>`).join("")}
+            </div>
+            <div class="op-accs">
+              ${(c.accounts||[]).slice(0, 14).map(a => `<span class="op-acc-pill">${accTrigger(a.username, false)} <span class="small muted">${fmtN(a.followersCount)}f${a.createdYear ? " · " + a.createdYear + "年" : ""} · ${fmtN(a.totalImpressions)}imp</span></span>`).join("")}
+              ${(c.accounts||[]).length > 14 ? `<span class="small muted" style="align-self:center">ほか ${c.accounts.length - 14}垢</span>` : ""}
+            </div>
+            ${isExp ? `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--bd)">
+              <div class="small muted" style="margin-bottom:5px">代表投稿（インプ上位）:</div>
+              ${(c.topPosts||[]).map(tp => `<div style="padding:6px 8px;background:var(--card);border:1px solid var(--bd);border-radius:8px;margin-bottom:5px;font-size:12px">
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                  <span>${accTrigger(tp.authorUsername, false)} · <b>${fmtN(tp.impressions)} imp</b> · いいね ${fmtN(tp.likes)} · RT ${fmtN(tp.retweets)}</span>
+                  <a href="https://x.com/${esc(tp.authorUsername)}/status/${esc(tp.xPostId)}" target="_blank" rel="noopener">Xで開く ↗</a>
+                </div>
+                <div style="margin-top:3px;color:#cbd5e1">${esc(tp.text)}</div>
+              </div>`).join("") || '<div class="small muted">代表投稿なし</div>'}
+            </div>` : ""}
+          </div>`;
+        }).join("") || '<div class="small muted">条件に一致する業者クラスタはありません</div>'}
+      `;
+    } else if (STATE.groupsSub === "diffusion") {
+      bodyHtml = `
         <div class="tbl-wrap"><table>
           <thead><tr><th>拡散元アカウント</th><th>分類</th><th class="num">拡散先垢数</th><th class="num">RT回数</th><th class="num">フォロワー</th><th class="num">総投稿</th><th>拡散対象</th></tr></thead>
           <tbody>${groups.map(g => `<tr>
@@ -2271,10 +2434,9 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
             <td class="small">${g.targets.map(t => accTrigger(t, false)).join(" ")}</td>
           </tr>`).join("") || '<tr><td colspan="7" class="muted">リポストデータなし</td></tr>'}</tbody>
         </table></div>
-      </div>
-
-      <div class="card">
-        <h2>同一運営疑いペア (${pairs.length}組)</h2>
+      `;
+    } else {
+      bodyHtml = `
         <div class="filters">
           <label class="small">最低スコア: <b>${STATE.pairMinScore}</b> <input type="range" id="f-pair-min" min="25" max="80" step="5" value="${STATE.pairMinScore}" style="vertical-align:middle"></label>
         </div>
@@ -2287,6 +2449,20 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
             <td>${(p.reasons||[]).map(r => `<span class="badge">${esc(r)}</span> `).join("")}</td>
           </tr>`).join("") || '<tr><td colspan="4" class="muted">条件に一致するペアはありません</td></tr>'}</tbody>
         </table></div>
+      `;
+    }
+
+    return `
+      <div class="card">
+        <h2>
+          <span>つながり・同じ業者の分類 (#groups)</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn sm ${STATE.groupsSub==="operators"?"on":""}" data-grp-sub="operators">🏢 同じ業者（業者クラスタ: ${clusters.length}）</button>
+            <button type="button" class="btn sm ${STATE.groupsSub==="diffusion"?"on":""}" data-grp-sub="diffusion">拡散グループ（RT網: ${groups.length}）</button>
+            <button type="button" class="btn sm ${STATE.groupsSub==="pairs"?"on":""}" data-grp-sub="pairs">同一運営疑いペア (${pairs.length})</button>
+          </div>
+        </h2>
+        ${bodyHtml}
       </div>
     `;
   }
@@ -2593,7 +2769,7 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     document.getElementById("f-hot-buzz")?.addEventListener("change", ev => { STATE.hotBuzzOnly = ev.target.checked; render(); });
     document.getElementById("f-hot-reset")?.addEventListener("click", () => {
       STATE.hotDay = "ALL"; STATE.hotDateFrom = ""; STATE.hotDateTo = ""; STATE.hotPeriod = "ALL"; STATE.hotTag = "ALL";
-      STATE.hotMedia = "ALL"; STATE.hotTactic = "ALL"; STATE.hotQ = ""; STATE.hotSort = "velocity"; STATE.hotStarOnly = false;
+      STATE.hotMedia = "ALL"; STATE.hotTactic = "ALL"; STATE.hotDest = "ALL"; STATE.hotOperator = "ALL"; STATE.hotQ = ""; STATE.hotSort = "velocity"; STATE.hotStarOnly = false;
       STATE.hotFlwPreset = "ALL"; STATE.hotFlwMin = ""; STATE.hotFlwMax = ""; STATE.hotAccStatus = "ALL"; STATE.hotDiff = "ALL";
       STATE.hotBuzzOnly = false; STATE.hotLimit = 100; render();
     });
@@ -2659,7 +2835,8 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     };
     bindVal("f-tag-q", "tagQ", "input"); bindVal("f-tag-cat", "tagCat"); bindVal("f-tag-life", "tagLife"); bindVal("f-tag-adult", "tagAdult"); bindVal("f-tag-sort", "tagSort");
     bindVal("f-tac-q", "tacQ", "input"); bindVal("f-tac-sort", "tacSort"); bindVal("f-tac-period", "tacPeriod"); bindVal("f-tac-media", "tacMedia");
-    bindVal("f-hot-q", "hotQ", "input"); bindVal("f-hot-period", "hotPeriod"); bindVal("f-hot-vel", "hotVelMode"); bindVal("f-hot-tag", "hotTag"); bindVal("f-hot-media", "hotMedia"); bindVal("f-hot-tactic", "hotTactic"); bindVal("f-hot-factor", "hotFactor"); bindVal("f-hot-sort", "hotSort");
+    bindVal("f-hot-q", "hotQ", "input"); bindVal("f-hot-period", "hotPeriod"); bindVal("f-hot-vel", "hotVelMode"); bindVal("f-hot-tag", "hotTag"); bindVal("f-hot-media", "hotMedia"); bindVal("f-hot-tactic", "hotTactic"); bindVal("f-hot-dest", "hotDest"); bindVal("f-hot-op", "hotOperator"); bindVal("f-hot-factor", "hotFactor"); bindVal("f-hot-sort", "hotSort");
+    bindVal("f-grp-q", "groupsQ", "input"); bindVal("f-grp-conf", "groupsConf");
     bindVal("f-acc-q", "accQ", "input"); bindVal("f-acc-status", "accStatus"); bindVal("f-acc-funnel", "accFunnel"); bindVal("f-acc-tactic", "accTactic"); bindVal("f-acc-auto", "accAutoOnly"); bindVal("f-acc-sort", "accSort");
     bindVal("f-pair-min", "pairMinScore", "change");
     bindVal("f-cand-st", "candFilter");
@@ -2672,6 +2849,16 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     document.getElementById("acc-more")?.addEventListener("click", () => { STATE.accLimit += 80; render(); });
 
     root.querySelectorAll("[data-acc-sub]").forEach(b => b.addEventListener("click", () => { STATE.accSub = b.dataset.accSub; render(); }));
+    root.querySelectorAll("[data-grp-sub]").forEach(b => b.addEventListener("click", () => { STATE.groupsSub = b.dataset.grpSub; render(); }));
+    root.querySelectorAll("[data-op-exp]").forEach(b => b.addEventListener("click", () => { const id = b.dataset.opExp; STATE.opExpanded[id] = !STATE.opExpanded[id]; render(); }));
+    root.querySelectorAll("[data-jump-op]").forEach(b => b.addEventListener("click", ev => {
+      ev.stopPropagation();
+      STATE.scopeOperator = b.dataset.jumpOp;
+      const t = b.dataset.jumpOpTab;
+      if (t) { STATE.tab = t; location.hash = "#" + t; }
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }));
     root.querySelectorAll("[data-reg]").forEach(b => b.addEventListener("click", () => { STATE.selectedRegion = b.dataset.reg; render(); }));
     root.querySelectorAll("[data-cand-act]").forEach(b => b.addEventListener("click", () => {
       const u = b.dataset.u, act = b.dataset.candAct;
