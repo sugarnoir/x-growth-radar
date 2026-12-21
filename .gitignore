@@ -4,3 +4,4 @@ x-growth-radar-live.json
 *.plain.json
 preview/
 node_modules/
+.dashboard-salt

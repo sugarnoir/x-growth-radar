@@ -32,7 +32,19 @@ if (!tpl.includes("/*__DATA__*/")) throw new Error("app template placeholder mis
 const appHtml = tpl.replace("/*__DATA__*/", () => jsonSafe);
 
 const gz = zlib.gzipSync(Buffer.from(appHtml, "utf8"), { level: 9 });
-const salt = crypto.randomBytes(16);
+const saltFile = path.join(ROOT, ".dashboard-salt");
+const pwHash = crypto.createHash("sha256").update(pw, "utf8").digest("hex");
+let salt;
+try {
+  const saved = JSON.parse(fs.readFileSync(saltFile, "utf8"));
+  if (saved && saved.pwHash === pwHash && typeof saved.salt === "string") {
+    salt = Buffer.from(saved.salt, "base64");
+  }
+} catch {}
+if (!salt || salt.length !== 16) {
+  salt = crypto.randomBytes(16);
+  fs.writeFileSync(saltFile, JSON.stringify({ pwHash, salt: salt.toString("base64") }) + "\n", { mode: 0o600 });
+}
 const iv = crypto.randomBytes(12);
 const key = crypto.pbkdf2Sync(Buffer.from(pw, "utf8"), salt, ITER, 32, "sha256");
 const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
