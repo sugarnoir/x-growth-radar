@@ -202,7 +202,7 @@ function detectRegionForText(text) {
 
 
 export const TACTIC_DEFINITIONS = [
-  { key: "TikTok Lite・ポイ活", short: "TikTok Lite", color: "#00f2ea", desc: "lite.tiktok.com招待リンク・ポイ活・PayPay報酬誘導" },
+  { key: "TikTok Lite誘導", short: "TikTok Lite", color: "#00f2ea", desc: "リンク実遷移先がTikTok Lite招待/キャンペーンへ到達する投稿・垢（直リンク・リダイレクト・LP経由を検証済）" },
   { key: "ランダムチャット誘導", short: "ランチャ誘導", color: "#f59e0b", desc: "ランダムチャット・斎藤さん・オルカ・ひまチャット等の通話/見せ合い誘導" },
   { key: "ネカマ・裏垢導線", short: "ネカマ・裏垢", color: "#ec4899", desc: "裏垢女子・おな電・ちん凸・鍵垢誘導・ネカマ型テンプレ運用" },
   { key: "出会い系・アダアフィ", short: "出会い・アダアフィ", color: "#ef4444", desc: "MGS動画・FANZA/DMM・myfans/candfans・ハピメ/ワクメ/PCMAX等のアフィ/LP" },
@@ -227,14 +227,7 @@ export function classifyTactics({ text = "", urls = [], bio = "", name = "", use
   const fullText = [text, bio, name].filter(Boolean).join(" ");
   const found = [];
 
-  // 1. TikTok Lite・ポイ活
-  if (
-    /lite\.tiktok\.com|tiktok\.com\/t\/|moppy|hapitas|warau|pointi|powl/.test(joinedUrls) ||
-    /(?:TikTok\s*Lite|ティックトックライト|ティックトック\s*ライト|ポイ活|招待コード|紹介報酬|PayPay配布|PayPay[0-9,万]+円|招待リンク.*(?:円|報酬|PayPay))/i.test(fullText) ||
-    sourceTag === "tactic:tiktok_lite_url" || sourceTag === "tactic:tiktok_lite_invite"
-  ) {
-    found.push("TikTok Lite・ポイ活");
-  }
+  // 1. TikTok Lite誘導 — strictly link-verified via applyResolvedDestToTactics() only (no text-only heuristics)
 
   // 2. ランダムチャット誘導
   if (
@@ -548,6 +541,8 @@ function resolveUrlsWithCache(rawUrls, linkCache) {
   const affKeySet = new Set();
   const expandedUrlStrings = [];
   let isTikTokLite = false;
+  let tiktokLiteUrl = "";
+  let tiktokLiteVia = "";
 
   for (const u of rawUrls || []) {
     const entry = linkCache[u];
@@ -563,7 +558,11 @@ function resolveUrlsWithCache(rawUrls, linkCache) {
     }
     const dts = (entry.destTypes || []).filter(d => d !== "X内部");
     if (dts.length === 0 && (entry.destTypes || []).includes("X内部")) continue;
-    if (entry.isTikTokLite) isTikTokLite = true;
+    if (entry.isTikTokLite) {
+      isTikTokLite = true;
+      if (!tiktokLiteUrl && entry.tiktokLiteUrl) tiktokLiteUrl = entry.tiktokLiteUrl;
+      if (!tiktokLiteVia && entry.tiktokLiteVia) tiktokLiteVia = entry.tiktokLiteVia;
+    }
     for (const d of dts) destSet.add(d);
     if (entry.finalDomain && !/^(t\.co|x\.com|twitter\.com)$/.test(entry.finalDomain)) domainSet.add(entry.finalDomain);
     for (const od of entry.outboundDomains || []) {
@@ -587,6 +586,9 @@ function resolveUrlsWithCache(rawUrls, linkCache) {
         title: (entry.title || "").slice(0, 120),
         destTypes: dts,
         isTikTokLite: Boolean(entry.isTikTokLite),
+        tiktokLiteUrl: entry.tiktokLiteUrl || undefined,
+        tiktokLiteVia: entry.tiktokLiteVia || undefined,
+        chainDomains: [...new Set((entry.chain || []).map(cu => { try { return new URL(cu).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; } }).filter(Boolean))].slice(0, 5),
         outboundDomains: (entry.outboundDomains || []).slice(0, 5),
       });
     }
@@ -605,13 +607,15 @@ function resolveUrlsWithCache(rawUrls, linkCache) {
     affKeys: [...affKeySet],
     expandedUrlStrings,
     isTikTokLite,
+    tiktokLiteUrl,
+    tiktokLiteVia,
   };
 }
 
 function applyResolvedDestToTactics(tactics, realDestinations, isTikTokLite) {
   const set = new Set((tactics || []).filter(t => t !== "通常・タグ運用"));
   const ds = new Set(realDestinations || []);
-  if (isTikTokLite || ds.has("TikTok Lite")) set.add("TikTok Lite・ポイ活");
+  if (isTikTokLite || ds.has("TikTok Lite")) set.add("TikTok Lite誘導");
   if (ds.has("ランダムチャット")) set.add("ランダムチャット誘導");
   if (ds.has("MGS動画アフィ") || ds.has("FANZA・DMMアフィ") || ds.has("出会い系ASP")) set.add("出会い系・アダアフィ");
   if (ds.has("メルレ・チャトレ")) set.add("メルレ・チャトレ");
@@ -997,7 +1001,29 @@ export function computeAnalytics(rawData) {
       [...(acc?.bioUrls || []), acc?.url || ""],
       [acc?.description || ""]
     );
-    const postRes = resolveUrlsWithCache([...new Set([...rawPostUrls, ...rawAuthorUrls])], linkCache);
+    const postOwnRes = resolveUrlsWithCache(rawPostUrls, linkCache);
+    const authorBioRes = resolveUrlsWithCache(rawAuthorUrls, linkCache);
+    const BIO_FUNNEL_CUE_RE = /(?:プロフ|固定|リプ欄|リプに|リンク|URL|ここから|こちら|配布|動画|続き|⬇️|👇|🔗|gofile|TikTok\s*Lite|ティックトックライト)/i;
+    const postIsTikTokLite = postOwnRes.isTikTokLite || (authorBioRes.isTikTokLite && BIO_FUNNEL_CUE_RE.test(p.text || ""));
+    const postTiktokLiteVia = postOwnRes.isTikTokLite
+      ? (postOwnRes.tiktokLiteVia || "direct")
+      : (postIsTikTokLite ? "bio-link" : "");
+    const postTiktokLiteUrl = postOwnRes.isTikTokLite
+      ? (postOwnRes.tiktokLiteUrl || "")
+      : (postIsTikTokLite ? (authorBioRes.tiktokLiteUrl || "") : "");
+    const postResCombined = resolveUrlsWithCache([...new Set([...rawPostUrls, ...rawAuthorUrls])], linkCache);
+    const postRes = {
+      ...postResCombined,
+      isTikTokLite: postIsTikTokLite,
+      tiktokLiteVia: postTiktokLiteVia,
+      tiktokLiteUrl: postTiktokLiteUrl,
+      realDestinations: postIsTikTokLite
+        ? postResCombined.realDestinations
+        : postResCombined.realDestinations.filter(d => d !== "TikTok Lite"),
+      resolvedLinks: postIsTikTokLite
+        ? postResCombined.resolvedLinks
+        : postResCombined.resolvedLinks.filter(l => !l.isTikTokLite),
+    };
     const postFunnelsRaw = classifyNkFunnels({
       text: p.text || "",
       urls: [...(p.expandedUrls || []), ...(acc?.bioUrls || []), acc?.url || "", ...postRes.expandedUrlStrings],
@@ -1049,11 +1075,13 @@ export function computeAnalytics(rawData) {
       ...p,
       tactics: pTactics,
       primaryTactic: pTactics[0],
-      _beforeTikTokLite: pTacticsBefore.includes("TikTok Lite・ポイ活"),
+      _beforeTikTokLite: pTacticsBefore.includes("TikTok Lite誘導"),
       resolvedLinks: postRes.resolvedLinks,
       realDestinations: postRes.realDestinations,
       realDomains: postRes.realDomains,
       isTikTokLite: postRes.isTikTokLite,
+      tiktokLiteVia: postRes.tiktokLiteVia || undefined,
+      tiktokLiteUrl: postRes.tiktokLiteUrl || undefined,
       authorFollowers: acc?.followersCount ?? 0,
       authorName: acc?.name || p.authorUsername,
       impressionsPerHour,
@@ -1329,7 +1357,9 @@ export function computeAnalytics(rawData) {
       realDestinations: accRes.realDestinations,
       realDomains: accRes.realDomains,
       affKeys: accRes.affKeys,
-      isTikTokLite: accRes.isTikTokLite,
+      isTikTokLite: accRes.isTikTokLite || ap.some(p => p.isTikTokLite),
+      tiktokLiteVia: accRes.tiktokLiteVia || ap.find(p => p.tiktokLiteVia)?.tiktokLiteVia || undefined,
+      tiktokLiteUrl: accRes.tiktokLiteUrl || ap.find(p => p.tiktokLiteUrl)?.tiktokLiteUrl || undefined,
       autoScore,
       autoFlagged: autoScore >= 40,
       autoReasons,
@@ -2175,7 +2205,7 @@ export function computeAnalytics(rawData) {
     }
     delete p._beforeTikTokLite;
   }
-  const afterTikTokLitePosts = posts.filter(p => (p.tactics || []).includes("TikTok Lite・ポイ活")).length;
+  const afterTikTokLitePosts = posts.filter(p => (p.tactics || []).includes("TikTok Lite誘導")).length;
   const resolvedDestPostCounts = {};
   for (const p of posts) {
     for (const d of p.realDestinations || []) resolvedDestPostCounts[d] = (resolvedDestPostCounts[d] || 0) + 1;

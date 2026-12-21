@@ -11,6 +11,7 @@ const CACHE_PATH = path.join(DATA_DIR, "link-cache.json");
 const args = process.argv.slice(2);
 const FORCE = args.includes("--force");
 const RECLASSIFY = args.includes("--reclassify");
+const REFRESH_LPS = args.includes("--refresh-lps");
 const limitIdx = args.indexOf("--limit");
 const LIMIT = limitIdx >= 0 ? Number(args[limitIdx + 1]) || 0 : 0;
 
@@ -169,7 +170,41 @@ function extractClientRedirect(html, currentUrl) {
       if (abs !== currentUrl) return abs;
     } catch {}
   }
+
+  // Hidden redirect input (e.g. ticffer.org: <input type="hidden" id="redirect_to_url" value="https://..." />)
+  const hiddenM =
+    /<input[^>]+(?:id|name)=["'][^"']*redirect[^"']*["'][^>]+value=["'](https?:\/\/[^"']+)["']/i.exec(html) ||
+    /<input[^>]+value=["'](https?:\/\/[^"']+)["'][^>]+(?:id|name)=["'][^"']*redirect[^"']*["']/i.exec(html);
+  if (hiddenM && hiddenM[1]) {
+    const target = decodeHtmlEntities(hiddenM[1].trim());
+    if (target !== currentUrl && !ASSET_EXT_RE.test(target)) {
+      try { return new URL(target, currentUrl).toString(); } catch {}
+    }
+  }
+
+  // linkmisty.com click-through CTA (?lm_go=1)
+  try {
+    const cu = new URL(currentUrl);
+    const ch = baseHost(cu.hostname);
+    if (ch === "linkmisty.com" && !cu.searchParams.has("lm_go") && /lm_go=1/i.test(html)) {
+      cu.searchParams.set("lm_go", "1");
+      return cu.toString();
+    }
+  } catch {}
+
   if (html.length < 65000) {
+    // JS query-param self-redirect (e.g. share-link.me: u.searchParams.set("hjs","1");location.replace(u.toString()))
+    const spM = /searchParams\.set\(\s*["']([a-zA-Z0-9_-]{1,24})["']\s*,\s*["']([a-zA-Z0-9_-]{1,24})["']\s*\)[\s\S]{0,160}location\.(?:replace|assign|href)/i.exec(html);
+    if (spM) {
+      try {
+        const cu = new URL(currentUrl);
+        if (cu.searchParams.get(spM[1]) !== spM[2]) {
+          cu.searchParams.set(spM[1], spM[2]);
+          return cu.toString();
+        }
+      } catch {}
+    }
+
     const jsPatterns = [
       /(?:window\.|top\.|self\.|document\.)?location\.replace\(\s*["'](https?:\/\/[^"'\s]+)["']\s*\)/i,
       /(?:window\.|top\.|self\.|document\.)?location(?:\.href)?\s*=\s*["'](https?:\/\/[^"'\s]+)["']/i,
@@ -234,10 +269,16 @@ function parseHtmlMetaAndLinks(html, baseUrl) {
     let jm;
     while ((jm = jsonUrlRe.exec(nextM[1])) !== null) addCandidate(jm[0]);
   }
-  if (HUB_DOMAINS.has(baseH) || linkSet.size < 3) {
-    const jsonPropRe = /"(?:url|href|link|targetUrl|redirectUrl|destination)"\s*:\s*"(https?:\\?\/\\?\/[^"'\s<>]+)"/gi;
+  // data-url / data-href / onclick redirect URLs
+  const attrUrlRe = /(?:data-(?:url|href|link|redirect)|onclick)=["'][^"']*?(https?:\/\/[^"'\s<>()]+)["']/gi;
+  let atm;
+  while ((atm = attrUrlRe.exec(html)) !== null) addCandidate(atm[1]);
+
+  if (HUB_DOMAINS.has(baseH) || linkSet.size < 4 || html.includes("__next_f") || html.includes("__NUXT__")) {
+    const unescaped = html.replace(/\\"/g, '"').replace(/\\\//g, "/").replace(/\\u002F/gi, "/");
+    const jsonPropRe = /"(?:url|href|link|targetUrl|redirectUrl|destination|urlLink|externalUrl|buttonUrl)"\s*:\s*"(https?:\/\/[^"'\s<>]+)"/gi;
     let pm;
-    while ((pm = jsonPropRe.exec(html)) !== null) addCandidate(pm[1]);
+    while ((pm = jsonPropRe.exec(unescaped)) !== null) addCandidate(pm[1]);
   }
 
   const stripped = html
@@ -249,6 +290,76 @@ function parseHtmlMetaAndLinks(html, baseUrl) {
     .slice(0, 6000);
 
   return { title, ogTitle, ogDesc, canonical, outboundLinks: [...linkSet].slice(0, 30), textSnippet: stripped };
+}
+
+function isRegularTikTokContentUrl(u) {
+  if (!u || typeof u !== "string") return false;
+  if (/tiktok\.com\/ug\/incentive\//i.test(u)) return false;
+  return /^https?:\/\/(?:www\.|m\.)?tiktok\.com\/@[^/?#]+(?:\/(?:video|live|photo)(?:\/|\?|$)|\/?(?:\?|$))/i.test(u) ||
+    /^https?:\/\/(?:www\.|m\.)?tiktok\.com\/share\/(?:live|video)\//i.test(u);
+}
+
+function isStrictTikTokLiteUrl(u) {
+  if (!u || typeof u !== "string") return false;
+  if (isRegularTikTokContentUrl(u)) return false;
+  if (/tiktok\.com\/ug\/incentive\//i.test(u)) return true;
+  if (/snssdk473824\.onelink\.me/i.test(u)) return true;
+  if (/com\.zhiliaoapp\.musically\.go/i.test(u)) return true;
+  if (/apps\.apple\.com\/[^"'\s]*(?:id1485282297|id1661547119|tiktok-lite)/i.test(u)) return true;
+  if (/^https?:\/\/lite\.tiktok\.com(?:\/|$)/i.test(u)) return true;
+  return false;
+}
+
+function hasNonTikTokIntermediary(chain = []) {
+  return (chain || []).some(u => {
+    const h = baseHost(getHost(u));
+    return h && h !== "t.co" && !h.endsWith("tiktok.com") && !h.endsWith("tiktokv.com");
+  });
+}
+
+function detectTikTokLite({ chain = [], finalUrl = "", outboundLinks = [], resolvedOutbounds = [] }) {
+  // Never flag a regular TikTok video/live/profile share as a TikTok Lite invite funnel
+  if (isRegularTikTokContentUrl(finalUrl)) {
+    return { isTikTokLite: false, tiktokLiteUrl: "", tiktokLiteVia: "" };
+  }
+
+  const finalH = baseHost(getHost(finalUrl));
+  const isHub = HUB_DOMAINS.has(finalH);
+
+  // 1. Direct or redirect chain to TikTok Lite
+  if (isStrictTikTokLiteUrl(finalUrl)) {
+    const via = hasNonTikTokIntermediary(chain) ? "redirect" : "direct";
+    return { isTikTokLite: true, tiktokLiteUrl: finalUrl, tiktokLiteVia: via };
+  }
+  const chainMatch = (chain || []).find(u => isStrictTikTokLiteUrl(u));
+  if (chainMatch) {
+    const via = hasNonTikTokIntermediary(chain) ? "redirect" : "direct";
+    return { isTikTokLite: true, tiktokLiteUrl: chainMatch, tiktokLiteVia: via };
+  }
+
+  // 2. Outbound links resolved from an LP or link-in-bio page
+  const resolvedSourceMap = new Map();
+  for (const o of resolvedOutbounds || []) {
+    if (o.sourceUrl) resolvedSourceMap.set(o.sourceUrl, o);
+    if (isRegularTikTokContentUrl(o.finalUrl)) continue;
+    if (isStrictTikTokLiteUrl(o.finalUrl)) {
+      return { isTikTokLite: true, tiktokLiteUrl: o.finalUrl, tiktokLiteVia: isHub ? "bio-link" : "lp-button" };
+    }
+    const oChainMatch = (o.chain || []).find(u => isStrictTikTokLiteUrl(u));
+    if (oChainMatch) {
+      return { isTikTokLite: true, tiktokLiteUrl: oChainMatch, tiktokLiteVia: isHub ? "bio-link" : "lp-button" };
+    }
+  }
+
+  // 3. Unresolved outbound links directly pointing to TikTok Lite
+  for (const u of outboundLinks || []) {
+    if (!isStrictTikTokLiteUrl(u)) continue;
+    const res = resolvedSourceMap.get(u);
+    if (res && isRegularTikTokContentUrl(res.finalUrl)) continue;
+    return { isTikTokLite: true, tiktokLiteUrl: u, tiktokLiteVia: isHub ? "bio-link" : "lp-button" };
+  }
+
+  return { isTikTokLite: false, tiktokLiteUrl: "", tiktokLiteVia: "" };
 }
 
 function classifyDestinations({ chain, finalUrl, title, ogTitle, ogDesc, textSnippet, outboundLinks, resolvedOutbounds }) {
@@ -269,10 +380,12 @@ function classifyDestinations({ chain, finalUrl, title, ogTitle, ogDesc, textSni
     return { destTypes: ["X内部"], isTikTokLite: false };
   }
 
-  const isTikTokLite =
-    /lite\.tiktok\.com|tiktok\.com\/t\/|vt\.tiktok\.com|vm\.tiktok\.com|com\.zhiliaoapp\.musically\.go|id1661547119|tiktok-lite/i.test(allUrlsLower) ||
-    /TikTok\s*Lite|ティックトック\s*ライト/i.test(fullText) ||
-    (/tiktok/i.test(allUrlsLower + " " + metaText) && /(?:招待キャンペーン|招待リンク|紹介報酬|ポイント獲得|タスクを完了|新規登録で.*円|PayPay)/i.test(fullText));
+  const { isTikTokLite, tiktokLiteUrl, tiktokLiteVia } = detectTikTokLite({
+    chain,
+    finalUrl,
+    outboundLinks,
+    resolvedOutbounds,
+  });
   if (isTikTokLite) dests.add("TikTok Lite");
 
   if (
@@ -318,7 +431,7 @@ function classifyDestinations({ chain, finalUrl, title, ogTitle, ogDesc, textSni
     else if (finalH) dests.add("その他LP");
   }
 
-  return { destTypes: [...dests], isTikTokLite };
+  return { destTypes: [...dests], isTikTokLite, tiktokLiteUrl, tiktokLiteVia };
 }
 
 function extractAffKeys({ chain, finalUrl, outboundLinks, resolvedOutbounds }) {
@@ -383,7 +496,7 @@ async function resolveOutboundQuick(url) {
   let cur = url;
   let lastStatus = 0;
   let title = "";
-  for (let hop = 0; hop < 3; hop++) {
+  for (let hop = 0; hop < 4; hop++) {
     const res = await fetchHop(cur, OUTBOUND_TIMEOUT_MS);
     lastStatus = res.status;
     if (res.location && !chain.includes(res.location)) {
@@ -444,11 +557,13 @@ async function resolveSingleUrl(sourceUrl) {
   const finalDomain = baseHost(getHost(cur));
   const parsed = parseHtmlMetaAndLinks(finalHtml, cur);
 
+  const PRIORITY_OUTBOUND_RE = /lite\.tiktok\.com|tiktok\.com\/(?:t\/|ug\/incentive)|snssdk473824|linkmisty|gofile\.|link-short|share-link|bit\.ly|x\.gd|tinyurl|lnk-to|ticffer|lin\.ee|amzn|dmm|mgstage|a8\.net|accesstrade|afi-b|rentracks|felmat|fam-ad|smart-c/i;
   const promisingOutbounds = parsed.outboundLinks.filter(u => {
+    if (PRIORITY_OUTBOUND_RE.test(u)) return true;
     const h = baseHost(getHost(u));
     if (!h || SNS_DOMAINS.has(h)) return false;
     return true;
-  }).slice(0, 4);
+  }).sort((a, b) => (PRIORITY_OUTBOUND_RE.test(b) ? 1 : 0) - (PRIORITY_OUTBOUND_RE.test(a) ? 1 : 0)).slice(0, 8);
 
   const resolvedOutbounds = [];
   if (promisingOutbounds.length > 0 && !X_INTERNAL_RE.test(cur)) {
@@ -459,7 +574,7 @@ async function resolveSingleUrl(sourceUrl) {
     }
   }
 
-  const { destTypes, isTikTokLite } = classifyDestinations({
+  const { destTypes, isTikTokLite, tiktokLiteUrl, tiktokLiteVia } = classifyDestinations({
     chain, finalUrl: cur, title: parsed.title, ogTitle: parsed.ogTitle, ogDesc: parsed.ogDesc,
     textSnippet: parsed.textSnippet, outboundLinks: parsed.outboundLinks, resolvedOutbounds,
   });
@@ -484,6 +599,8 @@ async function resolveSingleUrl(sourceUrl) {
     outboundSample: resolvedOutbounds.slice(0, 4).map(o => ({ url: o.finalUrl, domain: o.finalDomain, title: o.title })),
     affKeys,
     isTikTokLite,
+    tiktokLiteUrl: tiktokLiteUrl || undefined,
+    tiktokLiteVia: tiktokLiteVia || undefined,
   };
 }
 
@@ -507,14 +624,14 @@ export function collectExternalUrls(hist) {
   return [...urls];
 }
 
-export async function runResolveLinks({ force = false, limit = 0, reclassify = false } = {}) {
+export async function runResolveLinks({ force = false, limit = 0, reclassify = false, refreshLps = false } = {}) {
   if (reclassify && fs.existsSync(CACHE_PATH)) {
     const cache = JSON.parse(fs.readFileSync(CACHE_PATH, "utf8"));
     const destCounts = {};
     let tt = 0;
     for (const [u, e] of Object.entries(cache)) {
       const outUrls = (e.outboundSample || []).map(o => o.url).filter(Boolean);
-      const { destTypes, isTikTokLite } = classifyDestinations({
+      const { destTypes, isTikTokLite, tiktokLiteUrl, tiktokLiteVia } = classifyDestinations({
         chain: e.chain || [u],
         finalUrl: e.finalUrl || u,
         title: e.title || "",
@@ -532,6 +649,8 @@ export async function runResolveLinks({ force = false, limit = 0, reclassify = f
       });
       e.destTypes = destTypes;
       e.isTikTokLite = isTikTokLite;
+      if (tiktokLiteUrl) e.tiktokLiteUrl = tiktokLiteUrl; else delete e.tiktokLiteUrl;
+      if (tiktokLiteVia) e.tiktokLiteVia = tiktokLiteVia; else delete e.tiktokLiteVia;
       e.affKeys = affKeys;
       if (isTikTokLite) tt++;
       for (const d of destTypes) destCounts[d] = (destCounts[d] || 0) + 1;
@@ -546,10 +665,17 @@ export async function runResolveLinks({ force = false, limit = 0, reclassify = f
 
   const allUrls = collectExternalUrls(hist);
   const now = Date.now();
+  const SHORTENER_OR_LP_RE = /linkmisty|share-link|ticffer|gofile\.|link-short|li1\.app|short-net|lit\.link|linktr\.ee|profcard|potofu|carrd|x\.gd|bit\.ly|tinyurl|is\.gd|cutt\.ly|rb\.gy|shorturl|lnk-to|lite\.tiktok\.com|vt\.tiktok\.com|vm\.tiktok\.com/i;
   let toFetch = allUrls.filter(u => {
     if (force) return true;
     const entry = cache[u];
     if (!entry || !entry.resolvedAt) return true;
+    if (refreshLps) {
+      const dt = entry.destTypes || [];
+      if (dt.includes("その他LP") || dt.includes("リンク集") || dt.includes("TikTok Lite") || entry.isTikTokLite) return true;
+      if (SHORTENER_OR_LP_RE.test(u) || SHORTENER_OR_LP_RE.test(entry.finalUrl || "")) return true;
+      if (!entry.status || entry.status >= 400) return true;
+    }
     return (now - new Date(entry.resolvedAt).getTime()) > CACHE_TTL_MS;
   });
 
@@ -606,7 +732,7 @@ export async function runResolveLinks({ force = false, limit = 0, reclassify = f
 }
 
 if (import.meta.url === "file://" + process.argv[1]) {
-  runResolveLinks({ force: FORCE, limit: LIMIT, reclassify: RECLASSIFY }).catch(err => {
+  runResolveLinks({ force: FORCE, limit: LIMIT, reclassify: RECLASSIFY, refreshLps: REFRESH_LPS }).catch(err => {
     console.error(err);
     process.exit(1);
   });
