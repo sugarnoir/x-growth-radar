@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 最新データを暗号化して GitHub Pages (sugarnoir/x-growth-radar, main) に反映する
+# 最新データを GitHub Pages (sugarnoir/x-growth-radar, main) に反映する
 # 使い方:
 #   ./publish.sh [データJSONのパス]
 #   ./publish.sh --merge <delta.json>

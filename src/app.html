@@ -278,7 +278,6 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     </div>
     <div class="acts">
       <label class="btn" title="手元のJSONを一時表示"><input type="file" id="json-in" accept="application/json" style="display:none">JSON取込</label>
-      <button type="button" class="btn" id="lock-btn">🔒 ロック</button>
     </div>
   </div>
   <nav class="tabs" id="nav-tabs" role="tablist">
@@ -3094,20 +3093,6 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
       toast("候補判断JSONを書き出しました");
     });
   }
-
-  document.getElementById("lock-btn").addEventListener("click", () => {
-    try {
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("xgr_k_")) localStorage.removeItem(k);
-      }
-      for (let i = sessionStorage.length - 1; i >= 0; i--) {
-        const k = sessionStorage.key(i);
-        if (k && k.startsWith("xgr_s_")) sessionStorage.removeItem(k);
-      }
-    } catch {}
-    location.reload();
-  });
 
   document.getElementById("json-in").addEventListener("change", async ev => {
     const f = ev.target.files?.[0];

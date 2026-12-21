@@ -1,29 +1,37 @@
 import fs from "node:fs";
-import zlib from "node:zlib";
-const url = process.argv[2];
-const pwFile = "/workspace/x-growth-radar-pages/.dashboard-password";
-const pw = fs.readFileSync(pwFile, "utf8").trim();
-let html;
-if (/^https?:/.test(url)) { const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }); console.log("HTTP", r.status); html = await r.text(); }
-else html = fs.readFileSync(url, "utf8");
-const m = /var P=(\{.*?\});\n/s.exec(html);
-const P = JSON.parse(m[1]);
-const b = (s) => new Uint8Array(Buffer.from(s, "base64"));
-async function decrypt(pass) {
-  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
-  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b(P.s), iterations: P.n, hash: "SHA-256" }, km, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
-  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b(P.i) }, key, b(P.c));
-  const raw = P.z ? zlib.gunzipSync(Buffer.from(pt)) : Buffer.from(pt);
-  return raw.toString("utf8");
+// X Growth Radar — パスワードなし公開サイトの検証
+// 使い方: node verify.mjs <URL または index.html のパス>
+const url = process.argv[2] || "https://sugarnoir.github.io/x-growth-radar/";
+let html, ok = true;
+const fail = (msg) => { ok = false; console.log("FAIL:", msg); };
+if (/^https?:/.test(url)) {
+  const r = await fetch(url + (url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+  console.log("HTTP", r.status);
+  if (r.status !== 200) fail("HTTP status " + r.status);
+  html = await r.text();
+} else html = fs.readFileSync(url, "utf8");
+
+const pwForm = /type="password"|id="pw"|id="lock-btn"|var P=\{"v":1|__PAYLOAD__|PBKDF2|🔒 ロック/.test(html);
+console.log("password form / lock UI present:", pwForm);
+if (pwForm) fail("password form or lock UI found");
+
+const noindex = /<meta name="robots" content="noindex,nofollow,noarchive">/.test(html);
+const noref = /<meta name="referrer" content="no-referrer">/.test(html);
+console.log("noindex meta:", noindex, "/ no-referrer meta:", noref);
+if (!noindex) fail("noindex meta missing");
+if (!noref) fail("no-referrer meta missing");
+
+const dm = /<script id="xgr-data" type="application\/json">(.*?)<\/script>/s.exec(html);
+if (!dm) { fail("embedded JSON data not found"); }
+else {
+  let d;
+  try { d = JSON.parse(dm[1]); } catch (e) { fail("embedded JSON parse error: " + e.message); }
+  if (d) {
+    const missing = ["syncedAt", "tags", "accounts", "posts", "reposts"].filter(k => d[k] === undefined || d[k] === null);
+    for (const k of ["tags", "accounts", "posts", "reposts"]) if (d[k] !== undefined && !Array.isArray(d[k])) missing.push(k + " (not array)");
+    if (missing.length) fail("data fields missing: " + missing.join(", "));
+    else console.log("embedded data OK", JSON.stringify({ syncedAt: d.syncedAt, tags: d.tags.length, accounts: d.accounts.length, posts: d.posts.length, reposts: d.reposts.length }));
+  }
 }
-console.log("kdf PBKDF2-SHA256 iterations", P.n, "cipher AES-GCM-256");
-const app = await decrypt(pw);
-const dm = /<script id="xgr-data" type="application\/json">(.*?)<\/script>/s.exec(app);
-const d = JSON.parse(dm[1]);
-console.log("correct password: decrypted OK", JSON.stringify({ syncedAt: d.syncedAt, tags: d.tags.length, accounts: d.accounts.length, posts: d.posts.length, reposts: d.reposts.length }));
-let wrong = false;
-try { await decrypt(pw + "x"); } catch (e) { wrong = e.name === "OperationError"; }
-console.log("wrong password rejected:", wrong);
-const leak = d.accounts.some(a => html.includes(a.username)) || d.posts.some(p => html.includes(p.xPostId)) || html.includes(pw);
-console.log("plaintext leak in public html:", leak);
-if (process.argv[3]) fs.writeFileSync(process.argv[3], app);
+console.log(ok ? "VERIFY OK (password-free)" : "VERIFY FAILED");
+process.exit(ok ? 0 : 1);
