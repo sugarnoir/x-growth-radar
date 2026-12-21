@@ -11,6 +11,7 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { computeAnalytics, MINOR_RE } from "./analytics.mjs";
 import { runResolveLinks } from "./resolve-links.mjs";
+import { enforceMonetizingOnly } from "./monetize-filter.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = "/workspace/x-growth-radar-data";
@@ -438,6 +439,19 @@ if (isMain) {
       console.warn("[merge-and-publish] resolve-links warning:", err?.message || err);
     }
   }
+
+  // Permanent monetization-only filter (「ちゃんとマネタイズしてるアカウントだけ」)
+  // resolve-links の後に実行し、最新の link-cache.json で各アカウントのプロフ/投稿リンクの実遷移先を検証する
+  let linkCache = {};
+  try {
+    const cachePath = path.join(DATA_DIR, "link-cache.json");
+    if (fs.existsSync(cachePath)) linkCache = JSON.parse(fs.readFileSync(cachePath, "utf8"));
+  } catch (err) {
+    console.warn("[merge-and-publish] link-cache read warning:", err?.message || err);
+  }
+  const monetStats = enforceMonetizingOnly(hist, linkCache);
+  Object.assign(filterStats, monetStats);
+  fs.writeFileSync(HISTORY_PATH, JSON.stringify(hist, null, 2));
 
   // Compute full analytics & append latest tag score snapshot
   const computed = computeAnalytics(hist);

@@ -2330,7 +2330,7 @@ export function computeAnalytics(rawData) {
     const imps = cPosts.map(p => p.impressions || 0);
     const ratios = cPosts.map(p => p.impPerFollower || 0).filter(x => x > 0);
     const buzzCount = cPosts.filter(p => p.isLowFollowerBuzz).length;
-    const monetizedAccs = cohortAccs.filter(a => (a.realDestinations || []).length > 0 || (a.funnel && a.funnel !== "なし")).length;
+    const monetizedAccs = cohortAccs.filter(a => (Array.isArray(a.monetizationProof) && a.monetizationProof.length > 0) || (a.realDestinations || []).length > 0 || (a.funnel && a.funnel !== "なし")).length;
     const destMap = new Map();
     for (const p of cPosts) for (const d of p.realDestinations || []) destMap.set(d, (destMap.get(d) || 0) + 1);
     const topDests = [...destMap.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([dest, count]) => ({ dest, count }));
