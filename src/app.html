@@ -2366,7 +2366,7 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
     let bodyHtml = "";
     if (STATE.groupsSub === "operators") {
       bodyHtml = `
-        <div class="kpi-grid" style="margin-bottom:14px">
+        <div class="kpis" style="margin-top:6px;margin-bottom:14px">
           <div class="kpi"><div class="kpi-lb">検出した業者クラスタ</div><div class="kpi-v">${fmtN(allClusters.length)}<span class="small muted"> 業者</span></div><div class="kpi-sub">所属アカウント ${fmtN(lr.operatorClusteredAccounts || 0)}垢</div></div>
           <div class="kpi"><div class="kpi-lb">リンク深層解決（外部）</div><div class="kpi-v">${fmtN(lr.resolvedExternalUrls || 0)}<span class="small muted"> / ${fmtN(lr.cachedTotalUrls || 0)} URL</span></div><div class="kpi-sub">実遷移先判明: ${fmtN(lr.postsWithResolvedLinks || 0)}投稿</div></div>
           <div class="kpi"><div class="kpi-lb">TikTok Lite 検出</div><div class="kpi-v" style="color:#fda4af">${fmtN(lr.tiktokLiteAccounts || 0)}<span class="small muted"> 垢</span></div><div class="kpi-sub">該当投稿 ${fmtN(lr.tiktokLitePostsAfter || 0)}件（リンク先確定済）</div></div>
