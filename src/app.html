@@ -1198,3 +1198,440 @@ tr:hover td{background:rgba(30,41,59,.35)}
             <td class="num">${fmtN(a.medianVelocity)}</td>
           </tr>`).join("")}</tbody>
         </table></div>
+        ${list.length > STATE.accLimit ? `<div style="text-align:center;margin-top:12px"><button type="button" class="btn" id="acc-more">さらに表示（残り ${list.length-STATE.accLimit}件）</button></div>` : ""}
+      `;
+    }
+
+    return `
+      <div class="card">
+        <h2>
+          <span>アカウント分析 (${fmtN(DATA.accounts.length)}垢)</span>
+          <button type="button" class="btn sm" data-csv="accounts">⬇ CSV出力</button>
+        </h2>
+        <div class="subtabs">
+          <button type="button" class="btn ${STATE.accSub==="all"?"on":""}" data-acc-sub="all">全アカウント</button>
+          <button type="button" class="btn ${STATE.accSub==="organic"?"on":""}" data-acc-sub="organic">拡散なし・タグだけで伸びている垢 (${(an.organicGrowthAccounts||[]).length})</button>
+          <button type="button" class="btn ${STATE.accSub==="newfast"?"on":""}" data-acc-sub="newfast">始動から間もない急成長垢 (${(an.newFastAccounts||[]).length})</button>
+          <button type="button" class="btn ${STATE.accSub==="funnel"?"on":""}" data-acc-sub="funnel">誘導手法（ファネル）分布</button>
+        </div>
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
+  function renderRegion() {
+    const regions = DATA.analytics?.regions || [];
+    const active = STATE.selectedRegion === "ALL" ? null : regions.find(r => r.region === STATE.selectedRegion);
+    const shownRegions = active ? [active] : regions;
+    LAST_ROWS.region = shownRegions;
+
+    return `
+      <div class="card">
+        <h2>
+          <span>地域別ダッシュボード（全国8地方・14主要エリア）</span>
+          <div style="display:flex;gap:6px">
+            ${active ? '<button type="button" class="btn sm" data-reg="ALL">全国に戻す</button>' : ''}
+            <button type="button" class="btn sm" data-csv="region">⬇ CSV出力</button>
+          </div>
+        </h2>
+        <div class="region-grid">
+          ${regions.map(r => `
+            <div class="reg-card ${STATE.selectedRegion===r.region?"active":""}" data-reg="${esc(r.region)}">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <b>${esc(r.region)}</b>
+                <span class="badge b-ac">${r.posts}投稿</span>
+              </div>
+              <div class="small muted" style="margin:4px 0">垢 ${r.accounts} ｜ 総インプ ${fmtN(r.totalImpressions)} ｜ 中央 ${fmtN(r.medianImpressions)}</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
+                ${(r.prefectures||[]).slice(0,4).map(p => `<span class="badge">${esc(p.prefecture)} ${p.posts}</span>`).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      ${shownRegions.map(r => `
+        <div class="card">
+          <h2>${esc(r.region)} の共起タグ・自動追跡候補</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            ${(r.topTags||[]).map(t => `<button type="button" class="btn sm" data-goto-hot="${esc(t.tag)}">${esc(t.tag)} (${t.count})</button>`).join("") || '<span class="muted small">共起タグなし</span>'}
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>候補アカウント</th><th>エリア</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th>導線</th></tr></thead>
+            <tbody>${(r.regionalCandidates||[]).map(a => `<tr>
+              <td>${accTrigger(a.username)} <span class="muted small">${esc(a.name)}</span></td>
+              <td><span class="badge b-purple">${esc(a.prefecture)}</span></td>
+              <td class="num">${fmtN(a.followersCount)}</td>
+              <td class="num">${fmtN(a.totalImpressions)}</td>
+              <td class="num"><b>${a.maxImpPerFollower}x</b></td>
+              <td><span class="badge">${esc(a.funnel)}</span></td>
+            </tr>`).join("") || '<tr><td colspan="6" class="muted">候補なし</td></tr>'}</tbody>
+          </table></div>
+        </div>
+      `).join("")}
+    `;
+  }
+
+  function renderGroups() {
+    const an = DATA.analytics || {};
+    const groups = an.diffusionGroups || [];
+    const pairs = (an.suspicionPairs || []).filter(p => p.score >= STATE.pairMinScore);
+
+    return `
+      <div class="card">
+        <h2>拡散グループ（リポスト網: ${groups.length}垢）</h2>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>拡散元アカウント</th><th>分類</th><th class="num">拡散先垢数</th><th class="num">RT回数</th><th class="num">フォロワー</th><th class="num">総投稿</th><th>拡散対象</th></tr></thead>
+          <tbody>${groups.map(g => `<tr>
+            <td>${accTrigger(g.reposterUsername)}</td>
+            <td><span class="badge ${g.type==="複数垢拡散"?"b-rose":g.type==="拡散専用疑い"?"b-amber":""}">${esc(g.type)}</span></td>
+            <td class="num"><b>${g.targetCount}</b></td>
+            <td class="num">${g.repostCount}</td>
+            <td class="num">${fmtN(g.reposterFollowers)}</td>
+            <td class="num">${fmtN(g.reposterTweetCount)}</td>
+            <td class="small">${g.targets.map(t => accTrigger(t, false)).join(" ")}</td>
+          </tr>`).join("") || '<tr><td colspan="7" class="muted">リポストデータなし</td></tr>'}</tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>同一運営疑いペア (${pairs.length}組)</h2>
+        <div class="filters">
+          <label class="small">最低スコア: <b>${STATE.pairMinScore}</b> <input type="range" id="f-pair-min" min="25" max="80" step="5" value="${STATE.pairMinScore}" style="vertical-align:middle"></label>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>アカウント A</th><th>アカウント B</th><th class="num">疑い度</th><th>検出根拠</th></tr></thead>
+          <tbody>${pairs.map(p => `<tr>
+            <td>${accTrigger(p.accountA)}</td>
+            <td>${accTrigger(p.accountB)}</td>
+            <td class="num"><span class="score-pill ${p.score>=60?"b-rose":p.score>=40?"b-amber":"sc-lo"}">${p.score}</span></td>
+            <td>${(p.reasons||[]).map(r => `<span class="badge">${esc(r)}</span> `).join("")}</td>
+          </tr>`).join("") || '<tr><td colspan="4" class="muted">条件に一致するペアはありません</td></tr>'}</tbody>
+        </table></div>
+      </div>
+    `;
+  }
+
+  function renderCands() {
+    const an = DATA.analytics || {};
+    const cands = (an.candidates || []).filter(c => {
+      const d = candDecisions[c.username.toLowerCase()] || "pending";
+      if (STATE.candFilter !== "ALL" && d !== STATE.candFilter) return false;
+      return true;
+    });
+    LAST_ROWS.cands = cands;
+    const under21 = an.exclusions?.under21 || [];
+    const dmEx = an.exclusions?.dmSolicit || [];
+
+    return `
+      <div class="card">
+        <h2>
+          候補アカウント (${cands.length}件)
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <select id="f-cand-st" style="background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:4px 8px;font-size:12px">
+              <option value="ALL" ${STATE.candFilter==="ALL"?"selected":""}>すべて</option>
+              <option value="pending" ${STATE.candFilter==="pending"?"selected":""}>未判断</option>
+              <option value="add" ${STATE.candFilter==="add"?"selected":""}>監視に追加済み</option>
+              <option value="exclude" ${STATE.candFilter==="exclude"?"selected":""}>除外済み</option>
+            </select>
+            <button type="button" class="btn sm" data-csv="cands">⬇ CSV出力</button>
+            <button type="button" class="btn ac sm" id="export-cands">⬇ 判断JSON</button>
+          </div>
+        </h2>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>アカウント</th><th>発見元</th><th class="num">スコア</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th>判断（端末保存）</th></tr></thead>
+          <tbody>${cands.map(c => {
+            const k = c.username.toLowerCase();
+            const d = candDecisions[k] || "pending";
+            return `<tr>
+              <td>${accTrigger(c.username)}</td>
+              <td><span class="badge">${esc(c.source)}</span></td>
+              <td class="num"><span class="score-pill ${scoreClass(c.score)}">${c.score}</span></td>
+              <td class="num">${fmtN(c.followersCount)}</td>
+              <td class="num">${fmtN(c.totalImpressions)}</td>
+              <td class="num">${c.maxImpPerFollower}x</td>
+              <td style="white-space:nowrap">
+                <button type="button" class="btn sm ${d==="add"?"ac":""}" data-cand-act="add" data-u="${esc(k)}">＋追加</button>
+                <button type="button" class="btn sm ${d==="exclude"?"danger":""}" data-cand-act="exclude" data-u="${esc(k)}">✕除外</button>
+              </td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>21歳未満・未成年 自動除外ログ (${under21.length}件)</h2>
+          <p class="small muted">プロフィールや投稿に21歳未満・未成年を示唆する記載があったアカウントは自動除外し、投稿本文は一切保存していません。</p>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>ユーザー名</th><th>経由タグ</th><th>検出時刻</th></tr></thead>
+            <tbody>${under21.slice(0, 40).map(e => `<tr>
+              <td>@${esc(e.username)}</td>
+              <td class="small">${esc(e.tag||"-")}</td>
+              <td class="small muted">${fmtJst(e.detectedAt)}</td>
+            </tr>`).join("") || '<tr><td colspan="3" class="muted">除外記録なし</td></tr>'}</tbody>
+          </table></div>
+        </div>
+
+        <div class="card">
+          <h2>DM勧誘・商業スパム除外リスト (${dmEx.length}件)</h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>アカウント</th><th class="num">フォロワー</th><th>理由</th></tr></thead>
+            <tbody>${dmEx.map(e => `<tr>
+              <td>${accTrigger(e.username, false)}</td>
+              <td class="num">${fmtN(e.followersCount)}</td>
+              <td class="small">${esc(e.reason)}</td>
+            </tr>`).join("") || '<tr><td colspan="3" class="muted">該当アカウントなし</td></tr>'}</tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderGuide() {
+    return `
+      <div class="card">
+        <h2>X Growth Radar PLUS 見方・指標ガイド</h2>
+        <h3>1. 勝ち筋タブ (#playbook)</h3>
+        <p class="small muted">実データから「ジャンル別の勝ちメディア形式・本文文字数帯・24時間JSTヒートマップ・フォロワー規模別ベンチマーク・伸びている冒頭フック・2〜3タグ組み合わせ・1クリックコピー用テンプレート」を自動算出します。</p>
+        <h3>2. アカウント詳細ドロワー・横断検索 (/)</h3>
+        <p class="small muted">どのタブからでも <b>@ユーザー名</b> をクリックすると右側から詳細ドロワーが開き、プロフィール・自動化疑い7パターンのスコア内訳・使用タグ・関連ペア・全保存投稿の伸び推移を一発で確認できます。上部検索バー（ショートカット <code>/</code>）ではタグ・垢・投稿を横断検索できます。</p>
+        <h3>3. 伸び速度（インプ/時）＆複数時点スパークライン (#hot)</h3>
+        <p class="small muted">2時間おきの追従スナップショットが2時点以上ある投稿は、直近区間の増分から実測の <b>インプ/時</b> と推移グラフを表示します。「推移 (N時点)」を押すと各スナップショット時刻の実測値が展開されます。</p>
+        <h3>4. ★ ウォッチリスト ＆ UTF-8 BOM CSV出力</h3>
+        <p class="small muted">気になるタグ・投稿・アカウントの <b>☆</b> を押すとブラウザに保存され、各タブの「★ のみ表示」や概要タブからすぐ追えます。各一覧の「⬇ CSV出力」は現在の絞り込み・並び替え結果をExcel/Googleスプレッドシート対応形式で書き出します。</p>
+        <h3>5. タグ総合スコア (0–100) ＆ ライフサイクル</h3>
+        <p class="small muted">少フォロワー押し(30%)・7日市場規模(20%)・同規模伸び(20%)・初速(15%)を加点し、過密リスク(-10%)と異常/凍結率(-5%)を減点して算出します。未監視タグでも5投稿以上・3垢以上・基準倍率1.5倍以上で自動昇格候補に表示されます。</p>
+      </div>
+    `;
+  }
+
+  function handleCsvExport(kind) {
+    const stamp = new Date(Date.now() + 9 * 3600000).toISOString().slice(0, 10);
+    if (kind === "tags") {
+      const rows = (LAST_ROWS.tags || []).map(t => [t.name, t.category, t.score, t.lifecycle, t.counts7d, t.lowFollowerPush, t.initialVelocity, (t.recommendedHours||[]).join(" "), t.copyTagSet]);
+      downloadCsv("xgr-tags-" + stamp + ".csv", ["タグ","カテゴリ","スコア","状態","7日量","少f倍率","初速_imp_h","推奨時間","タグセット"], rows);
+    } else if (kind === "hot") {
+      const rows = (LAST_ROWS.hot || []).map(p => [p.xPostId, p.authorUsername, p.authorFollowers, fmtJst(p.createdAt), p.impressions, p.impressionsPerHour, p.velocityMode, p.impPerFollower, p.engagementRate, p.likes, p.retweets, p.replies, p.mediaType || "text", p.factorSummary, p.text]);
+      downloadCsv("xgr-posts-" + stamp + ".csv", ["投稿ID","ユーザー名","フォロワー","投稿日時JST","表示回数","インプ_時","速度種別","倍率","ER%","いいね","RT","リプ","メディア","伸び要因","本文"], rows);
+    } else if (kind === "accounts") {
+      const rows = (LAST_ROWS.accounts || []).map(a => [a.username, a.name, a.status, a.funnel, a.autoScore, (a.autoReasons||[]).join("・"), a.followersCount, a.followingCount, a.totalImpressions, a.maxImpPerFollower, a.medianVelocity, a.region || "", a.description]);
+      downloadCsv("xgr-accounts-" + stamp + ".csv", ["ユーザー名","表示名","状態","誘導手法","自動化スコア","自動化根拠","フォロワー","フォロー","総インプ","最大倍率","中央imp_h","地域","プロフィール"], rows);
+    } else if (kind === "region") {
+      const rows = (LAST_ROWS.region || []).map(r => [r.region, r.posts, r.accounts, r.totalImpressions, r.medianImpressions, (r.topTags||[]).map(t=>t.tag).join(" ")]);
+      downloadCsv("xgr-region-" + stamp + ".csv", ["地方","投稿数","垢数","総インプ","中央インプ","主要タグ"], rows);
+    } else if (kind === "cands") {
+      const rows = (LAST_ROWS.cands || []).map(c => [c.username, c.source, c.score, c.followersCount, c.totalImpressions, c.maxImpPerFollower, candDecisions[c.username.toLowerCase()] || "pending"]);
+      downloadCsv("xgr-candidates-" + stamp + ".csv", ["ユーザー名","発見元","スコア","フォロワー","総インプ","最大倍率","判断"], rows);
+    }
+  }
+
+  const gsInput = document.getElementById("global-search");
+  const gsDd = document.getElementById("global-search-dd");
+
+  function renderGlobalSearch(qRaw) {
+    const q = (qRaw || "").trim().toLowerCase();
+    if (!q) { gsDd.classList.remove("open"); gsDd.innerHTML = ""; return; }
+    const mTags = (DATA.tags || []).filter(t => t.name.toLowerCase().includes(q) || (t.category||"").toLowerCase().includes(q)).slice(0, 5);
+    const mAccs = (DATA.accounts || []).filter(a => a.username.toLowerCase().includes(q) || (a.name||"").toLowerCase().includes(q) || (a.description||"").toLowerCase().includes(q)).slice(0, 6);
+    const mPosts = (DATA.posts || []).filter(p => (p.text||"").toLowerCase().includes(q) || (p.authorUsername||"").toLowerCase().includes(q)).slice(0, 5);
+
+    if (!mTags.length && !mAccs.length && !mPosts.length) {
+      gsDd.innerHTML = '<div class="small muted" style="padding:10px">一致するデータがありません</div>';
+      gsDd.classList.add("open");
+      return;
+    }
+    let html = "";
+    if (mTags.length) {
+      html += '<div class="gs-sec">タグ (' + mTags.length + ')</div>' + mTags.map(t =>
+        `<div class="gs-item" data-gs-type="tag" data-gs-val="${esc(t.name)}"><span><b>${esc(t.name)}</b> <span class="muted small">${esc(t.category)}</span></span><span class="gs-sub">スコア ${t.score}</span></div>`
+      ).join("");
+    }
+    if (mAccs.length) {
+      html += '<div class="gs-sec">アカウント (' + mAccs.length + ')</div>' + mAccs.map(a =>
+        `<div class="gs-item" data-gs-type="acc" data-gs-val="${esc(a.username)}"><span><b>@${esc(a.username)}</b> <span class="muted small">${esc((a.name||"").slice(0,18))}</span></span><span class="gs-sub">${fmtN(a.followersCount)}f / ${fmtN(a.totalImpressions)}imp</span></div>`
+      ).join("");
+    }
+    if (mPosts.length) {
+      html += '<div class="gs-sec">投稿 (' + mPosts.length + ')</div>' + mPosts.map(p =>
+        `<div class="gs-item" data-gs-type="post" data-gs-val="${esc(p.authorUsername)}"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px">@${esc(p.authorUsername)}: ${esc((p.text||"").replace(/\s+/g," ").slice(0,40))}</span><span class="gs-sub">${fmtN(p.impressions)}imp</span></div>`
+      ).join("");
+    }
+    gsDd.innerHTML = html;
+    gsDd.classList.add("open");
+
+    gsDd.querySelectorAll(".gs-item").forEach(item => {
+      item.addEventListener("click", () => {
+        const tp = item.dataset.gsType, val = item.dataset.gsVal;
+        gsDd.classList.remove("open");
+        gsInput.value = "";
+        if (tp === "tag") { STATE.selectedTag = val; location.hash = "#tags"; }
+        else if (tp === "acc") { openAccountDrawer(val); }
+        else if (tp === "post") { STATE.hotQ = val; location.hash = "#hot"; }
+      });
+    });
+  }
+
+  gsInput.addEventListener("input", () => renderGlobalSearch(gsInput.value));
+  gsInput.addEventListener("focus", () => { if (gsInput.value.trim()) renderGlobalSearch(gsInput.value); });
+  document.addEventListener("click", ev => {
+    if (!ev.target.closest(".gsearch-wrap")) gsDd.classList.remove("open");
+  });
+  document.getElementById("drawer-bg").addEventListener("click", closeAccountDrawer);
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || "")) {
+      ev.preventDefault();
+      gsInput.focus();
+    } else if (ev.key === "Escape") {
+      gsDd.classList.remove("open");
+      if (STATE.drawerUser) closeAccountDrawer();
+    }
+  });
+
+  function render() {
+    setHeaderMeta();
+    updateNav();
+    const root = document.getElementById("app-root");
+    if (STATE.tab === "summary") root.innerHTML = renderSummary();
+    else if (STATE.tab === "playbook") root.innerHTML = renderPlaybook();
+    else if (STATE.tab === "tags") root.innerHTML = renderTags();
+    else if (STATE.tab === "hot") root.innerHTML = renderHot();
+    else if (STATE.tab === "accounts") root.innerHTML = renderAccounts();
+    else if (STATE.tab === "region") root.innerHTML = renderRegion();
+    else if (STATE.tab === "groups") root.innerHTML = renderGroups();
+    else if (STATE.tab === "cands") root.innerHTML = renderCands();
+    else root.innerHTML = renderGuide();
+    bindEvents();
+  }
+
+  function bindEvents() {
+    const root = document.getElementById("app-root");
+    root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", ev => {
+      ev.stopPropagation(); copyText(b.dataset.copy);
+    }));
+    root.querySelectorAll("[data-open-acc]").forEach(b => b.addEventListener("click", ev => {
+      ev.stopPropagation(); openAccountDrawer(b.dataset.openAcc);
+    }));
+    root.querySelectorAll("[data-star-type]").forEach(b => b.addEventListener("click", ev => {
+      ev.stopPropagation(); toggleStar(b.dataset.starType, b.dataset.starId); render();
+    }));
+    root.querySelectorAll("[data-csv]").forEach(b => b.addEventListener("click", () => handleCsvExport(b.dataset.csv)));
+    root.querySelectorAll("[data-goto-hot]").forEach(b => b.addEventListener("click", () => {
+      STATE.hotTag = b.dataset.gotoHot; location.hash = "#hot";
+    }));
+    root.querySelectorAll("[data-goto-tag]").forEach(b => b.addEventListener("click", () => {
+      STATE.selectedTag = b.dataset.gotoTag; location.hash = "#tags";
+    }));
+    document.getElementById("goto-wl-posts")?.addEventListener("click", () => {
+      STATE.hotStarOnly = true; location.hash = "#hot";
+    });
+    root.querySelectorAll("[data-sel-tag]").forEach(tr => tr.addEventListener("click", () => {
+      STATE.selectedTag = tr.dataset.selTag; render();
+    }));
+    root.querySelectorAll("[data-toggle-tl]").forEach(b => b.addEventListener("click", () => {
+      document.getElementById("tl-" + b.dataset.toggleTl)?.classList.toggle("open");
+    }));
+
+    root.querySelectorAll("[data-pb-genre]").forEach(b => b.addEventListener("click", () => {
+      STATE.pbGenre = b.dataset.pbGenre; STATE.hmHour = null; render();
+    }));
+    root.querySelectorAll("[data-hm-metric]").forEach(b => b.addEventListener("click", () => {
+      STATE.hmMetric = b.dataset.hmMetric; render();
+    }));
+    root.querySelectorAll("[data-hm-hour]").forEach(c => c.addEventListener("click", () => {
+      STATE.hmHour = Number(c.dataset.hmHour); render();
+    }));
+
+    const tip = document.getElementById("scatter-tip");
+    const box = document.getElementById("scatter-box");
+    if (tip && box) {
+      box.querySelectorAll(".sc-dot").forEach(g => {
+        const tag = (DATA.tags||[]).find(t => t.name === g.dataset.tag);
+        if (!tag) return;
+        g.addEventListener("mouseenter", () => {
+          tip.innerHTML = "<b>" + esc(tag.name) + "</b> (スコア " + tag.score + ")<br>7日量: " + fmtN(tag.counts7d) + "<br>少f押し: " + tag.lowFollowerPush + "x / 初速: " + tag.initialVelocity + "/時";
+          tip.style.display = "block";
+        });
+        g.addEventListener("mousemove", ev => {
+          const r = box.getBoundingClientRect();
+          tip.style.left = Math.min(ev.clientX - r.left + 12, r.width - 210) + "px";
+          tip.style.top = Math.max(ev.clientY - r.top - 50, 8) + "px";
+        });
+        g.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+        g.addEventListener("click", () => { STATE.selectedTag = tag.name; render(); });
+      });
+    }
+
+    const bindVal = (id, key, evName="change") => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(evName, () => { STATE[key] = el.type === "checkbox" ? el.checked : (el.type === "range" ? Number(el.value) : el.value); render(); });
+    };
+    bindVal("f-tag-q", "tagQ", "input"); bindVal("f-tag-cat", "tagCat"); bindVal("f-tag-life", "tagLife"); bindVal("f-tag-adult", "tagAdult"); bindVal("f-tag-sort", "tagSort");
+    bindVal("f-hot-q", "hotQ", "input"); bindVal("f-hot-period", "hotPeriod"); bindVal("f-hot-vel", "hotVelMode"); bindVal("f-hot-tag", "hotTag"); bindVal("f-hot-media", "hotMedia"); bindVal("f-hot-factor", "hotFactor"); bindVal("f-hot-sort", "hotSort");
+    bindVal("f-acc-q", "accQ", "input"); bindVal("f-acc-status", "accStatus"); bindVal("f-acc-funnel", "accFunnel"); bindVal("f-acc-auto", "accAutoOnly"); bindVal("f-acc-sort", "accSort");
+    bindVal("f-pair-min", "pairMinScore", "change");
+    bindVal("f-cand-st", "candFilter");
+
+    document.getElementById("f-tag-star")?.addEventListener("click", () => { STATE.tagStarOnly = !STATE.tagStarOnly; render(); });
+    document.getElementById("f-hot-star")?.addEventListener("click", () => { STATE.hotStarOnly = !STATE.hotStarOnly; render(); });
+    document.getElementById("f-acc-star")?.addEventListener("click", () => { STATE.accStarOnly = !STATE.accStarOnly; render(); });
+
+    document.getElementById("hot-more")?.addEventListener("click", () => { STATE.hotLimit += 60; render(); });
+    document.getElementById("acc-more")?.addEventListener("click", () => { STATE.accLimit += 80; render(); });
+
+    root.querySelectorAll("[data-acc-sub]").forEach(b => b.addEventListener("click", () => { STATE.accSub = b.dataset.accSub; render(); }));
+    root.querySelectorAll("[data-reg]").forEach(b => b.addEventListener("click", () => { STATE.selectedRegion = b.dataset.reg; render(); }));
+    root.querySelectorAll("[data-cand-act]").forEach(b => b.addEventListener("click", () => {
+      const u = b.dataset.u, act = b.dataset.candAct;
+      candDecisions[u] = candDecisions[u] === act ? "pending" : act;
+      saveDecisions(); render();
+    }));
+    document.getElementById("export-cands")?.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), decisions: candDecisions }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "xgr-candidate-decisions.json"; a.click();
+      toast("候補判断JSONを書き出しました");
+    });
+  }
+
+  document.getElementById("lock-btn").addEventListener("click", () => {
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("xgr_k_")) localStorage.removeItem(k);
+      }
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith("xgr_s_")) sessionStorage.removeItem(k);
+      }
+    } catch {}
+    location.reload();
+  });
+
+  document.getElementById("json-in").addEventListener("change", async ev => {
+    const f = ev.target.files?.[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (!Array.isArray(parsed.tags) || !Array.isArray(parsed.posts)) throw new Error("形式不正");
+      DATA = parsed;
+      toast("JSONを読み込みました (" + parsed.posts.length + "投稿)");
+      render();
+    } catch (e) { toast("読み込みエラー: " + e.message); }
+    ev.target.value = "";
+  });
+
+  window.addEventListener("hashchange", () => {
+    STATE.tab = getTabFromHash();
+    render();
+  });
+
+  STATE.tab = getTabFromHash();
+  if (!location.hash && window.__XGR_INIT_HASH) {
+    try { history.replaceState(null, "", window.__XGR_INIT_HASH); } catch {}
+  }
+  render();
+})();
+</script>
+</body>
+</html>
