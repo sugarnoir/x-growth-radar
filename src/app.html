@@ -177,6 +177,72 @@ tr:hover td{background:rgba(30,41,59,.35)}
     .tfeed-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
     #tactic-feed .post-text{white-space:pre-wrap;overflow-wrap:anywhere}
     @media(max-width:560px){.tpill-bar{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}.tpill{flex-shrink:0}}
+
+/* ── Global Scope Bar (#scope) ── */
+.scope-wrap{background:rgba(11,19,36,.96);border-bottom:1px solid var(--bd);padding:8px 0}
+.scope-in{max-width:1280px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:6px}
+.scope-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px}
+.scope-row::-webkit-scrollbar{display:none}
+.scope-lb{font-size:11px;font-weight:700;color:var(--mut);white-space:nowrap;min-width:44px;flex-shrink:0}
+.schip{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;border:1px solid var(--bd);background:rgba(255,255,255,.03);color:var(--fg);font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;line-height:1.35;transition:border-color .12s,background .12s}
+.schip:hover{border-color:#475569;background:var(--card2)}
+.schip.on{background:var(--ac-bg);border-color:var(--ac);color:#6ee7b7}
+.schip.on-blue{background:#0c2d48;border-color:var(--blue);color:#7dd3fc}
+.schip .cnt{font-size:10.5px;opacity:.75;font-weight:500}
+.scope-sep{width:1px;height:16px;background:var(--bd);flex-shrink:0;margin:0 2px}
+.scope-adv{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 10px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px}
+.scope-adv select{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:4px 8px;font-size:12px}
+.scope-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:linear-gradient(90deg,rgba(16,185,129,.16),rgba(56,189,248,.12));border:1px solid rgba(16,185,129,.45);border-radius:10px;padding:6px 12px;font-size:12.5px}
+.tab-cnt{font-size:10.5px;color:var(--mut);margin-left:3px;font-weight:500}
+nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
+
+/* ── #hot Highlight Cards, Day Bar, Daily Summary, 11+8 Table ── */
+.hl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+@media(max-width:860px){.hl-grid{grid-template-columns:1fr}}
+.hl-card{background:linear-gradient(180deg,rgba(16,25,43,.98),rgba(11,19,36,.98));border:1px solid var(--bd);border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.hl-card.hl-fast{border-color:rgba(16,185,129,.45)}
+.hl-card.hl-buzz{border-color:rgba(245,158,11,.45)}
+.hl-title{font-size:12px;font-weight:800;letter-spacing:.2px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.hl-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--mut)}
+.hl-text{font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:rgba(6,12,24,.55);border:1px solid rgba(36,51,77,.65);border-radius:10px;padding:9px 11px}
+.hl-ins{background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.28);border-radius:9px;padding:7px 10px;font-size:11.5px}
+.hl-ins-hd{font-weight:700;color:#fcd34d;margin-bottom:3px;font-size:11px}
+.ins-ul{margin:0;padding-left:16px;font-size:11.5px;line-height:1.45;color:#cbd5e1}
+.ins-ul li{margin:2px 0}
+.tag-hl{display:inline-block;padding:0 5px;border-radius:6px;background:rgba(56,189,248,.14);color:#7dd3fc;font-weight:600;cursor:pointer;margin:0 1px}
+.tag-hl:hover{background:rgba(56,189,248,.28);text-decoration:none}
+
+.day-bar{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 0 6px}
+.day-bar::-webkit-scrollbar{display:none}
+.day-range{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:4px 0 8px;padding:7px 10px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px;font-size:12px}
+.day-range input[type="date"]{background:var(--card);border:1px solid var(--bd);border-radius:7px;padding:4px 8px;font-size:12px}
+
+.hot-adv{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px 12px;background:var(--bg2);border:1px solid var(--bd);border-radius:10px}
+.hot-adv-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px}
+.hot-adv input[type="number"]{width:86px;background:var(--card);border:1px solid var(--bd);border-radius:7px;padding:4px 7px;font-size:12px}
+.hot-adv select{background:var(--card);border:1px solid var(--bd);border-radius:7px;padding:4px 8px;font-size:12px}
+.mob-filter-toggle{display:none}
+@media(max-width:720px){
+  .scope-in{padding:0 10px}
+  .mob-filter-toggle{display:inline-flex;margin-bottom:8px}
+  .hot-ctrl-body.mob-hidden{display:none}
+}
+
+.hot-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.hot-tbl th{position:sticky;top:0;background:var(--bg2);z-index:2;white-space:nowrap;font-size:11.5px;padding:7px 8px}
+.hot-tbl td{padding:8px;vertical-align:top;border-bottom:1px solid rgba(36,51,77,.7)}
+.hot-txt-cell{min-width:260px;max-width:440px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.48}
+.diff-pill{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;background:rgba(249,115,22,.16);border:1px solid rgba(249,115,22,.45);color:#fdba74;font-size:11px;font-weight:600;white-space:nowrap}
+.acc-row-click{cursor:pointer}
+.acc-row-click:hover{background:rgba(56,189,248,.07)}
+.acc-exp-row td{background:rgba(6,12,24,.72);padding:10px 14px}
+.acc-exp-post{border-bottom:1px solid rgba(36,51,77,.6);padding:7px 0}
+.acc-exp-post:last-child{border-bottom:none}
+.click-row{cursor:pointer}
+.click-row:hover{background:rgba(16,185,129,.08)}
+.bar-click{cursor:pointer;border-radius:6px;padding:3px 4px;transition:background .12s}
+.bar-click:hover{background:rgba(56,189,248,.09)}
+
 </style>
 </head>
 <body>
@@ -209,6 +275,7 @@ tr:hover td{background:rgba(30,41,59,.35)}
     <a class="tab" href="#guide" data-tab="guide">見方・指標</a>
   </nav>
 </header>
+<section id="scope" class="scope-wrap" aria-label="全タブ共通スコープ"></section>
 <main class="wrap" id="app-root"></main>
 
 <div class="drawer-bg" id="drawer-bg"></div>
@@ -231,8 +298,11 @@ tr:hover td{background:rgba(30,41,59,.35)}
     tagCat: "ALL", tagLife: "ALL", tagAdult: "ALL", tagQ: "", tagSort: "score", tagStarOnly: false, selectedTag: null,
     selectedTactic: "ネカマ・裏垢導線",
     tacSort: "imp", tacPeriod: "ALL", tacMedia: "ALL", tacQ: "", tacStarOnly: false, tacView: "card", tacLimit: 30, tacScroll: false,
-    hotPeriod: "ALL", hotVelMode: "ALL", hotTag: "ALL", hotMedia: "ALL", hotFactor: "ALL", hotTactic: "ALL", hotQ: "", hotSort: "velocity", hotStarOnly: false, hotLimit: 60,
-    accSub: "all", accStatus: "ALL", accFunnel: "ALL", accTactic: "ALL", accAutoOnly: false, accStarOnly: false, accQ: "", accSort: "imp", accLimit: 80,
+    scopeGenre: "ALL", scopeTactic: "ALL", scopeFunnel: "ALL", scopeRegion: "ALL", scopeChara: "ALL", scopeAdvOpen: false, scopeFunnelOpen: false,
+    hotDay: "ALL", hotDateRangeOpen: false, hotDateFrom: "", hotDateTo: "", hotDailyOpen: false, hotAdvOpen: false, hotMobOpen: false,
+    hotPeriod: "ALL", hotVelMode: "ALL", hotTag: "ALL", hotMedia: "ALL", hotFactor: "ALL", hotTactic: "ALL", hotQ: "", hotSort: "velocity", hotStarOnly: false,
+    hotFlwPreset: "ALL", hotFlwMin: "", hotFlwMax: "", hotAccStatus: "ALL", hotDiff: "ALL", hotBuzzOnly: false, hotExtraCols: false, hotView: "table", hotLimit: 100,
+    accSub: "all", accStatus: "ALL", accFunnel: "ALL", accTactic: "ALL", accChara: "ALL", accStage: "ALL", accAutoPattern: "ALL", accAdvOpen: false, accAutoOnly: false, accStarOnly: false, accQ: "", accSort: "imp", accLimit: 80, accExpanded: {},
     selectedRegion: "ALL",
     pairMinScore: 25,
     candFilter: "ALL",
@@ -404,9 +474,205 @@ tr:hover td{background:rgba(30,41,59,.35)}
       "更新: " + fmtJst(DATA.syncedAt) + " ｜ タグ " + (DATA.tags?.length||0) + "+" + (an.regionalTagCount||0) + "地域 ｜ 垢 " + fmtN(DATA.accounts?.length||0) + " ｜ 投稿 " + fmtN(DATA.posts?.length||0);
   }
 
+  const NK_GENRES_DEF = ["ネカマ(アフィ)", "乞食", "ニューハーフ", "男の娘・女装", "拡散専用", "未分類"];
+  const NK_CHARAS_DEF = ["地雷系", "病み・メンヘラ", "清楚", "ギャル", "OL・JD", "人妻・大人系", "オタク女子", "あざとい系", "ごつい系", "不明"];
+  const NK_FUNNELS_DEF = ["サブ垢誘導", "DM誘導", "リンク集", "ほしいものリスト", "LINE誘導", "リンク誘導文句", "出会い系・招待", "ファンサイト", "ASP・アフィリンク", "DMMリンク"];
+  const NK_REGIONS_DEF = ["北海道", "東北", "関東", "中部", "近畿", "中国", "四国", "九州・沖縄"];
+
+  function hasActiveScope() {
+    return STATE.scopeGenre !== "ALL" || STATE.scopeTactic !== "ALL" || STATE.scopeFunnel !== "ALL" || STATE.scopeRegion !== "ALL" || STATE.scopeChara !== "ALL";
+  }
+  function clearScope() {
+    STATE.scopeGenre = "ALL";
+    STATE.scopeTactic = "ALL";
+    STATE.scopeFunnel = "ALL";
+    STATE.scopeRegion = "ALL";
+    STATE.scopeChara = "ALL";
+  }
+  function accountMatchesScope(a, ignore = {}) {
+    if (!a) return false;
+    if (!ignore.genre && STATE.scopeGenre !== "ALL" && (a.genre || "未分類") !== STATE.scopeGenre) return false;
+    if (!ignore.tactic && STATE.scopeTactic !== "ALL" && !(a.tactics || []).includes(STATE.scopeTactic)) return false;
+    if (!ignore.funnel && STATE.scopeFunnel !== "ALL" && !(a.funnels || []).includes(STATE.scopeFunnel)) return false;
+    if (!ignore.region && STATE.scopeRegion !== "ALL") {
+      if (STATE.scopeRegion === "REGIONAL_ONLY") { if (!a.region) return false; }
+      else if (a.region !== STATE.scopeRegion) return false;
+    }
+    if (!ignore.chara && STATE.scopeChara !== "ALL" && (a.chara || "不明") !== STATE.scopeChara) return false;
+    return true;
+  }
+  function postMatchesScope(p, ignore = {}) {
+    if (!p) return false;
+    if (!ignore.genre && STATE.scopeGenre !== "ALL" && (p.authorGenre || "未分類") !== STATE.scopeGenre) return false;
+    if (!ignore.tactic && STATE.scopeTactic !== "ALL" && !(p.tactics || []).includes(STATE.scopeTactic)) return false;
+    if (!ignore.funnel && STATE.scopeFunnel !== "ALL" && !(p.funnels || []).includes(STATE.scopeFunnel)) return false;
+    if (!ignore.region && STATE.scopeRegion !== "ALL") {
+      if (STATE.scopeRegion === "REGIONAL_ONLY") { if (!p.region) return false; }
+      else if (p.region !== STATE.scopeRegion) return false;
+    }
+    if (!ignore.chara && STATE.scopeChara !== "ALL" && (p.authorChara || "不明") !== STATE.scopeChara) return false;
+    return true;
+  }
+  function scopedAccounts() {
+    const all = DATA.accounts || [];
+    return hasActiveScope() ? all.filter(a => accountMatchesScope(a)) : all;
+  }
+  function scopedPosts() {
+    const all = DATA.posts || [];
+    return hasActiveScope() ? all.filter(p => postMatchesScope(p)) : all;
+  }
+  function formatPostTextHtml(txt) {
+    const s = esc(txt || "");
+    return s.replace(/(#[^\s#　、。！？!?,]+)/g, '<span class="tag-hl" data-hl-tag="$1">$1</span>');
+  }
+  function jstTodayStr(offsetDays = 0) {
+    const base = new Date(DATA.syncedAt || Date.now()).getTime() + 9 * 3600000 - offsetDays * 86400000;
+    const j = new Date(base);
+    const pad = n => String(n).padStart(2, "0");
+    return j.getUTCFullYear() + "-" + pad(j.getUTCMonth() + 1) + "-" + pad(j.getUTCDate());
+  }
+
+  function renderScopeBar() {
+    const el = document.getElementById("scope");
+    if (!el) return;
+    const allAccs = DATA.accounts || [];
+    const scAccs = scopedAccounts();
+    const scPosts = scopedPosts();
+    const accsNoGenre = allAccs.filter(a => accountMatchesScope(a, { genre: true }));
+    const accsNoTactic = allAccs.filter(a => accountMatchesScope(a, { tactic: true }));
+    const accsNoFunnel = allAccs.filter(a => accountMatchesScope(a, { funnel: true }));
+    const accsNoRegion = allAccs.filter(a => accountMatchesScope(a, { region: true }));
+
+    const genreCounts = new Map();
+    for (const a of accsNoGenre) genreCounts.set(a.genre || "未分類", (genreCounts.get(a.genre || "未分類") || 0) + 1);
+    const tacticDefs = ((DATA.analytics?.tacticSummary) || []).filter(t => t.tactic !== "通常・タグ運用");
+    const tacticCounts = new Map();
+    for (const a of accsNoTactic) for (const t of a.tactics || []) tacticCounts.set(t, (tacticCounts.get(t) || 0) + 1);
+    const funnelCounts = new Map();
+    for (const a of accsNoFunnel) for (const f of a.funnels || []) funnelCounts.set(f, (funnelCounts.get(f) || 0) + 1);
+    const regionCounts = new Map();
+    let regionalOnlyCnt = 0;
+    for (const a of accsNoRegion) {
+      if (a.region) {
+        regionalOnlyCnt++;
+        regionCounts.set(a.region, (regionCounts.get(a.region) || 0) + 1);
+      }
+    }
+
+    const activeLabels = [];
+    if (STATE.scopeGenre !== "ALL") activeLabels.push("ジャンル:" + STATE.scopeGenre);
+    if (STATE.scopeTactic !== "ALL") activeLabels.push("手法:" + STATE.scopeTactic);
+    if (STATE.scopeFunnel !== "ALL") activeLabels.push("誘導:" + STATE.scopeFunnel);
+    if (STATE.scopeRegion !== "ALL") activeLabels.push("地域:" + (STATE.scopeRegion === "REGIONAL_ONLY" ? "地域タグの垢" : STATE.scopeRegion));
+    if (STATE.scopeChara !== "ALL") activeLabels.push("キャラ:" + STATE.scopeChara);
+
+    el.innerHTML = `<div class="scope-in">
+      <div class="scope-row">
+        <span class="scope-lb">ジャンル</span>
+        <button type="button" class="schip ${STATE.scopeGenre==="ALL"?"on":""}" data-scope-genre="ALL">すべて <span class="cnt">${accsNoGenre.length}</span></button>
+        ${NK_GENRES_DEF.map(g => `<button type="button" class="schip ${STATE.scopeGenre===g?"on":""}" data-scope-genre="${esc(g)}">${esc(g)} <span class="cnt">${genreCounts.get(g)||0}</span></button>`).join("")}
+        <span class="scope-sep"></span>
+        <button type="button" class="schip ${STATE.scopeAdvOpen||STATE.scopeChara!=="ALL"?"on-blue":""}" id="scope-adv-btn">詳細 ${STATE.scopeAdvOpen?"▴":"▾"}${STATE.scopeChara!=="ALL"?" (1)":""}</button>
+      </div>
+      <div class="scope-row">
+        <span class="scope-lb">手法</span>
+        <button type="button" class="schip ${STATE.scopeTactic==="ALL"&&STATE.scopeFunnel==="ALL"?"on":""}" data-scope-tactic-all="1">すべて</button>
+        ${tacticDefs.map(t => `<button type="button" class="schip ${STATE.scopeTactic===t.tactic?"on":""}" data-scope-tactic="${esc(t.tactic)}"><span class="tactic-dot" style="background:${t.color||"#64748b"}"></span>${esc(t.short||t.tactic)} <span class="cnt">${tacticCounts.get(t.tactic)||0}</span></button>`).join("")}
+        <span class="scope-sep"></span>
+        <button type="button" class="schip ${STATE.scopeFunnelOpen||STATE.scopeFunnel!=="ALL"?"on-blue":""}" id="scope-funnel-btn">誘導10種 ${STATE.scopeFunnelOpen?"▴":"▾"}${STATE.scopeFunnel!=="ALL"?" ("+esc(STATE.scopeFunnel)+")":""}</button>
+      </div>
+      ${STATE.scopeFunnelOpen || STATE.scopeFunnel !== "ALL" ? `
+        <div class="scope-row">
+          <span class="scope-lb">誘導手法</span>
+          <button type="button" class="schip ${STATE.scopeFunnel==="ALL"?"on-blue":""}" data-scope-funnel="ALL">すべて</button>
+          ${NK_FUNNELS_DEF.map(f => `<button type="button" class="schip ${STATE.scopeFunnel===f?"on-blue":""}" data-scope-funnel="${esc(f)}">${esc(f)} <span class="cnt">${funnelCounts.get(f)||0}</span></button>`).join("")}
+        </div>
+      ` : ""}
+      <div class="scope-row">
+        <span class="scope-lb">地域</span>
+        <button type="button" class="schip ${STATE.scopeRegion==="ALL"?"on":""}" data-scope-region="ALL">すべて <span class="cnt">${accsNoRegion.length}</span></button>
+        <button type="button" class="schip ${STATE.scopeRegion==="REGIONAL_ONLY"?"on":""}" data-scope-region="REGIONAL_ONLY">地域タグの垢 <span class="cnt">${regionalOnlyCnt}</span></button>
+        ${NK_REGIONS_DEF.map(r => `<button type="button" class="schip ${STATE.scopeRegion===r?"on":""}" data-scope-region="${esc(r)}">${esc(r)} <span class="cnt">${regionCounts.get(r)||0}</span></button>`).join("")}
+        <a class="schip" href="#region" style="color:var(--blue)">地域の分析 ▸</a>
+      </div>
+      ${STATE.scopeAdvOpen ? `
+        <div class="scope-adv">
+          <label class="small muted">キャラ【推測】:
+            <select id="scope-chara-sel">
+              <option value="ALL">すべて</option>
+              ${NK_CHARAS_DEF.map(c => `<option value="${esc(c)}" ${STATE.scopeChara===c?"selected":""}>${esc(c)}</option>`).join("")}
+            </select>
+          </label>
+        </div>
+      ` : ""}
+      ${hasActiveScope() ? `
+        <div class="scope-banner" id="scope-active-banner">
+          <span>いま表示中: <b>${esc(activeLabels.join(" × "))}</b>（<b>${fmtN(scAccs.length)}垢</b> / <b>${fmtN(scPosts.length)}投稿</b>）</span>
+          <button type="button" class="btn sm danger" id="scope-clear-btn">解除</button>
+        </div>
+      ` : ""}
+    </div>`;
+
+    el.querySelectorAll("[data-scope-genre]").forEach(b => b.addEventListener("click", () => {
+      STATE.scopeGenre = b.dataset.scopeGenre; render();
+    }));
+    el.querySelectorAll("[data-scope-tactic]").forEach(b => b.addEventListener("click", () => {
+      const v = b.dataset.scopeTactic;
+      STATE.scopeTactic = STATE.scopeTactic === v ? "ALL" : v;
+      render();
+    }));
+    el.querySelectorAll("[data-scope-tactic-all]").forEach(b => b.addEventListener("click", () => {
+      STATE.scopeTactic = "ALL"; STATE.scopeFunnel = "ALL"; render();
+    }));
+    el.querySelectorAll("[data-scope-funnel]").forEach(b => b.addEventListener("click", () => {
+      const v = b.dataset.scopeFunnel;
+      STATE.scopeFunnel = STATE.scopeFunnel === v ? "ALL" : v;
+      render();
+    }));
+    el.querySelectorAll("[data-scope-region]").forEach(b => b.addEventListener("click", () => {
+      STATE.scopeRegion = b.dataset.scopeRegion; render();
+    }));
+    document.getElementById("scope-adv-btn")?.addEventListener("click", () => {
+      STATE.scopeAdvOpen = !STATE.scopeAdvOpen; renderScopeBar();
+    });
+    document.getElementById("scope-funnel-btn")?.addEventListener("click", () => {
+      STATE.scopeFunnelOpen = !STATE.scopeFunnelOpen; renderScopeBar();
+    });
+    document.getElementById("scope-chara-sel")?.addEventListener("change", ev => {
+      STATE.scopeChara = ev.target.value; render();
+    });
+    document.getElementById("scope-clear-btn")?.addEventListener("click", () => {
+      clearScope(); render();
+    });
+  }
+
   function updateNav() {
+    const scAccs = scopedAccounts();
+    const scPosts = scopedPosts();
+    const scAccSet = new Set(scAccs.map(a => a.username.toLowerCase()));
+    const an = DATA.analytics || {};
+    const scGroups = hasActiveScope()
+      ? (an.diffusionGroups || []).filter(g => scAccSet.has(g.reposterUsername.toLowerCase()) || (g.targets||[]).some(t => scAccSet.has(t.toLowerCase())))
+      : (an.diffusionGroups || []);
+    const scCands = hasActiveScope()
+      ? (an.candidates || []).filter(c => scAccSet.has(c.username.toLowerCase()))
+      : (an.candidates || []);
+    const counts = {
+      tags: (DATA.tags || []).length,
+      hot: scPosts.length,
+      accounts: scAccs.length,
+      groups: scGroups.length,
+      cands: scCands.length,
+    };
+    const labels = {
+      summary: "概要", playbook: "勝ち筋", tactics: "手法別", tags: "タグ",
+      hot: "投稿", accounts: "垢", region: "地域", groups: "つながり", cands: "候補と除外", guide: "見方・指標",
+    };
     document.querySelectorAll("#nav-tabs a.tab").forEach(a => {
-      a.classList.toggle("active", a.dataset.tab === STATE.tab);
+      const k = a.dataset.tab;
+      a.classList.toggle("active", k === STATE.tab);
+      const c = counts[k];
+      a.innerHTML = esc(labels[k] || k) + (c != null ? `<span class="tab-cnt">(${fmtN(c)})</span>` : "");
     });
   }
 
@@ -578,7 +844,9 @@ tr:hover td{background:rgba(30,41,59,.35)}
 
   function renderSummary() {
     const an = DATA.analytics || {};
-    const topPosts = [...(DATA.posts||[])].sort((a,b) => (b.impressionsPerHour||0) - (a.impressionsPerHour||0)).slice(0, 5);
+    const scPosts = scopedPosts();
+    const scAccs = scopedAccounts();
+    const topPosts = [...scPosts].sort((a,b) => (b.impressionsPerHour||0) - (a.impressionsPerHour||0)).slice(0, 5);
     const topTags = [...(DATA.tags||[])].sort((a,b) => (b.score||0) - (a.score||0)).slice(0, 5);
     const changes = (an.scoreChanges || []).slice(0, 8);
     const promo = (an.promotedTags || []).slice(0, 6);
@@ -695,6 +963,62 @@ tr:hover td{background:rgba(30,41,59,.35)}
                 <td class="num"><b>${a.maxImpPerFollower}x</b></td>
               </tr>`).join("")}</tbody>
           </table></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>ジャンル別の比較 <span class="small muted">行クリックでスコープ適用</span></h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>ジャンル</th><th class="num">垢数</th><th class="num">投稿数</th><th class="num">総インプ</th><th class="num">中央インプ</th><th class="num">中央速度</th><th class="num">中央倍率</th></tr></thead>
+            <tbody>${(an.genreSummary || []).map(g => `<tr class="click-row ${STATE.scopeGenre===g.genre?"on":""}" data-pick-genre="${esc(g.genre)}">
+              <td><b>${esc(g.genre)}</b></td>
+              <td class="num">${fmtN(g.accountCount)}</td>
+              <td class="num">${fmtN(g.postCount)}</td>
+              <td class="num">${fmtN(g.totalImpressions)}</td>
+              <td class="num">${fmtN(g.medianImpressions)}</td>
+              <td class="num">${fmtN(g.medianVelocity)}/h</td>
+              <td class="num">${g.medianImpPerFollower}x</td>
+            </tr>`).join("")}</tbody>
+          </table></div>
+        </div>
+
+        <div class="card">
+          <h2>キャラ【推測】と伸び方 <span class="small muted">行クリックで絞込</span></h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>キャラ【推測】</th><th class="num">垢数</th><th class="num">投稿数</th><th class="num">中央インプ</th><th class="num">最大インプ</th><th class="num">中央速度</th><th class="num">中央倍率</th></tr></thead>
+            <tbody>${(an.charaSummary || []).map(c => `<tr class="click-row" data-pick-chara="${esc(c.chara)}">
+              <td><b>${esc(c.chara)}</b></td>
+              <td class="num">${fmtN(c.accountCount)}</td>
+              <td class="num">${fmtN(c.postCount)}</td>
+              <td class="num">${fmtN(c.medianImpressions)}</td>
+              <td class="num">${fmtN(c.maxImpressions)}</td>
+              <td class="num">${fmtN(c.medianVelocity)}/h</td>
+              <td class="num">${c.medianImpPerFollower}x</td>
+            </tr>`).join("")}</tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>手法別アカウント数 <span class="small muted">クリックでスコープ適用（収益化手法 ＋ 誘導10手法）</span></h2>
+        <div class="grid2">
+          <div>
+            <div class="small muted" style="margin-bottom:6px">収益化・運用手法（独自解析）</div>
+            ${(() => {
+              const rows = ((an.tacticSummary || []).filter(t => t.tactic !== "通常・タグ運用")).sort((a,b) => b.accountCount - a.accountCount);
+              const mx = Math.max(...rows.map(r => r.accountCount), 1);
+              return rows.map(r => `<div class="bar-row bar-click" data-pick-tactic="${esc(r.tactic)}" style="grid-template-columns:155px 1fr 64px"><span class="small"><b>${esc(r.short || r.tactic)}</b></span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(r.accountCount/mx*100)}%;background:${r.color||"var(--ac)"}"></div></div><span class="num small">${fmtN(r.accountCount)}垢</span></div>`).join("");
+            })()}
+          </div>
+          <div>
+            <div class="small muted" style="margin-bottom:6px">誘導・導線手法（10種）</div>
+            ${(() => {
+              const rows = [...(an.funnelTacticSummary || [])].sort((a,b) => b.accountCount - a.accountCount);
+              const mx = Math.max(...rows.map(r => r.accountCount), 1);
+              return rows.map(r => `<div class="bar-row bar-click" data-pick-funnel="${esc(r.funnel)}" style="grid-template-columns:140px 1fr 64px"><span class="small"><b>${esc(r.funnel)}</b></span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(r.accountCount/mx*100)}%;background:var(--blue)"></div></div><span class="num small">${fmtN(r.accountCount)}垢</span></div>`).join("");
+            })()}
+          </div>
         </div>
       </div>
     `;
@@ -1062,7 +1386,7 @@ tr:hover td{background:rgba(30,41,59,.35)}
   function tacticFeedPosts() {
     const now = new Date(DATA.syncedAt || Date.now()).getTime();
     const sel = STATE.selectedTactic;
-    let list = (DATA.posts || []).filter(p => {
+    let list = scopedPosts().filter(p => {
       if (sel !== "ALL" && !(p.tactics || []).includes(sel)) return false;
       if (STATE.tacPeriod !== "ALL") {
         const ageH = (now - new Date(p.createdAt).getTime()) / 3600000;
@@ -1336,13 +1660,80 @@ tr:hover td{background:rgba(30,41,59,.35)}
 
   function renderHot() {
     const now = new Date(DATA.syncedAt || Date.now()).getTime();
-    const allTags = [...new Set([...(DATA.tags||[]).map(t=>t.name), ...(DATA.regionalTags||[]).map(t=>t.name)])];
-    const allFactors = [...new Set((DATA.posts||[]).flatMap(p => p.factors || []))];
+    const basePosts = scopedPosts();
+    const todayStr = jstTodayStr(0);
+    const yestStr = jstTodayStr(1);
 
-    let list = (DATA.posts || []).filter(p => {
+    // Highlight cards (from scoped posts)
+    const last24 = basePosts.filter(p => (now - new Date(p.createdAt).getTime()) <= 24 * 3600000);
+    const fastest24 = [...(last24.length ? last24 : basePosts)].sort((a, b) => (b.impressionsPerHour || 0) - (a.impressionsPerHour || 0))[0] || null;
+    const buzzPool = basePosts.filter(p => p.isLowFollowerBuzz);
+    const topBuzz = [...buzzPool].sort((a, b) => (b.impressionsPerHour || 0) - (a.impressionsPerHour || 0) || (b.impressions || 0) - (a.impressions || 0))[0] || null;
+
+    function renderHighlightCard(title, p, kind) {
+      if (!p) {
+        return `<div class="hl-card ${kind}">
+          <div class="hl-title"><span>${esc(title)}</span></div>
+          <div class="small muted">現在のスコープに該当投稿はありません</div>
+        </div>`;
+      }
+      const xUrl = "https://x.com/" + encodeURIComponent(p.authorUsername) + "/status/" + encodeURIComponent(p.xPostId);
+      return `<div class="hl-card ${kind}">
+        <div class="hl-title">
+          <span>${esc(title)}</span>
+          <span class="badge ${kind==="hl-fast"?"b-ac":"b-amber"}">${fmtN(p.impressionsPerHour)} imp/時</span>
+        </div>
+        <div class="hl-meta">
+          ${starBtnHtml("posts", p.xPostId)}
+          ${accTrigger(p.authorUsername, false)}
+          <span>· ${fmtJst(p.createdAt)}</span>
+          <span>· フォロワー <b>${fmtN(p.authorFollowers)}</b></span>
+          <span>· インプ <b>${fmtN(p.impressions)}</b> (×${p.impPerFollower})</span>
+          <span>· いいね <b>${fmtN(p.likes)}</b></span>
+          <a href="${xUrl}" target="_blank" rel="noopener" style="margin-left:auto;font-weight:700">投稿 ↗</a>
+        </div>
+        <div class="hl-text">${formatPostTextHtml(p.text)}</div>
+        ${kind === "hl-buzz" && (p.insights || []).length ? `
+          <div class="hl-ins">
+            <div class="hl-ins-hd">推測(断定ではありません)</div>
+            <ul class="ins-ul">${p.insights.map(b => `<li>${esc(b)}</li>`).join("")}</ul>
+          </div>
+        ` : ""}
+      </div>`;
+    }
+
+    // Daily counts & summary from basePosts
+    const dayMap = new Map();
+    for (const p of basePosts) {
+      const d = p.dateJst || "不明";
+      if (!dayMap.has(d)) dayMap.set(d, { date: d, count: 0, impSum: 0, top: p });
+      const row = dayMap.get(d);
+      row.count++;
+      row.impSum += (p.impressions || 0);
+      if ((p.impressions || 0) > (row.top.impressions || 0)) row.top = p;
+    }
+    const dayRows = [...dayMap.values()].sort((a, b) => b.date.localeCompare(a.date));
+    const todayCnt = dayMap.get(todayStr)?.count || 0;
+    const yestCnt = dayMap.get(yestStr)?.count || 0;
+
+    // Tag counts in basePosts
+    const tagCntMap = new Map();
+    for (const p of basePosts) {
+      for (const h of p.hashtags || []) tagCntMap.set(h, (tagCntMap.get(h) || 0) + 1);
+    }
+    const tagOpts = [...tagCntMap.entries()].sort((a, b) => b[1] - a[1]);
+
+    // Filter posts
+    let list = basePosts.filter(p => {
+      if (STATE.hotDay === "TODAY" && p.dateJst !== todayStr) return false;
+      else if (STATE.hotDay === "YESTERDAY" && p.dateJst !== yestStr) return false;
+      else if (STATE.hotDay !== "ALL" && STATE.hotDay !== "TODAY" && STATE.hotDay !== "YESTERDAY" && p.dateJst !== STATE.hotDay) return false;
+
+      if (STATE.hotDateFrom && (p.dateJst || "") < STATE.hotDateFrom) return false;
+      if (STATE.hotDateTo && (p.dateJst || "") > STATE.hotDateTo) return false;
+
       if (STATE.hotPeriod !== "ALL") {
         const ageH = (now - new Date(p.createdAt).getTime()) / 3600000;
-        if (STATE.hotPeriod === "today" && ageH > 18) return false;
         if (STATE.hotPeriod === "24h" && ageH > 24) return false;
         if (STATE.hotPeriod === "3d" && ageH > 72) return false;
         if (STATE.hotPeriod === "7d" && ageH > 168) return false;
@@ -1352,118 +1743,286 @@ tr:hover td{background:rgba(30,41,59,.35)}
       if (STATE.hotMedia === "photo" && p.mediaType !== "photo") return false;
       if (STATE.hotMedia === "video" && p.mediaType !== "video" && p.mediaType !== "animated_gif") return false;
       if (STATE.hotMedia === "text" && p.mediaType) return false;
-      if (STATE.hotFactor !== "ALL" && !(p.factors||[]).includes(STATE.hotFactor)) return false;
+      if (STATE.hotMedia === "unknown" && p.mediaType != null) return false;
       if (STATE.hotTactic !== "ALL" && !(p.tactics||[]).includes(STATE.hotTactic)) return false;
+      if (STATE.hotFlwPreset !== "ALL" && (p.authorFollowers || 0) >= Number(STATE.hotFlwPreset)) return false;
+      if (STATE.hotFlwMin !== "" && (p.authorFollowers || 0) < Number(STATE.hotFlwMin)) return false;
+      if (STATE.hotFlwMax !== "" && (p.authorFollowers || 0) > Number(STATE.hotFlwMax)) return false;
+      if (STATE.hotAccStatus !== "ALL") {
+        const st = p.authorStatus || "active";
+        if (STATE.hotAccStatus === "dead" && st !== "dead" && st !== "suspended") return false;
+        else if (STATE.hotAccStatus !== "dead" && st !== STATE.hotAccStatus) return false;
+      }
+      if (STATE.hotDiff === "yes" && (p.repostedBy || []).length === 0 && (p.retweets || 0) < 2) return false;
+      if (STATE.hotDiff === "no" && ((p.repostedBy || []).length > 0 || (p.retweets || 0) >= 2)) return false;
+      if (STATE.hotBuzzOnly && !p.isLowFollowerBuzz) return false;
       if (STATE.hotStarOnly && !isStarred("posts", p.xPostId)) return false;
       if (STATE.hotQ) {
         const q = STATE.hotQ.toLowerCase();
-        if (!(p.text||"").toLowerCase().includes(q) && !(p.authorUsername||"").toLowerCase().includes(q)) return false;
+        if (!(p.text||"").toLowerCase().includes(q) && !(p.authorUsername||"").toLowerCase().includes(q) && !(p.authorName||"").toLowerCase().includes(q)) return false;
       }
       return true;
     });
 
     const sortMap = {
       velocity: (a,b) => (b.impressionsPerHour||0) - (a.impressionsPerHour||0),
-      imp: (a,b) => (b.impressions||0) - (a.impressions||0),
-      ratio: (a,b) => (b.impPerFollower||0) - (a.impPerFollower||0),
-      eng: (a,b) => (b.engagementRate||0) - (a.engagementRate||0),
-      likes: (a,b) => (b.likes||0) - (a.likes||0),
       newest: (a,b) => new Date(b.createdAt) - new Date(a.createdAt),
+      oldest: (a,b) => new Date(a.createdAt) - new Date(b.createdAt),
+      imp: (a,b) => (b.impressions||0) - (a.impressions||0),
+      likes: (a,b) => (b.likes||0) - (a.likes||0),
+      rt: (a,b) => (b.retweets||0) - (a.retweets||0),
+      replies: (a,b) => (b.replies||0) - (a.replies||0),
+      bookmarks: (a,b) => (b.bookmarks||0) - (a.bookmarks||0),
+      flwDesc: (a,b) => (b.authorFollowers||0) - (a.authorFollowers||0),
+      flwAsc: (a,b) => (a.authorFollowers||0) - (b.authorFollowers||0),
+      ratio: (a,b) => (b.impPerFollower||0) - (a.impPerFollower||0),
     };
     list.sort(sortMap[STATE.hotSort] || sortMap.velocity);
     LAST_ROWS.hot = list;
     const shown = list.slice(0, STATE.hotLimit);
+    const rem = Math.max(0, list.length - shown.length);
+
+    const diffCell = (p) => {
+      const rbs = p.repostedBy || [];
+      if (rbs.length > 0) {
+        return `<span class="diff-pill">拡散あり(@${esc(rbs[0])}${rbs.length > 1 ? " 他" + (rbs.length - 1) : ""})</span>`;
+      }
+      if ((p.retweets || 0) >= 3) return `<span class="badge b-amber">${fmtN(p.retweets)} RT</span>`;
+      return '<span class="muted small">なし</span>';
+    };
+
+    const mediaText = (p) => {
+      if (p.mediaType === "photo") return '<span class="badge">画像</span>';
+      if (p.mediaType === "video" || p.mediaType === "animated_gif") return '<span class="badge b-blue">動画</span>';
+      return '<span class="muted small">文字だけ</span>';
+    };
+
+    const tableHtml = `<div class="tbl-wrap"><table class="hot-tbl" id="hot-main-table">
+      <thead><tr>
+        <th>アカウント</th>
+        <th>ジャンル</th>
+        <th>投稿(JST)</th>
+        <th>本文(全文)</th>
+        <th class="num">インプ</th>
+        <th class="num">いいね</th>
+        <th class="num">速度 インプ/時</th>
+        <th class="num">フォロワー</th>
+        <th>拡散</th>
+        <th>メディア</th>
+        <th>投稿</th>
+        ${STATE.hotExtraCols ? `
+          <th class="num">RT</th>
+          <th class="num">返信</th>
+          <th class="num">ブックマーク</th>
+          <th class="num">速度 いいね/時</th>
+          <th class="num">直近の増加(インプ/時)</th>
+          <th class="num">フォロワー比 インプ</th>
+          <th class="num">フォロワー比 いいね</th>
+          <th>考察(推測)</th>
+        ` : ""}
+      </tr></thead>
+      <tbody>${shown.map(p => {
+        const xUrl = "https://x.com/" + encodeURIComponent(p.authorUsername) + "/status/" + encodeURIComponent(p.xPostId);
+        return `<tr>
+          <td style="white-space:nowrap">
+            ${starBtnHtml("posts", p.xPostId)}
+            ${accTrigger(p.authorUsername, false)}
+            <div class="small muted">${esc((p.authorName||"").slice(0,18))}</div>
+          </td>
+          <td style="white-space:nowrap">
+            <span class="badge">${esc(p.authorGenre || "未分類")}</span>
+            ${p.isLowFollowerBuzz ? '<div><span class="badge b-amber" style="margin-top:3px">少fバズ</span></div>' : ""}
+          </td>
+          <td style="white-space:nowrap" class="small muted">${fmtJst(p.createdAt)}</td>
+          <td class="hot-txt-cell">
+            ${formatPostTextHtml(p.text)}
+            ${(p.tactics||[]).length ? `<div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:3px">${tacticPillsHtml(p.tactics, 3)}</div>` : ""}
+          </td>
+          <td class="num">${fmtN(p.impressions)}</td>
+          <td class="num">${fmtN(p.likes)}</td>
+          <td class="num"><b>${fmtN(p.impressionsPerHour)}</b><div class="small muted">${p.velocityMode==="follow"?"追従":"平均"}</div></td>
+          <td class="num">${fmtN(p.authorFollowers)}</td>
+          <td>${diffCell(p)}</td>
+          <td>${mediaText(p)}</td>
+          <td style="white-space:nowrap"><a class="btn sm" href="${xUrl}" target="_blank" rel="noopener">開く ↗</a></td>
+          ${STATE.hotExtraCols ? `
+            <td class="num">${fmtN(p.retweets)}</td>
+            <td class="num">${fmtN(p.replies)}</td>
+            <td class="num">${fmtN(p.bookmarks)}</td>
+            <td class="num">${fmtN(p.likesPerHr)}</td>
+            <td class="num">${p.recentImpPerHr != null ? "<b>" + fmtN(p.recentImpPerHr) + "</b>" : '<span class="muted">-</span>'}</td>
+            <td class="num">${p.impPerFollower}x</td>
+            <td class="num">${p.likeRatio}x</td>
+            <td style="min-width:220px"><ul class="ins-ul">${(p.insights||[]).map(b => `<li>${esc(b)}</li>`).join("")}</ul></td>
+          ` : ""}
+        </tr>`;
+      }).join("") || `<tr><td colspan="${STATE.hotExtraCols ? 19 : 11}" class="muted">条件に一致する投稿がありません</td></tr>`}</tbody>
+    </table></div>`;
+
+    const cardsHtml = shown.map(p => `
+      <div class="post-card">
+        <div class="post-head">
+          <div>${starBtnHtml("posts", p.xPostId)} ${accTrigger(p.authorUsername)} <span class="badge">${esc(p.authorGenre||"未分類")}</span> <span class="small muted">${fmtN(p.authorFollowers)}f · ${fmtJst(p.createdAt)}</span></div>
+          <div><span class="badge b-ac">${fmtN(p.impressionsPerHour)} imp/時</span> <a class="btn sm" href="https://x.com/${esc(p.authorUsername)}/status/${esc(p.xPostId)}" target="_blank" rel="noopener">開く ↗</a></div>
+        </div>
+        <div class="post-text">${formatPostTextHtml(p.text)}</div>
+        <div class="post-meta">
+          <span>インプ <b>${fmtN(p.impressions)}</b></span>
+          <span>倍率 <b>${p.impPerFollower}x</b></span>
+          <span>いいね <b>${fmtN(p.likes)}</b></span>
+          <span>RT ${fmtN(p.retweets)}</span>
+          <span>返信 ${fmtN(p.replies)}</span>
+          <span>ブクマ ${fmtN(p.bookmarks)}</span>
+          ${diffCell(p)}
+          ${mediaText(p)}
+        </div>
+        ${(p.insights||[]).length ? `<ul class="ins-ul" style="margin-top:6px">${p.insights.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}
+      </div>
+    `).join("") || '<div class="muted small">条件に一致する投稿がありません</div>';
 
     return `
+      <div class="hl-grid">
+        ${renderHighlightCard("今日(24時間以内)いちばん速く伸びている投稿", fastest24, "hl-fast")}
+        ${renderHighlightCard("少フォロワーでバズ中", topBuzz, "hl-buzz")}
+      </div>
+
       <div class="card">
         <h2>
-          <span>伸びている投稿 (#hot) <span class="small muted">${fmtN(list.length)}件ヒット（追従推移 ${list.filter(p=>p.series).length}件）</span></span>
-          <button type="button" class="btn sm" data-csv="hot">⬇ CSV出力</button>
+          <span>伸びてる投稿 <span class="small muted">${fmtN(list.length)}件ヒット</span></span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn sm ${STATE.hotExtraCols?"on":""}" id="hot-extra-cols">${STATE.hotExtraCols ? "列を戻す(11列)" : "列を増やす(あと8列)"}</button>
+            <button type="button" class="btn sm ${STATE.hotView==="table"?"on":""}" data-hot-view="table">表</button>
+            <button type="button" class="btn sm ${STATE.hotView==="card"?"on":""}" data-hot-view="card">カード</button>
+            <button type="button" class="btn sm" data-csv="hot">⬇ CSV</button>
+          </div>
         </h2>
-        ${tacticPillBar(STATE.hotTactic, "data-hot-tactic")}
-        <div class="filters">
-          <input type="search" id="f-hot-q" placeholder="本文・@ユーザー名で検索…" value="${esc(STATE.hotQ)}">
-          <select id="f-hot-period">
-            <option value="ALL" ${STATE.hotPeriod==="ALL"?"selected":""}>全期間</option>
-            <option value="today" ${STATE.hotPeriod==="today"?"selected":""}>今日 (18h)</option>
-            <option value="24h" ${STATE.hotPeriod==="24h"?"selected":""}>24時間以内</option>
-            <option value="3d" ${STATE.hotPeriod==="3d"?"selected":""}>3日以内</option>
-            <option value="7d" ${STATE.hotPeriod==="7d"?"selected":""}>7日以内</option>
-          </select>
-          <select id="f-hot-vel">
-            <option value="ALL" ${STATE.hotVelMode==="ALL"?"selected":""}>速度: すべて</option>
-            <option value="follow" ${STATE.hotVelMode==="follow"?"selected":""}>直近追従速度のみ</option>
-            <option value="avg" ${STATE.hotVelMode==="avg"?"selected":""}>投稿後平均のみ</option>
-          </select>
-          <select id="f-hot-tag"><option value="ALL">全タグ</option>${allTags.map(t=>`<option value="${esc(t)}" ${STATE.hotTag===t?"selected":""}>${esc(t)}</option>`).join("")}</select>
-          <select id="f-hot-media">
-            <option value="ALL" ${STATE.hotMedia==="ALL"?"selected":""}>メディア: すべて</option>
-            <option value="photo" ${STATE.hotMedia==="photo"?"selected":""}>画像あり</option>
-            <option value="video" ${STATE.hotMedia==="video"?"selected":""}>動画あり</option>
-            <option value="text" ${STATE.hotMedia==="text"?"selected":""}>テキストのみ</option>
-          </select>
-          <select id="f-hot-tactic"><option value="ALL">手法: すべて</option>${((DATA.analytics?.tacticSummary)||[]).map(t=>`<option value="${esc(t.tactic)}" ${STATE.hotTactic===t.tactic?"selected":""}>${esc(t.tactic)} (${t.postCount})</option>`).join("")}</select>
-          <select id="f-hot-factor"><option value="ALL">要因: すべて</option>${allFactors.map(f=>`<option value="${esc(f)}" ${STATE.hotFactor===f?"selected":""}>${esc(f)}</option>`).join("")}</select>
-          <select id="f-hot-sort">
-            <option value="velocity" ${STATE.hotSort==="velocity"?"selected":""}>インプ/時（伸び速度）順</option>
-            <option value="imp" ${STATE.hotSort==="imp"?"selected":""}>表示回数順</option>
-            <option value="ratio" ${STATE.hotSort==="ratio"?"selected":""}>インプ÷フォロワー順</option>
-            <option value="eng" ${STATE.hotSort==="eng"?"selected":""}>反応率順</option>
-            <option value="likes" ${STATE.hotSort==="likes"?"selected":""}>いいね順</option>
-            <option value="newest" ${STATE.hotSort==="newest"?"selected":""}>新着順</option>
-          </select>
-          <button type="button" class="btn sm ${STATE.hotStarOnly?"star-on":""}" id="f-hot-star">★ のみ表示</button>
+
+        <div class="day-bar" role="group" aria-label="日別フィルタ">
+          <button type="button" class="schip ${STATE.hotDay==="ALL"?"on":""}" data-hot-day="ALL">すべて(${fmtN(basePosts.length)})</button>
+          <button type="button" class="schip ${STATE.hotDay==="TODAY"?"on":""}" data-hot-day="TODAY">今日(${todayCnt})</button>
+          <button type="button" class="schip ${STATE.hotDay==="YESTERDAY"?"on":""}" data-hot-day="YESTERDAY">昨日(${yestCnt})</button>
+          ${dayRows.map(r => `<button type="button" class="schip ${STATE.hotDay===r.date?"on":""}" data-hot-day="${esc(r.date)}">${esc(r.date.slice(5))} <span class="cnt">(${r.count})</span></button>`).join("")}
+          <button type="button" class="schip ${STATE.hotDateRangeOpen||STATE.hotDateFrom||STATE.hotDateTo?"on-blue":""}" id="hot-range-btn">期間 ${STATE.hotDateRangeOpen?"▴":"▾"}</button>
+          <button type="button" class="schip ${STATE.hotDailyOpen?"on-blue":""}" id="hot-daily-btn">日別まとめ ${STATE.hotDailyOpen?"▴":"▾"}</button>
         </div>
 
-        <div class="post-list">
-          ${shown.map(p => `
-            <div class="post-card">
-              <div class="post-head">
-                <div style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">
-                  ${starBtnHtml("posts", p.xPostId)}
-                  ${accTrigger(p.authorUsername)}
-                  <span class="muted small">(${esc(p.authorName)} / フォロワー ${fmtN(p.authorFollowers)})</span>
-                  ${p.region ? `<span class="badge b-purple">${esc(p.prefecture||p.region)}</span>` : ""}
-                </div>
-                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-                  <span class="badge ${p.velocityMode==="follow"?"b-ac":"b-blue"}">⚡ ${fmtN(p.impressionsPerHour)} imp/時 (${p.velocityMode==="follow"?"追従 "+p.velocityDeltaHours+"hで+"+fmtN(p.velocityDeltaImp):"投稿後平均"})</span>
-                  <span class="muted small">${fmtJst(p.createdAt)}</span>
-                  <a class="btn sm" href="https://x.com/${esc(p.authorUsername)}/status/${esc(p.xPostId)}" target="_blank" rel="noopener">Xで開く ↗</a>
-                </div>
+        ${STATE.hotDateRangeOpen ? `
+          <div class="day-range">
+            <span>期間指定 (JST):</span>
+            <input type="date" id="f-hot-from" value="${esc(STATE.hotDateFrom)}">
+            <span>〜</span>
+            <input type="date" id="f-hot-to" value="${esc(STATE.hotDateTo)}">
+            <button type="button" class="btn sm" id="f-hot-range-clr">クリア</button>
+          </div>
+        ` : ""}
+
+        ${STATE.hotDailyOpen ? `
+          <div class="tbl-wrap" style="margin:6px 0 10px"><table>
+            <thead><tr><th>日付</th><th class="num">投稿数</th><th class="num">インプ合計</th><th>その日のトップ投稿</th></tr></thead>
+            <tbody>${dayRows.map(r => `<tr class="click-row" data-hot-day="${esc(r.date)}">
+              <td style="white-space:nowrap"><b>${esc(r.date)}</b></td>
+              <td class="num">${fmtN(r.count)}</td>
+              <td class="num">${fmtN(r.impSum)}</td>
+              <td class="small">@${esc(r.top.authorUsername)}（${fmtN(r.top.impressions)} imp）: ${esc((r.top.text||"").replace(/\s+/g," ").slice(0,65))}</td>
+            </tr>`).join("")}</tbody>
+          </table></div>
+        ` : ""}
+
+        <button type="button" class="btn sm mob-filter-toggle" id="hot-mob-toggle">${STATE.hotMobOpen ? "絞り込み・並べ替えを閉じる ▴" : "絞り込み・並べ替えを開く ▾"}</button>
+        <div class="hot-ctrl-body ${STATE.hotMobOpen?"":"mob-hidden"}">
+          ${tacticPillBar(STATE.hotTactic, "data-hot-tactic")}
+          <div class="filters" style="margin-top:8px">
+            <input type="search" id="f-hot-q" placeholder="本文・@IDで検索…" value="${esc(STATE.hotQ)}">
+            <select id="f-hot-sort">
+              <option value="velocity" ${STATE.hotSort==="velocity"?"selected":""}>既定(速度 インプ/時)</option>
+              <option value="newest" ${STATE.hotSort==="newest"?"selected":""}>新しい順</option>
+              <option value="oldest" ${STATE.hotSort==="oldest"?"selected":""}>古い順</option>
+              <option value="imp" ${STATE.hotSort==="imp"?"selected":""}>インプ</option>
+              <option value="likes" ${STATE.hotSort==="likes"?"selected":""}>いいね</option>
+              <option value="rt" ${STATE.hotSort==="rt"?"selected":""}>RT</option>
+              <option value="replies" ${STATE.hotSort==="replies"?"selected":""}>返信</option>
+              <option value="bookmarks" ${STATE.hotSort==="bookmarks"?"selected":""}>ブックマーク</option>
+              <option value="flwDesc" ${STATE.hotSort==="flwDesc"?"selected":""}>フォロワー 多い</option>
+              <option value="flwAsc" ${STATE.hotSort==="flwAsc"?"selected":""}>フォロワー 少ない</option>
+              <option value="ratio" ${STATE.hotSort==="ratio"?"selected":""}>インプ÷フォロワー</option>
+            </select>
+            <select id="f-hot-period">
+              <option value="ALL" ${STATE.hotPeriod==="ALL"?"selected":""}>投稿期間: すべて</option>
+              <option value="7d" ${STATE.hotPeriod==="7d"?"selected":""}>7日</option>
+              <option value="3d" ${STATE.hotPeriod==="3d"?"selected":""}>3日</option>
+              <option value="24h" ${STATE.hotPeriod==="24h"?"selected":""}>24時間</option>
+            </select>
+            <select id="f-hot-tag">
+              <option value="ALL">含むタグ: すべて</option>
+              ${tagOpts.slice(0, 60).map(([t, c]) => `<option value="${esc(t)}" ${STATE.hotTag===t?"selected":""}>${esc(t)} (${c})</option>`).join("")}
+            </select>
+            <button type="button" class="btn sm ${STATE.hotAdvOpen?"on":""}" id="hot-adv-btn">詳細 ${STATE.hotAdvOpen?"▴":"▾"}</button>
+            <button type="button" class="btn sm ${STATE.hotStarOnly?"star-on":""}" id="f-hot-star">★ のみ</button>
+          </div>
+
+          ${STATE.hotAdvOpen ? `
+            <div class="hot-adv">
+              <div class="hot-adv-row">
+                <span class="muted">フォロワー数:</span>
+                ${[["ALL","すべて"],["100","<100"],["300","<300"],["500","<500"],["1000","<1,000"],["5000","<5,000"]].map(([v,lb]) => `<button type="button" class="schip ${STATE.hotFlwPreset===v?"on":""}" data-hot-flw="${v}">${lb}</button>`).join("")}
+                <input type="number" id="f-hot-flw-min" placeholder="下限" value="${esc(STATE.hotFlwMin)}">
+                <span>〜</span>
+                <input type="number" id="f-hot-flw-max" placeholder="上限" value="${esc(STATE.hotFlwMax)}">
               </div>
-              <div class="post-text">${esc(p.text)}</div>
-              <div class="post-metrics">
-                <span>👁 <b>${fmtN(p.impressions)}</b></span>
-                <span>🔥 倍率 <b>${p.impPerFollower}x</b></span>
-                <span>❤️ ${fmtN(p.likes)}</span>
-                <span>🔁 ${fmtN(p.retweets)}</span>
-                <span>💬 ${fmtN(p.replies)}</span>
-                <span>🔖 ${fmtN(p.bookmarks)}</span>
-                <span>📊 ER <b>${p.engagementRate}%</b></span>
-                ${p.mediaType ? `<span class="badge">${p.mediaType==="photo"?"🖼 画像":"🎬 動画"}</span>` : ""}
-              </div>
-              ${p.series ? postSeriesSparkline(p.series, p.xPostId) : ""}
-              <div class="post-factors">
-                <span class="small muted">手法:</span>
-                ${tacticPillsHtml(p.tactics, 4)}
-                <span class="small muted" style="margin-left:6px">伸び要因:</span>
-                ${(p.factors||[]).map(f => `<span class="badge b-amber">${esc(f)}</span>`).join("")}
+              <div class="hot-adv-row">
+                <select id="f-hot-media">
+                  <option value="ALL" ${STATE.hotMedia==="ALL"?"selected":""}>メディア: すべて</option>
+                  <option value="photo" ${STATE.hotMedia==="photo"?"selected":""}>画像</option>
+                  <option value="video" ${STATE.hotMedia==="video"?"selected":""}>動画</option>
+                  <option value="text" ${STATE.hotMedia==="text"?"selected":""}>文字だけ</option>
+                  <option value="unknown" ${STATE.hotMedia==="unknown"?"selected":""}>未確認</option>
+                </select>
+                <select id="f-hot-accst">
+                  <option value="ALL" ${STATE.hotAccStatus==="ALL"?"selected":""}>アカウント状態: すべて</option>
+                  <option value="active" ${STATE.hotAccStatus==="active"?"selected":""}>生存</option>
+                  <option value="dead" ${STATE.hotAccStatus==="dead"?"selected":""}>死亡</option>
+                  <option value="protected" ${STATE.hotAccStatus==="protected"?"selected":""}>鍵垢</option>
+                </select>
+                <select id="f-hot-diff">
+                  <option value="ALL" ${STATE.hotDiff==="ALL"?"selected":""}>拡散: すべて</option>
+                  <option value="no" ${STATE.hotDiff==="no"?"selected":""}>なし</option>
+                  <option value="yes" ${STATE.hotDiff==="yes"?"selected":""}>あり</option>
+                </select>
+                <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                  <input type="checkbox" id="f-hot-buzz" ${STATE.hotBuzzOnly?"checked":""}> 少フォロワーでバズ中だけ
+                </label>
+                <button type="button" class="btn sm danger" id="f-hot-reset" style="margin-left:auto">絞り込みを解除</button>
               </div>
             </div>
-          `).join("") || '<p class="muted">条件に一致する投稿がありません。</p>'}
+          ` : ""}
         </div>
-        ${list.length > STATE.hotLimit ? `<div style="text-align:center;margin-top:14px"><button type="button" class="btn" id="hot-more">さらに表示（残り ${list.length - STATE.hotLimit}件）</button></div>` : ""}
+
+        <div style="margin-top:10px">${STATE.hotView === "card" ? cardsHtml : tableHtml}</div>
+
+        ${rem > 0 ? `
+          <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+            <button type="button" class="btn" id="hot-more">さらに表示(残り ${fmtN(rem)} 件)</button>
+            <button type="button" class="btn ac" id="hot-all">全部見る(${fmtN(list.length)}件)</button>
+          </div>
+        ` : ""}
       </div>
     `;
   }
 
   function renderAccounts() {
     const an = DATA.analytics || {};
-    const funnels = [...new Set((DATA.accounts||[]).map(a => a.funnel || "なし"))];
+    const scAccs = scopedAccounts();
+    const scAccSet = new Set(scAccs.map(a => a.username.toLowerCase()));
+    const postsByUser = new Map();
+    for (const p of DATA.posts || []) {
+      const k = (p.authorUsername || "").toLowerCase();
+      if (!postsByUser.has(k)) postsByUser.set(k, []);
+      postsByUser.get(k).push(p);
+    }
 
     let bodyHtml = "";
     if (STATE.accSub === "organic") {
-      const list = an.organicGrowthAccounts || [];
+      const list = (an.organicGrowthAccounts || []).filter(a => !hasActiveScope() || scAccSet.has(a.username.toLowerCase()));
       bodyHtml = `<div class="tbl-wrap"><table>
         <thead><tr><th>★</th><th>アカウント</th><th>状態</th><th>導線</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th></tr></thead>
         <tbody>${list.map(a => `<tr>
@@ -1477,7 +2036,7 @@ tr:hover td{background:rgba(30,41,59,.35)}
         </tr>`).join("")}</tbody>
       </table></div>`;
     } else if (STATE.accSub === "newfast") {
-      const list = an.newFastAccounts || [];
+      const list = (an.newFastAccounts || []).filter(a => !hasActiveScope() || scAccSet.has(a.username.toLowerCase()));
       bodyHtml = `<div class="tbl-wrap"><table>
         <thead><tr><th>★</th><th>アカウント</th><th class="num">垢歴</th><th class="num">総投稿</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th>導線</th></tr></thead>
         <tbody>${list.map(a => `<tr>
@@ -1493,79 +2052,149 @@ tr:hover td{background:rgba(30,41,59,.35)}
       </table></div>`;
     } else if (STATE.accSub === "funnel") {
       const counts = new Map();
-      for (const a of DATA.accounts || []) counts.set(a.funnel || "なし", (counts.get(a.funnel || "なし") || 0) + 1);
+      for (const a of scAccs) for (const f of (a.funnels || [])) counts.set(f, (counts.get(f) || 0) + 1);
       const rows = [...counts.entries()].sort((a,b)=>b[1]-a[1]);
       const maxC = rows[0]?.[1] || 1;
-      bodyHtml = rows.map(([fn, c]) => `<div class="bar-row" style="grid-template-columns:160px 1fr 70px"><span><b>${esc(fn)}</b></span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(c/maxC*100)}%"></div></div><span class="num">${c}垢</span></div>`).join("");
+      bodyHtml = rows.map(([fn, c]) => `<div class="bar-row bar-click" data-pick-funnel="${esc(fn)}" style="grid-template-columns:160px 1fr 70px"><span><b>${esc(fn)}</b></span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(c/maxC*100)}%"></div></div><span class="num">${c}垢</span></div>`).join("") || '<div class="muted small">該当なし</div>';
     } else {
-      let list = (DATA.accounts || []).filter(a => {
-        if (STATE.accStatus !== "ALL" && a.status !== STATE.accStatus) return false;
-        if (STATE.accFunnel !== "ALL" && a.funnel !== STATE.accFunnel) return false;
-        if (STATE.accTactic !== "ALL" && !(a.tactics||[]).includes(STATE.accTactic)) return false;
+      let list = scAccs.filter(a => {
+        if (STATE.accStatus !== "ALL") {
+          if (STATE.accStatus === "dead" && a.status !== "dead" && a.status !== "suspended") return false;
+          else if (STATE.accStatus !== "dead" && a.status !== STATE.accStatus) return false;
+        }
+        if (STATE.accChara !== "ALL" && (a.chara || "不明") !== STATE.accChara) return false;
+        if (STATE.accStage !== "ALL" && (a.stage || "インプ稼ぎ段階") !== STATE.accStage) return false;
+        if (STATE.accFunnel !== "ALL" && !(a.funnels || []).includes(STATE.accFunnel) && a.funnel !== STATE.accFunnel) return false;
+        if (STATE.accTactic !== "ALL" && !(a.tactics||[]).includes(STATE.accTactic) && !(a.funnels||[]).includes(STATE.accTactic)) return false;
+        if (STATE.accAutoPattern !== "ALL" && !(a.autoReasons || []).includes(STATE.accAutoPattern)) return false;
         if (STATE.accAutoOnly && !a.autoFlagged) return false;
         if (STATE.accStarOnly && !isStarred("accounts", a.username)) return false;
         if (STATE.accQ) {
           const q = STATE.accQ.toLowerCase();
-          if (!a.username.toLowerCase().includes(q) && !(a.name||"").toLowerCase().includes(q) && !(a.description||"").toLowerCase().includes(q)) return false;
+          const hay = [a.username, a.name, a.description, (a.topTags||[]).join(" "), (a.tactics||[]).join(" "), (a.funnels||[]).join(" "), a.genre, a.chara].filter(Boolean).join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
         }
         return true;
       });
       const sm = {
         imp: (a,b) => (b.totalImpressions||0) - (a.totalImpressions||0),
         ratio: (a,b) => (b.maxImpPerFollower||0) - (a.maxImpPerFollower||0),
-        fol: (a,b) => (b.followersCount||0) - (a.followersCount||0),
+        flw: (a,b) => (b.followersCount||0) - (a.followersCount||0),
         auto: (a,b) => (b.autoScore||0) - (a.autoScore||0),
         vel: (a,b) => (b.medianVelocity||0) - (a.medianVelocity||0),
       };
       list.sort(sm[STATE.accSort] || sm.imp);
       LAST_ROWS.accounts = list;
       const shown = list.slice(0, STATE.accLimit);
+
       bodyHtml = `
         <div class="filters">
-          <input type="search" id="f-acc-q" placeholder="@ユーザー名・プロフィール検索…" value="${esc(STATE.accQ)}">
-          <select id="f-acc-status"><option value="ALL">全状態</option>${["生存","鍵","シャドウバン疑い","凍結","削除"].map(s=>`<option value="${s}" ${STATE.accStatus===s?"selected":""}>${s}</option>`).join("")}</select>
-          <select id="f-acc-funnel"><option value="ALL">全ファネル</option>${funnels.map(f=>`<option value="${f}" ${STATE.accFunnel===f?"selected":""}>${f}</option>`).join("")}</select>
-          <select id="f-acc-tactic"><option value="ALL">全手法</option>${((DATA.analytics?.tacticSummary)||[]).map(t=>`<option value="${esc(t.tactic)}" ${STATE.accTactic===t.tactic?"selected":""}>${esc(t.tactic)} (${t.accountCount})</option>`).join("")}</select>
-          <label class="small" style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="f-acc-auto" ${STATE.accAutoOnly?"checked":""}> 自動化疑い(>=40)のみ</label>
+          <input type="search" id="f-acc-q" placeholder="ID・名前・タグ・手法で検索…" value="${esc(STATE.accQ)}">
+          <select id="f-acc-chara">
+            <option value="ALL">キャラ: すべて</option>
+            ${NK_CHARAS_DEF.map(c => `<option value="${esc(c)}" ${STATE.accChara===c?"selected":""}>${esc(c)}</option>`).join("")}
+          </select>
+          <select id="f-acc-st">
+            <option value="ALL">状態: すべて</option>
+            <option value="active" ${STATE.accStatus==="active"?"selected":""}>生存</option>
+            <option value="protected" ${STATE.accStatus==="protected"?"selected":""}>鍵垢</option>
+            <option value="dead" ${STATE.accStatus==="dead"?"selected":""}>死亡</option>
+          </select>
+          <select id="f-acc-tactic">
+            <option value="ALL">手法: すべて</option>
+            <optgroup label="収益化手法">
+              ${((DATA.analytics?.tacticSummary)||[]).map(t => `<option value="${esc(t.tactic)}" ${STATE.accTactic===t.tactic?"selected":""}>${esc(t.tactic)} (${t.accountCount})</option>`).join("")}
+            </optgroup>
+            <optgroup label="誘導10手法">
+              ${NK_FUNNELS_DEF.map(f => `<option value="${esc(f)}" ${STATE.accTactic===f?"selected":""}>${esc(f)}</option>`).join("")}
+            </optgroup>
+          </select>
           <select id="f-acc-sort">
             <option value="imp" ${STATE.accSort==="imp"?"selected":""}>総インプ順</option>
             <option value="ratio" ${STATE.accSort==="ratio"?"selected":""}>最大倍率順</option>
-            <option value="vel" ${STATE.accSort==="vel"?"selected":""}>中央伸び速度順</option>
-            <option value="fol" ${STATE.accSort==="fol"?"selected":""}>フォロワー順</option>
-            <option value="auto" ${STATE.accSort==="auto"?"selected":""}>自動化スコア順</option>
+            <option value="vel" ${STATE.accSort==="vel"?"selected":""}>中央速度順</option>
+            <option value="flw" ${STATE.accSort==="flw"?"selected":""}>フォロワー順</option>
+            <option value="auto" ${STATE.accSort==="auto"?"selected":""}>自動化疑い順</option>
           </select>
-          <button type="button" class="btn sm ${STATE.accStarOnly?"star-on":""}" id="f-acc-star">★ のみ表示</button>
+          <button type="button" class="btn sm ${STATE.accAdvOpen?"on":""}" id="acc-adv-btn">詳細 ${STATE.accAdvOpen?"▴":"▾"}</button>
+          <button type="button" class="btn sm ${STATE.accStarOnly?"star-on":""}" id="f-acc-star">★ のみ</button>
         </div>
+
+        ${STATE.accAdvOpen ? `
+          <div class="hot-adv" style="margin-bottom:10px">
+            <div class="hot-adv-row">
+              <select id="f-acc-stage">
+                <option value="ALL">段階: すべて</option>
+                <option value="収益化リンクあり" ${STATE.accStage==="収益化リンクあり"?"selected":""}>収益化リンクあり</option>
+                <option value="誘導段階" ${STATE.accStage==="誘導段階"?"selected":""}>誘導段階</option>
+                <option value="インプ稼ぎ段階" ${STATE.accStage==="インプ稼ぎ段階"?"selected":""}>インプ稼ぎ段階</option>
+              </select>
+              <select id="f-acc-autopat">
+                <option value="ALL">自動化の型: すべて</option>
+                ${["固定分投稿","等間隔投稿","定型文連投","同一タグセット","24時間稼働","高頻度投稿","同時刻投稿一致"].map(p => `<option value="${esc(p)}" ${STATE.accAutoPattern===p?"selected":""}>${esc(p)}</option>`).join("")}
+              </select>
+              <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+                <input type="checkbox" id="f-acc-auto" ${STATE.accAutoOnly?"checked":""}> 自動化疑いのみ (≥40)
+              </label>
+            </div>
+          </div>
+        ` : ""}
+
+        <div class="small muted" style="margin:4px 0 8px">${fmtN(list.length)}垢ヒット（行クリックで保存投稿をその場に展開 / @ユーザー名クリックで詳細ドロワー）</div>
         <div class="tbl-wrap"><table>
-          <thead><tr><th>★</th><th>アカウント（クリックで詳細）</th><th>状態</th><th>誘導手法</th><th class="num">自動化</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th class="num">中央imp/h</th></tr></thead>
-          <tbody>${shown.map(a => `<tr>
-            <td>${starBtnHtml("accounts", a.username)}</td>
-            <td>${accTrigger(a.username)}<div class="muted small">${esc((a.description||"").slice(0,55))}</div></td>
-            <td>${statusBadge(a.status)}</td>
-            <td><span class="badge ${a.funnel!=="なし"?"b-blue":""}">${esc(a.funnel)}</span><div style="margin-top:4px;display:flex;flex-wrap:wrap;gap:3px">${tacticPillsHtml(a.tactics, 2)}</div></td>
-            <td class="num"><span class="badge ${a.autoFlagged?"b-rose":""}">${a.autoScore}</span>${a.autoReasons?.length?`<div class="muted small">${esc(a.autoReasons.slice(0,2).join("・"))}</div>`:""}</td>
-            <td class="num">${fmtN(a.followersCount)}</td>
-            <td class="num"><b>${fmtN(a.totalImpressions)}</b></td>
-            <td class="num">${a.maxImpPerFollower}x</td>
-            <td class="num">${fmtN(a.medianVelocity)}</td>
-          </tr>`).join("")}</tbody>
+          <thead><tr><th>★</th><th>アカウント</th><th>ジャンル / キャラ</th><th>段階 / 手法</th><th>状態</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th class="num">自動化</th></tr></thead>
+          <tbody>${shown.map(a => {
+            const k = a.username.toLowerCase();
+            const isExp = Boolean(STATE.accExpanded[k]);
+            const aPosts = (postsByUser.get(k) || []).sort((x, y) => (y.impressions||0) - (x.impressions||0));
+            return `<tr class="acc-row-click" data-exp-acc="${esc(k)}">
+              <td>${starBtnHtml("accounts", a.username)}</td>
+              <td>
+                ${accTrigger(a.username)}
+                <div class="small muted">${esc((a.name||"").slice(0,22))} · ${aPosts.length}投稿 ${isExp?"▴":"▾"}</div>
+              </td>
+              <td>
+                <span class="badge">${esc(a.genre||"未分類")}</span>
+                <div class="small muted" style="margin-top:2px">${esc(a.chara||"不明")}</div>
+              </td>
+              <td>
+                <span class="badge ${a.stage==="収益化リンクあり"?"b-ac":a.stage==="誘導段階"?"b-blue":""}">${esc(a.stage||"インプ稼ぎ段階")}</span>
+                <div style="margin-top:3px;display:flex;flex-wrap:wrap;gap:3px">${(a.funnels||[]).slice(0,3).map(f => `<span class="badge" style="font-size:10px">${esc(f)}</span>`).join("")}</div>
+              </td>
+              <td>${statusBadge(a.status)}</td>
+              <td class="num">${fmtN(a.followersCount)}</td>
+              <td class="num">${fmtN(a.totalImpressions)}</td>
+              <td class="num"><b>${a.maxImpPerFollower}x</b></td>
+              <td class="num"><span class="score-pill ${a.autoFlagged?"b-rose":"sc-lo"}">${a.autoScore}</span></td>
+            </tr>
+            ${isExp ? `<tr class="acc-exp-row"><td colspan="9">
+              <div class="small muted" style="margin-bottom:6px"><b>@${esc(a.username)}</b> の保存投稿（${aPosts.length}件）</div>
+              ${aPosts.slice(0, 8).map(p => `<div class="acc-exp-post">
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--mut)">
+                  <span>${fmtJst(p.createdAt)} · インプ <b>${fmtN(p.impressions)}</b> (×${p.impPerFollower}) · いいね <b>${fmtN(p.likes)}</b> · ${fmtN(p.impressionsPerHour)}/時</span>
+                  <a href="https://x.com/${esc(p.authorUsername)}/status/${esc(p.xPostId)}" target="_blank" rel="noopener">Xで開く ↗</a>
+                </div>
+                <div style="margin-top:4px;font-size:12.5px;white-space:pre-wrap;overflow-wrap:anywhere">${formatPostTextHtml(p.text)}</div>
+              </div>`).join("") || '<div class="small muted">保存投稿はありません</div>'}
+            </td></tr>` : ""}`;
+          }).join("") || '<tr><td colspan="9" class="muted">該当アカウントなし</td></tr>'}</tbody>
         </table></div>
-        ${list.length > STATE.accLimit ? `<div style="text-align:center;margin-top:12px"><button type="button" class="btn" id="acc-more">さらに表示（残り ${list.length-STATE.accLimit}件）</button></div>` : ""}
+        ${list.length > shown.length ? `<div style="text-align:center;margin-top:12px"><button type="button" class="btn" id="acc-more">さらに表示 (残り ${list.length - shown.length}垢)</button></div>` : ""}
       `;
     }
 
     return `
       <div class="card">
         <h2>
-          <span>アカウント分析 (${fmtN(DATA.accounts.length)}垢)</span>
-          <button type="button" class="btn sm" data-csv="accounts">⬇ CSV出力</button>
+          <span>アカウント一覧 (#accounts) <span class="small muted">${fmtN(scAccs.length)}垢</span></span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn sm ${STATE.accSub==="all"?"on":""}" data-acc-sub="all">全垢</button>
+            <button type="button" class="btn sm ${STATE.accSub==="organic"?"on":""}" data-acc-sub="organic">拡散なし成長</button>
+            <button type="button" class="btn sm ${STATE.accSub==="newfast"?"on":""}" data-acc-sub="newfast">始動直後急成長</button>
+            <button type="button" class="btn sm ${STATE.accSub==="funnel"?"on":""}" data-acc-sub="funnel">誘導手法別</button>
+            <button type="button" class="btn sm" data-csv="accounts">⬇ CSV</button>
+          </div>
         </h2>
-        <div class="subtabs">
-          <button type="button" class="btn ${STATE.accSub==="all"?"on":""}" data-acc-sub="all">全アカウント</button>
-          <button type="button" class="btn ${STATE.accSub==="organic"?"on":""}" data-acc-sub="organic">拡散なし・タグだけで伸びている垢 (${(an.organicGrowthAccounts||[]).length})</button>
-          <button type="button" class="btn ${STATE.accSub==="newfast"?"on":""}" data-acc-sub="newfast">始動から間もない急成長垢 (${(an.newFastAccounts||[]).length})</button>
-          <button type="button" class="btn ${STATE.accSub==="funnel"?"on":""}" data-acc-sub="funnel">誘導手法（ファネル）分布</button>
-        </div>
         ${bodyHtml}
       </div>
     `;
@@ -1626,8 +2255,9 @@ tr:hover td{background:rgba(30,41,59,.35)}
 
   function renderGroups() {
     const an = DATA.analytics || {};
-    const groups = an.diffusionGroups || [];
-    const pairs = (an.suspicionPairs || []).filter(p => p.score >= STATE.pairMinScore);
+    const scAccSet = new Set(scopedAccounts().map(a => a.username.toLowerCase()));
+    const groups = (an.diffusionGroups || []).filter(g => !hasActiveScope() || scAccSet.has(g.reposterUsername.toLowerCase()) || (g.targets||[]).some(t => scAccSet.has(t.toLowerCase())));
+    const pairs = (an.suspicionPairs || []).filter(p => p.score >= STATE.pairMinScore && (!hasActiveScope() || scAccSet.has(p.accountA.toLowerCase()) || scAccSet.has(p.accountB.toLowerCase())));
 
     return `
       <div class="card">
@@ -1666,7 +2296,9 @@ tr:hover td{background:rgba(30,41,59,.35)}
 
   function renderCands() {
     const an = DATA.analytics || {};
+    const scAccSet = new Set(scopedAccounts().map(a => a.username.toLowerCase()));
     const cands = (an.candidates || []).filter(c => {
+      if (hasActiveScope() && !scAccSet.has(c.username.toLowerCase())) return false;
       const d = candDecisions[c.username.toLowerCase()] || "pending";
       if (STATE.candFilter !== "ALL" && d !== STATE.candFilter) return false;
       return true;
@@ -1863,6 +2495,7 @@ tr:hover td{background:rgba(30,41,59,.35)}
   function render() {
     setHeaderMeta();
     updateNav();
+    renderScopeBar();
     const root = document.getElementById("app-root");
     if (STATE.tab === "summary") root.innerHTML = renderSummary();
     else if (STATE.tab === "playbook") root.innerHTML = renderPlaybook();
@@ -1922,7 +2555,62 @@ tr:hover td{background:rgba(30,41,59,.35)}
       STATE.selectedTactic = el.dataset.feedTactic; STATE.tacLimit = 30; STATE.tacScroll = true; render();
     }));
     root.querySelectorAll("[data-hot-tactic]").forEach(el => el.addEventListener("click", () => {
-      STATE.hotTactic = el.dataset.hotTactic; STATE.hotLimit = 60; render();
+      STATE.hotTactic = el.dataset.hotTactic; STATE.hotLimit = 100; render();
+    }));
+    // Summary click-to-scope bindings
+    root.querySelectorAll("[data-pick-genre]").forEach(el => el.addEventListener("click", () => {
+      STATE.scopeGenre = STATE.scopeGenre === el.dataset.pickGenre ? "ALL" : el.dataset.pickGenre; render();
+    }));
+    root.querySelectorAll("[data-pick-chara]").forEach(el => el.addEventListener("click", () => {
+      STATE.scopeChara = STATE.scopeChara === el.dataset.pickChara ? "ALL" : el.dataset.pickChara; STATE.scopeAdvOpen = true; render();
+    }));
+    root.querySelectorAll("[data-pick-tactic]").forEach(el => el.addEventListener("click", () => {
+      STATE.scopeTactic = STATE.scopeTactic === el.dataset.pickTactic ? "ALL" : el.dataset.pickTactic; render();
+    }));
+    root.querySelectorAll("[data-pick-funnel]").forEach(el => el.addEventListener("click", () => {
+      STATE.scopeFunnel = STATE.scopeFunnel === el.dataset.pickFunnel ? "ALL" : el.dataset.pickFunnel; STATE.scopeFunnelOpen = true; render();
+    }));
+    // Highlighted hashtag click in post text
+    root.querySelectorAll("[data-hl-tag]").forEach(el => el.addEventListener("click", ev => {
+      ev.stopPropagation();
+      STATE.hotTag = el.dataset.hlTag;
+      if (STATE.tab !== "hot") location.hash = "#hot";
+      else render();
+    }));
+    // #hot nk-dash controls
+    document.getElementById("hot-extra-cols")?.addEventListener("click", () => { STATE.hotExtraCols = !STATE.hotExtraCols; render(); });
+    root.querySelectorAll("[data-hot-view]").forEach(el => el.addEventListener("click", () => { STATE.hotView = el.dataset.hotView; render(); }));
+    root.querySelectorAll("[data-hot-day]").forEach(el => el.addEventListener("click", () => { STATE.hotDay = el.dataset.hotDay; STATE.hotLimit = 100; render(); }));
+    document.getElementById("hot-range-btn")?.addEventListener("click", () => { STATE.hotDateRangeOpen = !STATE.hotDateRangeOpen; render(); });
+    document.getElementById("hot-daily-btn")?.addEventListener("click", () => { STATE.hotDailyOpen = !STATE.hotDailyOpen; render(); });
+    document.getElementById("f-hot-from")?.addEventListener("change", ev => { STATE.hotDateFrom = ev.target.value; render(); });
+    document.getElementById("f-hot-to")?.addEventListener("change", ev => { STATE.hotDateTo = ev.target.value; render(); });
+    document.getElementById("f-hot-range-clr")?.addEventListener("click", () => { STATE.hotDateFrom = ""; STATE.hotDateTo = ""; render(); });
+    document.getElementById("hot-mob-toggle")?.addEventListener("click", () => { STATE.hotMobOpen = !STATE.hotMobOpen; render(); });
+    document.getElementById("hot-adv-btn")?.addEventListener("click", () => { STATE.hotAdvOpen = !STATE.hotAdvOpen; render(); });
+    root.querySelectorAll("[data-hot-flw]").forEach(el => el.addEventListener("click", () => { STATE.hotFlwPreset = el.dataset.hotFlw; STATE.hotLimit = 100; render(); }));
+    document.getElementById("f-hot-flw-min")?.addEventListener("input", ev => { STATE.hotFlwMin = ev.target.value; STATE.focusId = "f-hot-flw-min"; render(); });
+    document.getElementById("f-hot-flw-max")?.addEventListener("input", ev => { STATE.hotFlwMax = ev.target.value; STATE.focusId = "f-hot-flw-max"; render(); });
+    document.getElementById("f-hot-accst")?.addEventListener("change", ev => { STATE.hotAccStatus = ev.target.value; render(); });
+    document.getElementById("f-hot-diff")?.addEventListener("change", ev => { STATE.hotDiff = ev.target.value; render(); });
+    document.getElementById("f-hot-buzz")?.addEventListener("change", ev => { STATE.hotBuzzOnly = ev.target.checked; render(); });
+    document.getElementById("f-hot-reset")?.addEventListener("click", () => {
+      STATE.hotDay = "ALL"; STATE.hotDateFrom = ""; STATE.hotDateTo = ""; STATE.hotPeriod = "ALL"; STATE.hotTag = "ALL";
+      STATE.hotMedia = "ALL"; STATE.hotTactic = "ALL"; STATE.hotQ = ""; STATE.hotSort = "velocity"; STATE.hotStarOnly = false;
+      STATE.hotFlwPreset = "ALL"; STATE.hotFlwMin = ""; STATE.hotFlwMax = ""; STATE.hotAccStatus = "ALL"; STATE.hotDiff = "ALL";
+      STATE.hotBuzzOnly = false; STATE.hotLimit = 100; render();
+    });
+    document.getElementById("hot-all")?.addEventListener("click", () => { STATE.hotLimit = (LAST_ROWS.hot || []).length || 9999; render(); });
+    // #accounts nk-dash controls & inline row expansion
+    document.getElementById("f-acc-chara")?.addEventListener("change", ev => { STATE.accChara = ev.target.value; render(); });
+    document.getElementById("acc-adv-btn")?.addEventListener("click", () => { STATE.accAdvOpen = !STATE.accAdvOpen; render(); });
+    document.getElementById("f-acc-stage")?.addEventListener("change", ev => { STATE.accStage = ev.target.value; render(); });
+    document.getElementById("f-acc-autopat")?.addEventListener("change", ev => { STATE.accAutoPattern = ev.target.value; render(); });
+    root.querySelectorAll("[data-exp-acc]").forEach(tr => tr.addEventListener("click", ev => {
+      if (ev.target.closest("button,a")) return;
+      const k = tr.dataset.expAcc;
+      STATE.accExpanded[k] = !STATE.accExpanded[k];
+      render();
     }));
     root.querySelectorAll("[data-tac-view]").forEach(el => el.addEventListener("click", () => {
       STATE.tacView = el.dataset.tacView; render();
@@ -1983,7 +2671,7 @@ tr:hover td{background:rgba(30,41,59,.35)}
     document.getElementById("f-hot-star")?.addEventListener("click", () => { STATE.hotStarOnly = !STATE.hotStarOnly; render(); });
     document.getElementById("f-acc-star")?.addEventListener("click", () => { STATE.accStarOnly = !STATE.accStarOnly; render(); });
 
-    document.getElementById("hot-more")?.addEventListener("click", () => { STATE.hotLimit += 60; render(); });
+    document.getElementById("hot-more")?.addEventListener("click", () => { STATE.hotLimit += 100; render(); });
     document.getElementById("acc-more")?.addEventListener("click", () => { STATE.accLimit += 80; render(); });
 
     root.querySelectorAll("[data-acc-sub]").forEach(b => b.addEventListener("click", () => { STATE.accSub = b.dataset.accSub; render(); }));

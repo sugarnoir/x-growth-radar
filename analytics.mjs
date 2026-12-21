@@ -302,6 +302,199 @@ export function classifyTactics({ text = "", urls = [], bio = "", name = "", use
   return found;
 }
 
+
+export const NK_GENRES = [
+  "ネカマ(アフィ)",
+  "乞食",
+  "ニューハーフ",
+  "男の娘・女装",
+  "拡散専用",
+  "未分類",
+];
+
+export const NK_CHARAS = [
+  "地雷系",
+  "病み・メンヘラ",
+  "清楚",
+  "ギャル",
+  "OL・JD",
+  "人妻・大人系",
+  "オタク女子",
+  "あざとい系",
+  "ごつい系",
+  "不明",
+];
+
+export const NK_STAGES = [
+  "収益化リンクあり",
+  "誘導段階",
+  "インプ稼ぎ段階",
+];
+
+export const NK_FUNNELS = [
+  "サブ垢誘導",
+  "DM誘導",
+  "リンク集",
+  "ほしいものリスト",
+  "LINE誘導",
+  "リンク誘導文句",
+  "出会い系・招待",
+  "ファンサイト",
+  "ASP・アフィリンク",
+  "DMMリンク",
+];
+
+export function classifyNkFunnels({ text = "", urls = [], bio = "", name = "" }) {
+  const joinedUrls = urls.filter(Boolean).join(" ").toLowerCase();
+  const full = (name + " " + bio + " " + text).trim();
+  const out = [];
+
+  if (/(?:サブ垢|本垢|鍵垢|裏垢はこちら|別垢|メイン垢|避難垢|サブ→|サブ:|サブ作|@[A-Za-z0-9_]{3,15}\s*(?:もフォロー|こっち|サブ|鍵|に移行))/i.test(full)) {
+    out.push("サブ垢誘導");
+  }
+  if (/(?:DM|dm|でぃーえむ|開放|解放|DM待って|DMきて|DMください|DMまで|DMで|メッセージ待って|気軽にDM|DM歓迎)/i.test(full)) {
+    out.push("DM誘導");
+  }
+  if (/(?:lit\.link|linktr\.ee|profcard|potofu|bento\.me|instabio|bio\.site|knoow|html\.co\.jp|linkfly|taplink|lnk-to\.com|linkmisty\.com|1link\.jp|profu\.link|piku\.page|beacons\.ai)/i.test(joinedUrls) ||
+      /(?:リンクまとめ|リンク集|lit\.link|linktr\.ee|lnk-to)/i.test(full)) {
+    out.push("リンク集");
+  }
+  if (/(?:amazon\.co\.jp\/hz\/wishlist|amazon\.jp\/hz\/wishlist|amazon\.co\.jp\/gp\/registry\/wishlist|giftee\.com|giftee\.co)/i.test(joinedUrls) ||
+      /(?:ほしい物リスト|ほしいものリスト|欲しい物リスト|欲しいものリスト|ウィッシュリスト|ギフティ|giftee)/i.test(full)) {
+    out.push("ほしいものリスト");
+  }
+  if (/(?:line\.me|lin\.ee|line\.naver)/i.test(joinedUrls) ||
+      /(?:LINE|らいん|ライン|カカオ|kakao)(?:追加|誘導|交換|ID|はこちら|プロフ|から|待って|で)/i.test(full)) {
+    out.push("LINE誘導");
+  }
+  if (/(?:続きは|リプ欄|固定(?:ポスト|ツイ|から)|プロフ(?:のリンク|から|見て|欄)|⏬|👇|⬇️|【PR】|ここから|URLから|ハイライトから)/i.test(full)) {
+    out.push("リンク誘導文句");
+  }
+  if (/(?:happymail|pcmax|wakumail|jmail|mintj|194964|tinder|pairs|with\.is|lite\.tiktok\.com|ran-chat|randomchat|saitou)/i.test(joinedUrls) ||
+      /(?:ハピメ|ハッピーメール|ワクメ|ワクワクメール|PCMAX|イククル|出会い系|ランダムチャット|ランチャ|斎藤さん|オルカ|ひまチャット|招待コード|招待リンク|TikTok\s*Lite)/i.test(full)) {
+    out.push("出会い系・招待");
+  }
+  if (/(?:myfans|candfans|fantia|fanbox|onlyfans|patreon|fansly)/i.test(joinedUrls) ||
+      /(?:myfans|candfans|fantia|fanbox|onlyfans|ファンクラブ|限定動画|有料会員|サブスク)/i.test(full)) {
+    out.push("ファンサイト");
+  }
+  if (/(?:a8\.net|moshimo|valuecommerce|accesstrade|felmat|rentracks|mgstage\.com|amzn\.to|rakuten\.co\.jp|al\.dmm|aff=|asp)/i.test(joinedUrls) ||
+      /(?:アフィリ|MGS動画|PR案件)/i.test(full)) {
+    out.push("ASP・アフィリンク");
+  }
+  if (/(?:dmm\.co\.jp|dmm\.com|fanza|al\.dmm)/i.test(joinedUrls) || /(?:FANZA|DMM動画|DMMブックス)/i.test(full)) {
+    out.push("DMMリンク");
+  }
+  return out;
+}
+
+export function classifyNkGenre({ text = "", urls = [], bio = "", name = "", tactics = [], funnels = [], inRing = false, postCount = 0, repostsMade = 0 }) {
+  const joinedUrls = urls.filter(Boolean).join(" ").toLowerCase();
+  const full = (name + " " + bio + " " + text).trim();
+
+  if (/(?:ニューハーフ|(?<![a-zA-Z])NH(?![a-zA-Z])|MTF|MtF|性転換|トランス女性|トランスジェンダー|ホルモン注射|オペ済|女装NH)/i.test(full)) {
+    return "ニューハーフ";
+  }
+  if (/(?:男の娘|女装男子|女装子|女装っ子|女装垢|クロスドレス|メスイキ男子|スカート男子|女装さんと繋がりたい|#女装)/i.test(full)) {
+    return "男の娘・女装";
+  }
+  if (funnels.includes("ほしいものリスト") ||
+      /(?:PayPay乞食|PayPay送って|貢いで|お小遣いください|支援してください|支援希望|奢って|貢ぎ|乞食|アマギフください)/i.test(full)) {
+    return "乞食";
+  }
+  if (/(?:拡散専用|拡散垢|RT専用|リポスト専用|RT垢|相互RT垢|拡散希望専用|PR拡散)/i.test(name + " " + bio) ||
+      (postCount === 0 && repostsMade > 0) ||
+      (inRing && tactics.includes("相互RTリング・拡散") && postCount <= 1 && repostsMade >= 1)) {
+    return "拡散専用";
+  }
+  const hasMonetizeTactic = tactics.some(t => t !== "通常・タグ運用");
+  const hasMonetizeFunnel = funnels.length > 0;
+  const hasNekamaCue = /(?:裏垢女子|裏垢男子|裏垢さんと繋がりたい|おな電|見せ合い|ちん凸|通話募集|寝落ち通話|えろ|エロ|えっち|オナ|セフレ|抜ける|アダルト|ネカマ|メルレ|チャトレ|ランダムチャット)/i.test(full) ||
+    /(?:lnk-to\.com|linkmisty\.com|mgstage\.com|dmm\.co|myfans|candfans|happymail|pcmax|lite\.tiktok\.com)/i.test(joinedUrls);
+  if (hasMonetizeTactic || hasMonetizeFunnel || hasNekamaCue) {
+    return "ネカマ(アフィ)";
+  }
+  return "未分類";
+}
+
+export function classifyNkChara({ text = "", bio = "", name = "" }) {
+  const full = (name + " " + bio + " " + text).trim();
+  if (/(?:地雷系|地雷女子|量産型|ぴえん|病みかわ|ツインテ|黒髪ぱっつん|マイメロ|クロミ|サンリオ|コンカフェ|歌舞伎|トー横)/i.test(full)) return "地雷系";
+  if (/(?:メンヘラ|病み垢|病んでる|鬱|リスカ|OD|不眠|眠れない|構って|寂しい|寂しがり|かまって|依存|重め|情緒不安定|泣きたい)/i.test(full)) return "病み・メンヘラ";
+  if (/(?:ギャル|黒ギャル|白ギャル|金髪|派手髪|ハイトーン|ネイル|パリピ|ビッチ|ヤリマン|渋谷系|キャバ|ガルバ|ラウンジ)/i.test(full)) return "ギャル";
+  if (/(?:人妻|既婚|熟女|アラサー|アラフォー|30代|40代|お姉さん|大人女子|大人の|色気|ママ|不倫|レス|旦那|夫に内緒)/i.test(full)) return "人妻・大人系";
+  if (/(?:(?<![a-zA-Z])OL(?![a-zA-Z])|会社員|事務|看護師|ナース|保育士|歯科衛生士|(?<![a-zA-Z])JD(?![a-zA-Z])|女子大生|大学生|専門学生|新卒|仕事終わり|残業|退勤|スーツ)/i.test(full)) return "OL・JD";
+  if (/(?:オタク|腐女子|アニメ|漫画|ゲーム女子|ゲーマー|コスプレ|ボカロ|VTuber|推し活|原神|Apex|VALORANT|スプラ|DBD|配信者)/i.test(full)) return "オタク女子";
+  if (/(?:清楚|黒髪|おしとやか|真面目|純粋|控えめ|天然|癒し|おっとり|カフェ巡り|読書|ピアノ|上品|綺麗系)/i.test(full)) return "清楚";
+  if (/(?:あざと|甘えたい|甘えん坊|褒めて|撫でて|よしよし|可愛いって言って|えち|えっち|エッチ|ムラムラ|欲求不満|ドM|M女|変態|おねだり)/i.test(full)) return "あざとい系";
+  if (/(?:筋トレ|マッチョ|ジム|スポーツ男子|体育会|筋肉|ガタイ|男らしい|裏垢男子|タチ|兄貴|ごつい|体格|俺の|僕の)/i.test(full)) return "ごつい系";
+  return "不明";
+}
+
+export function classifyNkStage({ funnels = [], funnel = "なし", tactics = [], urls = [] }) {
+  const monetizeFunnels = new Set(["ASP・アフィリンク", "DMMリンク", "出会い系・招待", "ファンサイト", "ほしいものリスト", "リンク集"]);
+  if (funnels.some(f => monetizeFunnels.has(f))) return "収益化リンクあり";
+  const hasExt = urls.some(u => /^https?:\/\//i.test(u || "") && !/^(?:https?:\/\/)?(?:www\.)?(?:t\.co|x\.com|twitter\.com)\b/i.test(u || ""));
+  if (hasExt && (funnel === "ASP・アフィ" || funnel === "外部LP" || funnel === "リンク集" || funnel === "note・有料")) {
+    return "収益化リンクあり";
+  }
+  if (funnels.length > 0 || funnel !== "なし" || tactics.some(t => t !== "通常・タグ運用" && t !== "相互RTリング・拡散")) {
+    return "誘導段階";
+  }
+  return "インプ稼ぎ段階";
+}
+
+function jstDateStr(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  const j = new Date(d.getTime() + 9 * 3600000);
+  const pad = n => String(n).padStart(2, "0");
+  return j.getUTCFullYear() + "-" + pad(j.getUTCMonth() + 1) + "-" + pad(j.getUTCDate());
+}
+
+function buildPostInsights(p, acc) {
+  const bullets = [];
+  const flw = p.authorFollowers || 0;
+  const ratio = p.impPerFollower || 0;
+  if (p.isLowFollowerBuzz) {
+    bullets.push("フォロワー" + flw.toLocaleString("ja-JP") + "人に対し" + ratio + "倍の表示（少フォロワー拡散）");
+  } else if (ratio >= 5) {
+    bullets.push("フォロワー比" + ratio + "倍で通常より高いリーチを獲得");
+  }
+  if (p.velocityMode === "follow" && p.velocityDeltaImp > 0) {
+    bullets.push("直近追従で+" + p.velocityDeltaImp.toLocaleString("ja-JP") + " imp（" + p.impressionsPerHour + "/時）の増加を観測");
+  } else if (p.impressionsPerHour >= 30) {
+    bullets.push("投稿後平均 " + p.impressionsPerHour.toLocaleString("ja-JP") + " imp/時の高初速で推移");
+  }
+  if (p.mediaType === "video" || p.mediaType === "animated_gif") {
+    bullets.push("動画付き投稿でタイムライン滞在・拡散が伸びやすい形式");
+  } else if (p.mediaType === "photo") {
+    bullets.push("画像付きで視認性・クリック率を底上げ");
+  }
+  if ((p.repostedBy || []).length > 0 || (p.retweets || 0) >= 3) {
+    const who = (p.repostedBy || []).slice(0, 2).map(u => "@" + u).join(", ");
+    bullets.push("リポスト拡散あり（" + (p.retweets || 0) + "RT" + (who ? "・" + who : "") + "）");
+  }
+  if ((p.funnels || []).includes("リンク誘導文句") || (p.tactics || []).includes("リプ欄・固定誘導")) {
+    bullets.push("リプ欄・プロフ誘導型の2段階導線でクリックを誘発");
+  } else if ((p.expandedUrls || []).some(u => !/t\.co|x\.com|twitter\.com/i.test(u))) {
+    bullets.push("外部URL直貼りで遷移導線を直接配置");
+  }
+  if ((p.hashtags || []).length >= 3) {
+    bullets.push((p.hashtags || []).length + "個の複合タグで検索・おすすめ流入を確保");
+  }
+  if (p.engagementRate >= 3.0 && (p.likes || 0) >= 5) {
+    bullets.push("反応率" + p.engagementRate + "%・ブクマ" + (p.bookmarks || 0) + "件でアルゴリズム評価が上昇");
+  }
+  if (bullets.length < 2) {
+    if (p.hourJst >= 23 || p.hourJst <= 4) bullets.push("深夜帯（" + p.hourJst + "時JST）の競合薄タイムに投稿");
+    else if (p.hourJst >= 19 && p.hourJst <= 22) bullets.push("ゴールデン帯（" + p.hourJst + "時JST）のアクティブ層にリーチ");
+    else bullets.push("タグ検索・おすすめ経由の自然流入が中心");
+  }
+  return bullets.slice(0, 3);
+}
+
 export function computeAnalytics(rawData) {
   const nowIso = rawData.syncedAt || new Date().toISOString();
   const nowMs = new Date(nowIso).getTime();
@@ -314,6 +507,12 @@ export function computeAnalytics(rawData) {
   for (const r of reposts) {
     if (!repostsByPost.has(r.xPostId)) repostsByPost.set(r.xPostId, []);
     repostsByPost.get(r.xPostId).push(r);
+  }
+  const repostsByReposter = new Map();
+  for (const r of reposts) {
+    const rk = (r.reposterUsername || "").toLowerCase();
+    if (!rk) continue;
+    repostsByReposter.set(rk, (repostsByReposter.get(rk) || 0) + 1);
   }
 
   // Pre-detect RT ring posts & accounts from reposts overlap
@@ -371,10 +570,33 @@ export function computeAnalytics(rawData) {
       impressionsPerHour = Math.round((imp / ageH) * 10) / 10;
     }
 
+    const createdMs2 = new Date(p.createdAt || nowIso).getTime();
+    const ageH2 = Math.max((nowMs - createdMs2) / 3600000, 0.25);
+    let likesPerHr = Math.round((likes / ageH2) * 10) / 10;
+    if (velocityMode === "follow" && snaps.length >= 2) {
+      const prev2 = snaps[snaps.length - 2];
+      const curr2 = snaps[snaps.length - 1];
+      const dtH2 = (new Date(curr2.ts).getTime() - new Date(prev2.ts).getTime()) / 3600000;
+      if (dtH2 >= 0.05) {
+        const dLikes = Math.max(0, (curr2.likes ?? likes) - (prev2.likes ?? 0));
+        likesPerHr = Math.round((dLikes / dtH2) * 10) / 10;
+      }
+    }
+    const recentImpPerHr = velocityMode === "follow" ? impressionsPerHour : null;
     const impPerFollower = Math.round((imp / followers) * 100) / 100;
+    const likeRatio = Math.round((likes / followers) * 1000) / 1000;
+    const isLowFollowerBuzz = (acc?.followersCount ?? 0) < 1000 && (imp >= 3000 || impPerFollower >= 10);
     const engTotal = likes + rts + replies + bookmarks + quotes;
     const engagementRate = imp > 0 ? Math.round((engTotal / imp) * 1000) / 10 : 0;
     const hourJst = jstHour(p.createdAt || nowIso);
+    const dateJst = jstDateStr(p.createdAt || nowIso);
+    const repostedBy = [...new Set((repostsByPost.get(p.xPostId) || []).map(r => r.reposterUsername).filter(Boolean))];
+    const postFunnels = classifyNkFunnels({
+      text: p.text || "",
+      urls: [...(p.expandedUrls || []), ...(acc?.bioUrls || []), acc?.url || ""],
+      bio: acc?.description || "",
+      name: acc?.name || "",
+    });
 
     // Detect region if not set
     let region = p.region || null;
@@ -417,6 +639,13 @@ export function computeAnalytics(rawData) {
       region,
       prefecture,
       reposterCountObserved: (repostsByPost.get(p.xPostId) || []).length,
+      repostedBy,
+      likesPerHr,
+      recentImpPerHr,
+      likeRatio,
+      isLowFollowerBuzz,
+      dateJst,
+      funnels: postFunnels,
       series: snaps.length >= 2 ? snaps.map(s => [Math.round(new Date(s.ts).getTime() / 60000), s.impressions ?? 0, s.likes ?? 0]) : undefined,
     };
   });
@@ -619,11 +848,49 @@ export function computeAnalytics(rawData) {
     }
 
     const regionDet = detectRegionForText((acc.location || "") + " " + (acc.description || "") + " " + ap.map(p => p.text || "").join(" "));
+    const accUrls = [...(acc.bioUrls || []), acc.url || "", ...ap.flatMap(p => p.expandedUrls || [])];
+    const accPostText = ap.map(p => p.text || "").join(" ");
+    const accFunnels = classifyNkFunnels({
+      text: accPostText,
+      urls: accUrls,
+      bio: acc.description || "",
+      name: acc.name || "",
+    });
+    const genre = classifyNkGenre({
+      text: accPostText,
+      urls: accUrls,
+      bio: acc.description || "",
+      name: acc.name || "",
+      tactics: accTactics,
+      funnels: accFunnels,
+      inRing: ringAccountKeys.has(k),
+      postCount: ap.length,
+      repostsMade: repostsByReposter.get(k) || 0,
+    });
+    const chara = classifyNkChara({
+      text: accPostText,
+      bio: acc.description || "",
+      name: acc.name || "",
+    });
+    const stage = classifyNkStage({
+      funnels: accFunnels,
+      funnel,
+      tactics: accTactics,
+      urls: accUrls,
+    });
+    const tagFreq = new Map();
+    for (const p of ap) for (const h of p.hashtags || []) tagFreq.set(h, (tagFreq.get(h) || 0) + 1);
+    const accTopTags = [...tagFreq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([t]) => t);
 
     return {
       ...acc,
       status,
       funnel,
+      funnels: accFunnels,
+      genre,
+      chara,
+      stage,
+      topTags: accTopTags,
       tactics: accTactics,
       primaryTactic: accTactics[0],
       autoScore,
@@ -648,6 +915,19 @@ export function computeAnalytics(rawData) {
   });
 
   const enrichedAccMap = new Map(enrichedAccounts.map(a => [a.username.toLowerCase(), a]));
+
+  // Back-fill account taxonomy & deterministic insights onto posts
+  for (const p of posts) {
+    const ea = enrichedAccMap.get((p.authorUsername || "").toLowerCase());
+    p.authorGenre = ea?.genre || "未分類";
+    p.authorChara = ea?.chara || "不明";
+    p.authorStage = ea?.stage || "インプ稼ぎ段階";
+    p.authorStatus = ea?.status || "active";
+    if (!p.region && ea?.region) p.region = ea.region;
+    if (!p.prefecture && ea?.prefecture) p.prefecture = ea.prefecture;
+    p.funnels = [...new Set([...(p.funnels || []), ...(ea?.funnels || [])])];
+    p.insights = buildPostInsights(p, ea);
+  }
 
   // Dedicated account lists
   const organicGrowthAccounts = enrichedAccounts
@@ -1469,6 +1749,50 @@ export function computeAnalytics(rawData) {
       heatmap,
       tierBenchmarks,
       tacticSummary,
+      genreSummary: NK_GENRES.map(g => {
+        const gAccs = enrichedAccounts.filter(a => a.genre === g);
+        const gPosts = posts.filter(p => p.authorGenre === g);
+        return {
+          genre: g,
+          accountCount: gAccs.length,
+          postCount: gPosts.length,
+          activeCount: gAccs.filter(a => a.status === "active").length,
+          totalImpressions: gPosts.reduce((s, p) => s + (p.impressions || 0), 0),
+          medianImpressions: Math.round(median(gPosts.map(p => p.impressions || 0))),
+          medianVelocity: Math.round(median(gPosts.map(p => p.impressionsPerHour || 0)) * 10) / 10,
+          medianImpPerFollower: Math.round(median(gPosts.map(p => p.impPerFollower || 0)) * 100) / 100,
+        };
+      }),
+      charaSummary: NK_CHARAS.map(c => {
+        const cAccs = enrichedAccounts.filter(a => a.chara === c);
+        const cPosts = posts.filter(p => p.authorChara === c);
+        return {
+          chara: c,
+          accountCount: cAccs.length,
+          postCount: cPosts.length,
+          medianImpressions: Math.round(median(cPosts.map(p => p.impressions || 0))),
+          medianVelocity: Math.round(median(cPosts.map(p => p.impressionsPerHour || 0)) * 10) / 10,
+          medianImpPerFollower: Math.round(median(cPosts.map(p => p.impPerFollower || 0)) * 100) / 100,
+          maxImpressions: cPosts.length ? Math.max(...cPosts.map(p => p.impressions || 0)) : 0,
+        };
+      }),
+      funnelTacticSummary: NK_FUNNELS.map(f => {
+        const fAccs = enrichedAccounts.filter(a => (a.funnels || []).includes(f));
+        const fPosts = posts.filter(p => (p.funnels || []).includes(f));
+        return {
+          funnel: f,
+          accountCount: fAccs.length,
+          postCount: fPosts.length,
+          medianImpressions: Math.round(median(fPosts.map(p => p.impressions || 0))),
+          medianVelocity: Math.round(median(fPosts.map(p => p.impressionsPerHour || 0)) * 10) / 10,
+        };
+      }),
+      nkMeta: {
+        genres: NK_GENRES,
+        charas: NK_CHARAS,
+        stages: NK_STAGES,
+        funnels: NK_FUNNELS,
+      },
     },
   };
 }
