@@ -187,7 +187,7 @@ function mergeIntoHistory(hist, delta, runKind = "sync") {
   }
 
   // Keep posts from last 14 days (or up to 5000 posts)
-  const cutoff = Date.now() - 14 * 86400000;
+  const cutoff = Date.now() - 21 * 86400000;
   hist.posts = [...postMap.values()]
     .filter(p => !exMap.has((p.authorUsername || "").toLowerCase()))
     .filter(p => new Date(p.createdAt || ts).getTime() >= cutoff)

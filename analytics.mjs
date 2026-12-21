@@ -199,6 +199,109 @@ function detectRegionForText(text) {
   return null;
 }
 
+
+export const TACTIC_DEFINITIONS = [
+  { key: "TikTok Lite・ポイ活", short: "TikTok Lite", color: "#00f2ea", desc: "lite.tiktok.com招待リンク・ポイ活・PayPay報酬誘導" },
+  { key: "ランダムチャット誘導", short: "ランチャ誘導", color: "#f59e0b", desc: "ランダムチャット・斎藤さん・オルカ・ひまチャット等の通話/見せ合い誘導" },
+  { key: "ネカマ・裏垢導線", short: "ネカマ・裏垢", color: "#ec4899", desc: "裏垢女子・おな電・ちん凸・鍵垢誘導・ネカマ型テンプレ運用" },
+  { key: "出会い系・アダアフィ", short: "出会い・アダアフィ", color: "#ef4444", desc: "MGS動画・FANZA/DMM・myfans/candfans・ハピメ/ワクメ/PCMAX等のアフィ/LP" },
+  { key: "メルレ・チャトレ", short: "メルレ・チャトレ", color: "#a855f7", desc: "メルレ・チャトレ・ライブチャット紹介/稼働導線" },
+  { key: "海外垢・名義便乗/模倣", short: "海外垢・便乗", color: "#3b82f6", desc: "海外購入垢の日本語化・デスドル名義模倣・【速報】フェイク釣り＋転送リンク" },
+  { key: "リプ欄・固定誘導", short: "リプ欄・固定", color: "#14b8a6", desc: "「続きはリプ欄」「プロフから」「固定ポスト」「⏬【PR】」等の2段階導線" },
+  { key: "相互RTリング・拡散", short: "相互RTリング", color: "#f97316", desc: "複数垢での相互RT拡散・同一RT網・不自然なRT/表示比" },
+  { key: "通常・タグ運用", short: "通常タグ", color: "#64748b", desc: "上記の収益化・便乗手法に該当しない通常のタグ運用" },
+];
+
+const JP_ROMAJI_HINT = /(?:tanaka|suzuki|sato|yamada|takahashi|watanabe|ito|nakamura|kobayashi|yoshida|kato|sasaki|yamaguchi|matsumoto|inoue|kimura|hayashi|saito|shimizu|mori|abe|ikeda|hashimoto|yamashita|ishikawa|nakajima|maeda|fujita|ogawa|okada|goto|hasegawa|murakami|kondo|ishii|sakamoto|endo|aoki|fujii|nishimura|fukuda|ota|miura|fujiwara|okamoto|matsuda|nakagawa|nakano|harada|ono|tamura|takeuchi|kaneko|wada|nakayama|ishida|ueda|morita|kojima|shibata|hara|miyazaki|sakai|kudo|yokoyama|miyake|uchida|takagi|ando|taniguchi|ono|maruyama|imai|takeda|fujimoto|kono|ueno|sugiyama|chiba|kubo|matsui|iwasaki|sakurai|kinoshita|noguchi|matsuo|kikuchi|nomura|sano|onishi|sugimoto|arai|kuroda|hirano|kawaguchi|tani|yoshikawa|yama|kawa|mura|hina|yui|rina|momo|nana|kana|mana|saki|miku|riko|ayaka|haruka|sakura|mio|ren|kai|ryo|sho|ken|yu|aoi|sora|ura|aka|erot|tsuuwa|hima|neochi|yami|otona|japan|tokyo|osaka|kawaii|chan|kun|san|sama|desu|dayo|nyan|neko|inu|usagi)/i;
+
+function looksForeignHandle(username) {
+  const u = (username || "").trim();
+  if (!u || JP_ROMAJI_HINT.test(u)) return false;
+  // Classic western/foreign handle patterns like akmalflash, jacobkgsq632, kellypascallola, garay_mathias, joelporto92, kuchdarosa, crazy8044
+  return /^[a-zA-Z]{4,18}(?:_[a-zA-Z0-9]{2,14})?[0-9]{0,5}$/.test(u) && !/^[a-z]{1,3}[0-9]{5,}$/i.test(u);
+}
+
+export function classifyTactics({ text = "", urls = [], bio = "", name = "", username = "", createdAt = null, retweets = 0, impressions = 0, replies = 0, inRing = false, sourceTag = "" }) {
+  const joinedUrls = (urls || []).filter(Boolean).join(" ").toLowerCase();
+  const fullText = [text, bio, name].filter(Boolean).join(" ");
+  const found = [];
+
+  // 1. TikTok Lite・ポイ活
+  if (
+    /lite\.tiktok\.com|tiktok\.com\/t\/|moppy|hapitas|warau|pointi|powl/.test(joinedUrls) ||
+    /(?:TikTok\s*Lite|ティックトックライト|ティックトック\s*ライト|ポイ活|招待コード|紹介報酬|PayPay配布|PayPay[0-9,万]+円|招待リンク.*(?:円|報酬|PayPay))/i.test(fullText) ||
+    sourceTag === "tactic:tiktok_lite_url" || sourceTag === "tactic:tiktok_lite_invite"
+  ) {
+    found.push("TikTok Lite・ポイ活");
+  }
+
+  // 2. ランダムチャット誘導
+  if (
+    /randomchat|himachat|saitousan|orca\.jp|yay\.space/.test(joinedUrls) ||
+    /(?:ランダムチャット|ランチャ|ひまチャット|斎藤さん|オルカ|見せ合い.*チャット|チャット.*見せ合い)/i.test(fullText) ||
+    sourceTag === "tactic:random_chat_main" || sourceTag === "tactic:random_chat_lnk"
+  ) {
+    found.push("ランダムチャット誘導");
+  }
+
+  // 3. ネカマ・裏垢導線
+  if (
+    /(?:#裏垢女子|#裏垢|#おな電|#オナ電|#ちん凸|#チン凸|#マン凸|#見せ合い|#エロ通話|裏垢女子|ネカマ|見せ合いする|えっち.*通話|おな電|鍵垢で.*動画|抜ける動画|オカズ.*提供)/i.test(fullText)
+  ) {
+    found.push("ネカマ・裏垢導線");
+  }
+
+  // 4. 出会い系・アダアフィ
+  if (
+    /mgstage\.com|mgs_affiliate|dmm\.co\.jp|fanza|myfans\.jp|candfans\.jp|fantia\.jp|onlyfans\.com|happymail|550909|pcmax|mintj|ikukuru|194964|a8\.net|accesstrade|afb\.ne\.jp/.test(joinedUrls) ||
+    /(?:ハッピーメール|ハピメ|ワクワクメール|ワクメ|PCMAX|Jメール|イククル|FANZA|MGS動画|myfans|candfans|fantia|アダアフィ|抜きTOK|抜き抜きTOK|厳選された抜ける動画|【PR】.*デビュー|情状酌量.*デビュー)/i.test(fullText) ||
+    sourceTag === "tactic:deai_asp" || sourceTag === "tactic:adaafi_mgs_fanza" || sourceTag === "tactic:adaafi_myfans"
+  ) {
+    found.push("出会い系・アダアフィ");
+  }
+
+  // 5. メルレ・チャトレ
+  if (
+    /mocom|vi-vo|famu|angel-live|chatpia|dxlive|dmm\.co\.jp\/live/.test(joinedUrls) ||
+    /(?:メルレ|チャトレ|メールレディ|チャットレディ|ライブチャット|ビーボ|モコム|ファム|ノンアダ|アダ稼働)/i.test(fullText) ||
+    sourceTag === "tactic:merure_chatre"
+  ) {
+    found.push("メルレ・チャトレ");
+  }
+
+  // 6. 海外垢・名義便乗/模倣
+  const accAgeYears = createdAt ? (Date.now() - new Date(createdAt).getTime()) / (365.25 * 86400000) : 0;
+  const hasRedirector = /linkmisty\.com|lnk-to\.com|bit\.ly|tinyurl\.com|cutt\.ly|rebrand\.ly/.test(joinedUrls);
+  const hasImpersonationOrBait = /(?:デスドル|DEATHDOL|Deathdol|名前の書かれた者は晒される|【速報】.*(?:暴露|流出|結婚|事故|逮捕|映像|コカイン|破局)|抜きTOK|抜き抜きTOK|厳選された抜ける動画)/i.test(fullText);
+  const hasJapaneseText = /[ぁ-んァ-ヶ一-龥]/.test(fullText);
+  const isForeignPurchased = looksForeignHandle(username) && hasJapaneseText && (
+    (accAgeYears >= 5 && (found.length > 0 || inRing)) ||
+    hasRedirector ||
+    hasImpersonationOrBait ||
+    /^[a-z]{4,10}[a-z]{3,6}[0-9]{2,4}$/.test(username || "") && (found.length > 0 || inRing)
+  );
+  if (hasImpersonationOrBait || (hasRedirector && hasJapaneseText) || isForeignPurchased) {
+    found.push("海外垢・名義便乗/模倣");
+  }
+
+  // 7. リプ欄・固定誘導
+  if (
+    /(?:リプ欄|リプに|返信欄|固定ポスト|固定ツイート|固定から|プロフのリンク|プロフから|プロフに貼|プロフURL|プロフ見て|続きはリプ|続きはプロフ|リンクはリプ|鍵垢.*リンク|⏬.*【PR】)/i.test(fullText)
+  ) {
+    found.push("リプ欄・固定誘導");
+  }
+
+  // 8. 相互RTリング・拡散
+  const abnormalRtRatio = retweets >= 15 && impressions > 0 && (retweets / impressions) >= 0.008;
+  const highRtLowReply = retweets >= 30 && replies <= 5;
+  if (inRing || abnormalRtRatio || highRtLowReply) {
+    found.push("相互RTリング・拡散");
+  }
+
+  if (!found.length) found.push("通常・タグ運用");
+  return found;
+}
+
 export function computeAnalytics(rawData) {
   const nowIso = rawData.syncedAt || new Date().toISOString();
   const nowMs = new Date(nowIso).getTime();
@@ -211,6 +314,27 @@ export function computeAnalytics(rawData) {
   for (const r of reposts) {
     if (!repostsByPost.has(r.xPostId)) repostsByPost.set(r.xPostId, []);
     repostsByPost.get(r.xPostId).push(r);
+  }
+
+  // Pre-detect RT ring posts & accounts from reposts overlap
+  const ringPostIds = new Set();
+  const ringAccountKeys = new Set();
+  for (const [pid, rlist] of repostsByPost.entries()) {
+    if (rlist.length >= 3) {
+      ringPostIds.add(pid);
+      for (const r of rlist) {
+        if (r.authorUsername) ringAccountKeys.add(r.authorUsername.toLowerCase());
+        if (r.reposterUsername) ringAccountKeys.add(r.reposterUsername.toLowerCase());
+      }
+    }
+  }
+  const reposterPostCounts = new Map();
+  for (const r of reposts) {
+    const rk = (r.reposterUsername || "").toLowerCase();
+    reposterPostCounts.set(rk, (reposterPostCounts.get(rk) || 0) + 1);
+  }
+  for (const [rk, cnt] of reposterPostCounts.entries()) {
+    if (cnt >= 2) ringAccountKeys.add(rk);
   }
 
   // 1. Enrich posts with velocity & ratios
@@ -263,8 +387,24 @@ export function computeAnalytics(rawData) {
       }
     }
 
+    const pTactics = classifyTactics({
+      text: p.text || "",
+      urls: [...(p.expandedUrls || []), ...(acc?.bioUrls || []), acc?.url || ""],
+      bio: acc?.description || "",
+      name: acc?.name || "",
+      username: p.authorUsername || "",
+      createdAt: acc?.createdAt || null,
+      retweets: rts,
+      impressions: imp,
+      replies,
+      inRing: ringPostIds.has(p.xPostId) || ringAccountKeys.has((p.authorUsername || "").toLowerCase()),
+      sourceTag: p.sourceTag || "",
+    });
+
     return {
       ...p,
+      tactics: pTactics,
+      primaryTactic: pTactics[0],
       authorFollowers: acc?.followersCount ?? 0,
       authorName: acc?.name || p.authorUsername,
       impressionsPerHour,
@@ -350,6 +490,22 @@ export function computeAnalytics(rawData) {
     }
 
     const funnel = classifyFunnel(acc, ap);
+    const accTacticSet = new Set();
+    for (const p of ap) for (const t of (p.tactics || [])) if (t !== "通常・タグ運用") accTacticSet.add(t);
+    const directAccTactics = classifyTactics({
+      text: ap.map(p => p.text || "").join(" "),
+      urls: [...(acc.bioUrls || []), acc.url || "", ...ap.flatMap(p => p.expandedUrls || [])],
+      bio: acc.description || "",
+      name: acc.name || "",
+      username: acc.username || "",
+      createdAt: acc.createdAt || null,
+      retweets: totalRts,
+      impressions: totalImp,
+      replies: ap.reduce((s, p) => s + (p.replies || 0), 0),
+      inRing: ringAccountKeys.has(k),
+    });
+    for (const t of directAccTactics) if (t !== "通常・タグ運用") accTacticSet.add(t);
+    const accTactics = accTacticSet.size ? TACTIC_DEFINITIONS.map(d => d.key).filter(k2 => accTacticSet.has(k2)) : ["通常・タグ運用"];
 
     // Automation suspicion (0-100 across 7 patterns) with detailed breakdown
     const autoBreakdown = [];
@@ -468,6 +624,8 @@ export function computeAnalytics(rawData) {
       ...acc,
       status,
       funnel,
+      tactics: accTactics,
+      primaryTactic: accTactics[0],
       autoScore,
       autoFlagged: autoScore >= 40,
       autoReasons,
@@ -1209,6 +1367,80 @@ export function computeAnalytics(rawData) {
     };
   });
 
+  // 8. Multi-Tactic Summary (side-by-side monetization & growth tactics)
+  const tacticSummary = TACTIC_DEFINITIONS.map(def => {
+    const tPosts = posts.filter(p => (p.tactics || []).includes(def.key));
+    const tAccs = enrichedAccounts.filter(a => (a.tactics || []).includes(def.key));
+    const domainCounts = new Map();
+    for (const p of tPosts) {
+      for (const rawUrl of p.expandedUrls || []) {
+        try {
+          const host = new URL(rawUrl).hostname.replace(/^www\./, "").toLowerCase();
+          if (/^(t\.co|x\.com|twitter\.com)$/.test(host)) continue;
+          domainCounts.set(host, (domainCounts.get(host) || 0) + 1);
+        } catch {}
+      }
+    }
+    const topDomains = [...domainCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([domain, count]) => ({ domain, count }));
+    const topPosts = [...tPosts]
+      .sort((a, b) => (b.impressions || 0) - (a.impressions || 0))
+      .slice(0, 6)
+      .map(p => ({
+        xPostId: p.xPostId,
+        authorUsername: p.authorUsername,
+        text: (p.text || "").slice(0, 140),
+        impressions: p.impressions || 0,
+        likes: p.likes || 0,
+        retweets: p.retweets || 0,
+        impressionsPerHour: p.impressionsPerHour || 0,
+        impPerFollower: p.impPerFollower || 0,
+        createdAt: p.createdAt,
+        expandedUrls: (p.expandedUrls || []).slice(0, 2),
+        tactics: p.tactics || [],
+      }));
+    const topAccounts = [...tAccs]
+      .sort((a, b) => (b.totalImpressions || 0) - (a.totalImpressions || 0))
+      .slice(0, 6)
+      .map(a => ({
+        username: a.username,
+        name: a.name,
+        followersCount: a.followersCount || 0,
+        totalImpressions: a.totalImpressions || 0,
+        maxImpPerFollower: a.maxImpPerFollower || 0,
+        funnel: a.funnel,
+        tactics: a.tactics || [],
+        createdAt: a.createdAt || null,
+      }));
+    const topHooks = [...tPosts]
+      .filter(p => (p.impressions || 0) >= 50)
+      .sort((a, b) => (b.impressions || 0) - (a.impressions || 0))
+      .slice(0, 4)
+      .map(p => ({
+        hook: ((p.text || "").split(/\r?\n/)[0] || "").replace(/https?:\/\/\S+/g, "").trim().slice(0, 64),
+        impressions: p.impressions || 0,
+        authorUsername: p.authorUsername,
+      }))
+      .filter(h => h.hook.length >= 4);
+
+    return {
+      tactic: def.key,
+      short: def.short,
+      color: def.color,
+      description: def.desc,
+      accountCount: tAccs.length,
+      postCount: tPosts.length,
+      medianImpressions: Math.round(median(tPosts.map(p => p.impressions || 0))),
+      medianVelocity: Math.round(median(tPosts.map(p => p.impressionsPerHour || 0)) * 10) / 10,
+      medianImpPerFollower: Math.round(median(tPosts.map(p => p.impPerFollower || 0)) * 100) / 100,
+      medianER: Math.round(median(tPosts.map(p => p.engagementRate || 0)) * 10) / 10,
+      maxImpressions: tPosts.length ? Math.max(...tPosts.map(p => p.impressions || 0)) : 0,
+      topDomains,
+      topHooks,
+      topAccounts,
+      topPosts,
+    };
+  });
+
   return {
     ...rawData,
     syncedAt: nowIso,
@@ -1236,6 +1468,7 @@ export function computeAnalytics(rawData) {
       playbooks,
       heatmap,
       tierBenchmarks,
+      tacticSummary,
     },
   };
 }
