@@ -277,6 +277,7 @@ export function computeAnalytics(rawData) {
       region,
       prefecture,
       reposterCountObserved: (repostsByPost.get(p.xPostId) || []).length,
+      series: snaps.length >= 2 ? snaps.map(s => [Math.round(new Date(s.ts).getTime() / 60000), s.impressions ?? 0, s.likes ?? 0]) : undefined,
     };
   });
 
@@ -350,41 +351,104 @@ export function computeAnalytics(rawData) {
 
     const funnel = classifyFunnel(acc, ap);
 
-    // Automation suspicion (0-100 across 7 patterns)
+    // Automation suspicion (0-100 across 7 patterns) with detailed breakdown
+    const autoBreakdown = [];
     let autoScore = 0;
     const autoReasons = [];
+
+    // 1. Fixed minute/hour
+    let s1 = 0, d1 = "投稿2件未満";
     if (ap.length >= 2) {
-      // 1. Fixed minute/hour
       const mins = ap.map(p => jstMinute(p.createdAt));
       const sameMin = mins.filter(m => Math.abs(m - mins[0]) <= 1).length;
-      if (sameMin >= 2 && sameMin === ap.length) { autoScore += 20; autoReasons.push("固定分投稿"); }
-      // 2. Constant interval
-      if (ap.length >= 3) {
-        const gaps = [];
-        for (let i = 1; i < ap.length; i++) gaps.push((new Date(ap[i].createdAt) - new Date(ap[i - 1].createdAt)) / 60000);
-        const avgGap = gaps.reduce((a, b) => a + b, 0) / gaps.length;
-        const maxDev = Math.max(...gaps.map(g => Math.abs(g - avgGap)));
-        if (avgGap >= 5 && maxDev <= avgGap * 0.15) { autoScore += 20; autoReasons.push("等間隔投稿"); }
+      if (sameMin >= 2 && sameMin === ap.length) {
+        s1 = 20; d1 = "全" + ap.length + "件が毎時" + mins[0] + "分前後";
+        autoReasons.push("固定分投稿");
+      } else {
+        d1 = "分のばらつきあり";
       }
-      // 3. Template text
-      const norms = ap.map(p => trigrams(normalizeTextForSim(p.text)));
-      let highSim = 0;
-      for (let i = 1; i < norms.length; i++) if (jaccard(norms[0], norms[i]) >= 0.65) highSim++;
-      if (highSim >= 1) { autoScore += 22; autoReasons.push("定型文連投"); }
-      // 4. Identical tag set
-      const tagSets = ap.map(p => [...(p.hashtags || [])].map(h => h.toLowerCase()).sort().join("|")).filter(Boolean);
-      if (tagSets.length >= 2 && new Set(tagSets).size === 1) { autoScore += 18; autoReasons.push("同一タグセット"); }
-      // 5. 24h activity
-      const hours = ap.map(p => p.hourJst);
-      if (hours.some(h => h >= 2 && h <= 5) && hours.some(h => h >= 10 && h <= 17)) { autoScore += 12; autoReasons.push("24時間稼働"); }
     }
+    autoBreakdown.push({ key: "fixedMin", label: "固定分投稿", score: s1, max: 20, detail: d1 });
+
+    // 2. Constant interval
+    let s2 = 0, d2 = "投稿3件未満";
+    if (ap.length >= 3) {
+      const gaps = [];
+      for (let i = 1; i < ap.length; i++) gaps.push((new Date(ap[i].createdAt) - new Date(ap[i - 1].createdAt)) / 60000);
+      const avgGap = gaps.reduce((a, b) => a + b, 0) / gaps.length;
+      const maxDev = Math.max(...gaps.map(g => Math.abs(g - avgGap)));
+      if (avgGap >= 5 && maxDev <= avgGap * 0.15) {
+        s2 = 20; d2 = "平均" + Math.round(avgGap) + "分間隔 (誤差±" + Math.round(maxDev) + "分)";
+        autoReasons.push("等間隔投稿");
+      } else {
+        d2 = "不規則間隔";
+      }
+    }
+    autoBreakdown.push({ key: "constGap", label: "等間隔投稿", score: s2, max: 20, detail: d2 });
+
+    // 3. Template text
+    let s3 = 0, d3 = "投稿2件未満";
+    if (ap.length >= 2) {
+      const norms = ap.map(p => trigrams(normalizeTextForSim(p.text)));
+      let highSim = 0, maxSim = 0;
+      for (let i = 1; i < norms.length; i++) {
+        const sim = jaccard(norms[0], norms[i]);
+        if (sim > maxSim) maxSim = sim;
+        if (sim >= 0.65) highSim++;
+      }
+      if (highSim >= 1) {
+        s3 = 22; d3 = "最大類似度 " + Math.round(maxSim * 100) + "%";
+        autoReasons.push("定型文連投");
+      } else {
+        d3 = "最大類似度 " + Math.round(maxSim * 100) + "%";
+      }
+    }
+    autoBreakdown.push({ key: "template", label: "定型文連投", score: s3, max: 22, detail: d3 });
+
+    // 4. Identical tag set
+    let s4 = 0, d4 = "タグ付き2件未満";
+    if (ap.length >= 2) {
+      const tagSets = ap.map(p => [...(p.hashtags || [])].map(h => h.toLowerCase()).sort().join("|")).filter(Boolean);
+      if (tagSets.length >= 2 && new Set(tagSets).size === 1) {
+        s4 = 18; d4 = tagSets.length + "件連続で同一タグ構成";
+        autoReasons.push("同一タグセット");
+      } else if (tagSets.length >= 2) {
+        d4 = new Set(tagSets).size + "パターンのタグ構成";
+      }
+    }
+    autoBreakdown.push({ key: "sameTags", label: "同一タグセット", score: s4, max: 18, detail: d4 });
+
+    // 5. 24h activity
+    let s5 = 0, d5 = "時間帯偏りあり";
+    if (ap.length >= 2) {
+      const hours = ap.map(p => p.hourJst);
+      if (hours.some(h => h >= 2 && h <= 5) && hours.some(h => h >= 10 && h <= 17)) {
+        s5 = 12; d5 = "深夜(2-5時)と日中(10-17時)の両方で稼働";
+        autoReasons.push("24時間稼働");
+      } else {
+        d5 = "稼働時間: " + [...new Set(hours)].sort((a,b)=>a-b).slice(0,4).map(h=>h+"時").join(",");
+      }
+    }
+    autoBreakdown.push({ key: "allDay", label: "24時間稼働", score: s5, max: 12, detail: d5 });
+
     // 6. High volume
     const accAgeDays = acc.createdAt ? Math.max((nowMs - new Date(acc.createdAt).getTime()) / 86400000, 1) : 365;
     const tweetsPerDay = (acc.tweetCount || 0) / accAgeDays;
-    if (tweetsPerDay >= 25 || ap.length >= 5) { autoScore += 18; autoReasons.push("高頻度投稿"); }
+    let s6 = 0, d6 = "日平均 " + (Math.round(tweetsPerDay * 10) / 10) + "件 / 観測 " + ap.length + "件";
+    if (tweetsPerDay >= 25 || ap.length >= 5) {
+      s6 = 18; autoReasons.push("高頻度投稿");
+    }
+    autoBreakdown.push({ key: "highVol", label: "高頻度投稿", score: s6, max: 18, detail: d6 });
+
     // 7. Simultaneous posting group
-    if (simultaneousUsers.has(k)) { autoScore += 15; autoReasons.push("同時刻投稿一致"); }
-    autoScore = Math.min(100, autoScore);
+    let s7 = 0, d7 = "同時刻一致なし";
+    if (simultaneousUsers.has(k)) {
+      s7 = 15; d7 = "5分以内・同一複合タグの他垢あり";
+      autoReasons.push("同時刻投稿一致");
+    }
+    autoBreakdown.push({ key: "simul", label: "同時刻投稿一致", score: s7, max: 15, detail: d7 });
+
+    autoScore = Math.min(100, s1 + s2 + s3 + s4 + s5 + s6 + s7);
 
     // Check DM solicitation spam exclusion
     const fullText = (acc.description || "") + " " + ap.map(p => p.text || "").join(" ");
@@ -407,6 +471,7 @@ export function computeAnalytics(rawData) {
       autoScore,
       autoFlagged: autoScore >= 40,
       autoReasons,
+      autoBreakdown,
       postCountObserved: ap.length,
       totalImpressions: totalImp,
       medianImpressions: Math.round(medImp),
@@ -831,6 +896,319 @@ export function computeAnalytics(rawData) {
     scoreChanges.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
   }
 
+  // 7. Superior Analytics: Playbooks, 24h Heatmap, Follower-Tier Benchmarks
+  const tagCategoryMap = new Map();
+  const categoryOrder = [];
+  for (const t of enrichedTags) {
+    const cat = t.category || "その他";
+    tagCategoryMap.set(t.name.toLowerCase(), cat);
+    if (!categoryOrder.includes(cat)) categoryOrder.push(cat);
+  }
+
+  function cleanBodyForLength(text) {
+    const stripped = (text || "")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/[#＃][^\s#＃]+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (stripped.length > 0) return stripped;
+    return (text || "").replace(/https?:\/\/\S+/g, "").trim();
+  }
+
+  function extractOpeningHook(text) {
+    const lines = (text || "")
+      .replace(/https?:\/\/\S+/g, "")
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(Boolean);
+    for (const line of lines) {
+      const noTags = line.replace(/[#＃][^\s#＃]+/g, "").trim();
+      if (noTags.length >= 4) {
+        return noTags.length > 58 ? noTags.slice(0, 58) + "…" : noTags;
+      }
+    }
+    return "";
+  }
+
+  function compute24hArray(postList) {
+    return Array.from({ length: 24 }, (_, hour) => {
+      const hp = postList.filter(p => p.hourJst === hour);
+      return {
+        hour,
+        count: hp.length,
+        medianImpressions: Math.round(median(hp.map(p => p.impressions || 0))),
+        medianImpPerFollower: Math.round(median(hp.map(p => p.impPerFollower || 0)) * 100) / 100,
+        medianER: Math.round(median(hp.map(p => p.engagementRate || 0)) * 10) / 10,
+        avgVelocity: hp.length ? Math.round((hp.reduce((s, p) => s + (p.impressionsPerHour || 0), 0) / hp.length) * 10) / 10 : 0,
+      };
+    });
+  }
+
+  function buildPlaybookForPosts(genreName, gp) {
+    const nonRt = gp.filter(p => !p.isRepost);
+    const sample = nonRt.length ? nonRt : gp;
+    const total = sample.length || 1;
+    const accSet = new Set(sample.map(p => (p.authorUsername || "").toLowerCase()));
+
+    // Media vs Text stats
+    const mediaDefs = [
+      { type: "photo", label: "画像付き", fn: p => p.mediaType === "photo" },
+      { type: "video", label: "動画・GIF付き", fn: p => p.mediaType === "video" || p.mediaType === "animated_gif" },
+      { type: "text", label: "テキストのみ", fn: p => !p.mediaType },
+    ];
+    const mediaStats = mediaDefs.map(md => {
+      const mp = sample.filter(md.fn);
+      return {
+        type: md.type,
+        label: md.label,
+        count: mp.length,
+        sharePct: Math.round((mp.length / total) * 1000) / 10,
+        medianImpressions: Math.round(median(mp.map(p => p.impressions || 0))),
+        medianImpPerFollower: Math.round(median(mp.map(p => p.impPerFollower || 0)) * 100) / 100,
+        medianER: Math.round(median(mp.map(p => p.engagementRate || 0)) * 10) / 10,
+      };
+    });
+
+    // Character-length buckets
+    const lenDefs = [
+      { bucket: "〜30字", min: 0, max: 30 },
+      { bucket: "31〜80字", min: 31, max: 80 },
+      { bucket: "81〜140字", min: 81, max: 140 },
+      { bucket: "141字〜", min: 141, max: Infinity },
+    ];
+    const lengthStats = lenDefs.map(ld => {
+      const lp = sample.filter(p => {
+        const n = cleanBodyForLength(p.text).length;
+        return n >= ld.min && n <= ld.max;
+      });
+      return {
+        bucket: ld.bucket,
+        count: lp.length,
+        sharePct: Math.round((lp.length / total) * 1000) / 10,
+        medianImpressions: Math.round(median(lp.map(p => p.impressions || 0))),
+        medianImpPerFollower: Math.round(median(lp.map(p => p.impPerFollower || 0)) * 100) / 100,
+        medianER: Math.round(median(lp.map(p => p.engagementRate || 0)) * 10) / 10,
+      };
+    });
+
+    // Top opening hooks (real posts, deduplicated)
+    const hookRanked = [...sample]
+      .filter(p => (p.impressions || 0) >= 20)
+      .sort((a, b) => (b.impPerFollower * 3 + Math.log10(Math.max(b.impressions, 10)) * 15 + (b.impressionsPerHour || 0) * 0.25) - (a.impPerFollower * 3 + Math.log10(Math.max(a.impressions, 10)) * 15 + (a.impressionsPerHour || 0) * 0.25));
+    const hookSource = hookRanked.length >= 4 ? hookRanked : [...sample].sort((a, b) => (b.impressions || 0) - (a.impressions || 0));
+    const seenHooks = new Set();
+    const topHooks = [];
+    for (const p of hookSource) {
+      const hook = extractOpeningHook(p.text);
+      if (!hook) continue;
+      const normKey = hook.toLowerCase().replace(/[\s、。！？!?,\.・〜~…]/g, "").slice(0, 16);
+      if (seenHooks.has(normKey)) continue;
+      seenHooks.add(normKey);
+      topHooks.push({
+        hook,
+        impressions: p.impressions || 0,
+        impPerFollower: p.impPerFollower || 0,
+        impressionsPerHour: p.impressionsPerHour || 0,
+        engagementRate: p.engagementRate || 0,
+        authorUsername: p.authorUsername,
+        authorFollowers: p.authorFollowers || 0,
+        xPostId: p.xPostId,
+        mediaType: p.mediaType || "text",
+        hourJst: p.hourJst,
+      });
+      if (topHooks.length >= 8) break;
+    }
+
+    // Top winning 2-tag and 3-tag combos
+    const combo2Map = new Map();
+    const combo3Map = new Map();
+    for (const p of sample) {
+      const hs = [...new Set((p.hashtags || []).map(h => h.trim()).filter(Boolean))].slice(0, 6);
+      if (hs.length < 2) continue;
+      hs.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+      for (let i = 0; i < hs.length; i++) {
+        for (let j = i + 1; j < hs.length; j++) {
+          const k2 = hs[i].toLowerCase() + "||" + hs[j].toLowerCase();
+          if (!combo2Map.has(k2)) combo2Map.set(k2, { tags: [hs[i], hs[j]], posts: [] });
+          combo2Map.get(k2).posts.push(p);
+          for (let l = j + 1; l < hs.length; l++) {
+            const k3 = k2 + "||" + hs[l].toLowerCase();
+            if (!combo3Map.has(k3)) combo3Map.set(k3, { tags: [hs[i], hs[j], hs[l]], posts: [] });
+            combo3Map.get(k3).posts.push(p);
+          }
+        }
+      }
+    }
+    function finalizeCombos(cMap) {
+      const all = [...cMap.values()].map(c => ({
+        tags: c.tags,
+        copyText: c.tags.join(" "),
+        count: c.posts.length,
+        medianImpressions: Math.round(median(c.posts.map(p => p.impressions || 0))),
+        medianImpPerFollower: Math.round(median(c.posts.map(p => p.impPerFollower || 0)) * 100) / 100,
+        medianER: Math.round(median(c.posts.map(p => p.engagementRate || 0)) * 10) / 10,
+      }));
+      const minCount = all.some(c => c.count >= 2) ? 2 : 1;
+      return all
+        .filter(c => c.count >= minCount)
+        .sort((a, b) => (b.medianImpPerFollower * Math.log2(b.count + 1) + Math.log10(Math.max(b.medianImpressions, 10)) * 2) - (a.medianImpPerFollower * Math.log2(a.count + 1) + Math.log10(Math.max(a.medianImpressions, 10)) * 2))
+        .slice(0, 6);
+    }
+    const combos2 = finalizeCombos(combo2Map);
+    const combos3 = finalizeCombos(combo3Map);
+
+    // Best hours for this genre
+    const h24 = compute24hArray(sample);
+    const activeHours = h24.filter(x => x.count >= 2).sort((a, b) => (b.medianImpPerFollower * 2 + Math.log10(Math.max(b.medianImpressions, 10)) * 3) - (a.medianImpPerFollower * 2 + Math.log10(Math.max(a.medianImpressions, 10)) * 3));
+    const bestHours = (activeHours.length ? activeHours : h24.filter(x => x.count > 0).sort((a, b) => b.medianImpressions - a.medianImpressions)).slice(0, 3);
+
+    const bestMedia = [...mediaStats].filter(m => m.count >= 2).sort((a, b) => b.medianImpPerFollower - a.medianImpPerFollower || b.medianImpressions - a.medianImpressions)[0] || mediaStats[0];
+    const bestLen = [...lengthStats].filter(l => l.count >= 2).sort((a, b) => b.medianImpPerFollower - a.medianImpPerFollower || b.medianImpressions - a.medianImpressions)[0] || lengthStats[0];
+
+    const bestHourLabel = bestHours.length ? bestHours.slice(0, 2).map(h => h.hour + "時台").join(" / ") : "21時台 / 23時台";
+    const comboA = combos3[0]?.copyText || combos2[0]?.copyText || (enrichedTags.find(t => t.category === genreName)?.copyTagSet || enrichedTags[0]?.copyTagSet || "");
+    const comboB = combos2[0]?.copyText || combos3[1]?.copyText || comboA;
+    const comboC = combos3[1]?.copyText || combos2[1]?.copyText || comboA;
+
+    const templates = [
+      {
+        title: "初速重視・短文フック型（" + bestLen.bucket + "推奨）",
+        why: bestMedia.label + "が中央倍率 " + bestMedia.medianImpPerFollower + "x・" + bestLen.bucket + "帯が " + bestLen.medianImpPerFollower + "x で優勢",
+        bestHour: bestHourLabel,
+        bestMedia: bestMedia.label,
+        bestLength: bestLen.bucket,
+        copyText: "（一言フック：今の気分・状況）\n\n・（条件/年齢層・地域など）\n・（通話/DM/反応のきっかけ）\n\nいいねかリプくれたら反応します！\n" + comboA,
+      },
+      {
+        title: "少フォロワー高倍率・共感問いかけ型",
+        why: "上位タグ組み合わせ（" + (combos2[0]?.medianImpPerFollower || bestMedia.medianImpPerFollower) + "x）と反応導線でERを底上げ",
+        bestHour: bestHourLabel,
+        bestMedia: bestMedia.label,
+        bestLength: "31〜80字",
+        copyText: "（共感・問いかけの1行目）\n\n今ひまな人いる？\n（自分の雰囲気・話したいテーマを一言）\n\n気軽にいいね・DMどうぞ◎\n" + comboB,
+      },
+      {
+        title: "保存・プロフィール遷移狙い型（自己紹介つき）",
+        why: "複数タグ流入（" + (combos3[1]?.count || combos3[0]?.count || 1) + "件観測）＋箇条書きでプロフ遷移を促進",
+        bestHour: bestHourLabel,
+        bestMedia: "画像付き / テキスト",
+        bestLength: "81〜140字",
+        copyText: "（キャッチーな導入1行目）\n\n◎（自分の属性・好きなこと）\n◎（時間帯・よく話す話題）\n◎（こんな人と仲良くなりたい）\n\n気になったらプロフからどうぞ！\n" + comboC,
+      },
+    ];
+
+    return {
+      genre: genreName,
+      postCount: sample.length,
+      accountCount: accSet.size,
+      medianImpressions: Math.round(median(sample.map(p => p.impressions || 0))),
+      medianImpPerFollower: Math.round(median(sample.map(p => p.impPerFollower || 0)) * 100) / 100,
+      medianER: Math.round(median(sample.map(p => p.engagementRate || 0)) * 10) / 10,
+      bestMedia: bestMedia.label,
+      bestLength: bestLen.bucket,
+      bestHours: bestHours.map(h => h.hour),
+      mediaStats,
+      lengthStats,
+      topHooks,
+      combos2,
+      combos3,
+      templates,
+    };
+  }
+
+  const postsByGenre = new Map();
+  for (const cat of categoryOrder) postsByGenre.set(cat, []);
+  for (const p of posts) {
+    const matchedCats = new Set();
+    for (const h of p.hashtags || []) {
+      const cat = tagCategoryMap.get(h.toLowerCase());
+      if (cat) matchedCats.add(cat);
+    }
+    if (p.sourceTag) {
+      const cat = tagCategoryMap.get(p.sourceTag.toLowerCase());
+      if (cat) matchedCats.add(cat);
+    }
+    for (const cat of matchedCats) postsByGenre.get(cat).push(p);
+  }
+
+  const playbooks = {
+    genres: ["全体", ...categoryOrder],
+    byGenre: {
+      "全体": buildPlaybookForPosts("全体", posts),
+      ...Object.fromEntries(categoryOrder.map(cat => [cat, buildPlaybookForPosts(cat, postsByGenre.get(cat) || [])])),
+    },
+  };
+
+  // 24-Hour JST Posting Heatmap
+  const heatmap = {
+    overall: compute24hArray(posts),
+    byGenre: Object.fromEntries(categoryOrder.map(cat => [cat, compute24hArray(postsByGenre.get(cat) || [])])),
+    byTag: enrichedTags.map(t => {
+      const tLower = t.name.toLowerCase();
+      const tp = posts.filter(p => (p.hashtags || []).some(h => h.toLowerCase() === tLower) || (p.sourceTag || "").toLowerCase() === tLower);
+      const h24 = compute24hArray(tp).filter(x => x.count > 0);
+      const bestHours = h24
+        .sort((a, b) => (b.medianImpPerFollower * 2 + Math.log10(Math.max(b.medianImpressions, 10)) * 3) - (a.medianImpPerFollower * 2 + Math.log10(Math.max(a.medianImpressions, 10)) * 3))
+        .slice(0, 4)
+        .map(x => ({ hour: x.hour, count: x.count, medianImpPerFollower: x.medianImpPerFollower, medianImpressions: x.medianImpressions }));
+      return { tag: t.name, category: t.category, bestHours };
+    }),
+  };
+
+  // Follower-Tier Benchmark Matrix (4 tiers)
+  const tierDefs = [
+    { tier: "t1", label: "〜100", min: 0, max: 100 },
+    { tier: "t2", label: "101〜500", min: 101, max: 500 },
+    { tier: "t3", label: "501〜2,000", min: 501, max: 2000 },
+    { tier: "t4", label: "2,001〜", min: 2001, max: Infinity },
+  ];
+  const tierBenchmarks = tierDefs.map(td => {
+    const tAccs = enrichedAccounts.filter(a => (a.followersCount || 0) >= td.min && (a.followersCount || 0) <= td.max);
+    const tPosts = posts.filter(p => !p.isRepost && (p.authorFollowers || 0) >= td.min && (p.authorFollowers || 0) <= td.max);
+    const mediaP = tPosts.filter(p => p.mediaType === "photo" || p.mediaType === "video" || p.mediaType === "animated_gif");
+    const textP = tPosts.filter(p => !p.mediaType);
+    const mediaMed = Math.round(median(mediaP.map(p => p.impressions || 0)));
+    const textMed = Math.round(median(textP.map(p => p.impressions || 0)));
+    const mediaLift = textMed > 0 ? Math.round((mediaMed / textMed) * 100) / 100 : (mediaMed > 0 ? 1 : 0);
+
+    // Top 3 highest-leverage tags for this tier
+    const tagMap = new Map();
+    for (const p of tPosts) {
+      for (const h of p.hashtags || []) {
+        const hl = h.toLowerCase();
+        if (!tagMap.has(hl)) tagMap.set(hl, { tag: h, posts: [] });
+        tagMap.get(hl).posts.push(p);
+      }
+    }
+    const allTierTags = [...tagMap.values()].map(e => ({
+      tag: e.tag,
+      count: e.posts.length,
+      medianImpPerFollower: Math.round(median(e.posts.map(p => p.impPerFollower || 0)) * 100) / 100,
+      medianImpressions: Math.round(median(e.posts.map(p => p.impressions || 0))),
+    }));
+    const minTagPosts = allTierTags.some(x => x.count >= 3) ? 3 : (allTierTags.some(x => x.count >= 2) ? 2 : 1);
+    const topTags = allTierTags
+      .filter(x => x.count >= minTagPosts)
+      .sort((a, b) => (b.medianImpPerFollower * Math.log2(b.count + 1) + Math.log10(Math.max(b.medianImpressions, 10))) - (a.medianImpPerFollower * Math.log2(a.count + 1) + Math.log10(Math.max(a.medianImpressions, 10))))
+      .slice(0, 3);
+
+    return {
+      tier: td.tier,
+      label: td.label,
+      accountCount: tAccs.length,
+      postCount: tPosts.length,
+      medianImpressions: Math.round(median(tPosts.map(p => p.impressions || 0))),
+      medianImpPerFollower: Math.round(median(tPosts.map(p => p.impPerFollower || 0)) * 100) / 100,
+      medianER: Math.round(median(tPosts.map(p => p.engagementRate || 0)) * 10) / 10,
+      mediaCount: mediaP.length,
+      textCount: textP.length,
+      mediaMedianImp: mediaMed,
+      textMedianImp: textMed,
+      mediaLift,
+      topTags,
+    };
+  });
+
   return {
     ...rawData,
     syncedAt: nowIso,
@@ -855,6 +1233,9 @@ export function computeAnalytics(rawData) {
       },
       scoreChanges,
       regionalTagCount: (rawData.regionalTags || []).length,
+      playbooks,
+      heatmap,
+      tierBenchmarks,
     },
   };
 }
