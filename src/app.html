@@ -1532,6 +1532,8 @@ nav.tabs a.tab.active .tab-cnt{color:#6ee7b7}
           </div>
           <div class="tfeed-meta">${accMeta(p)}</div>
           <div class="post-text">${esc(p.text)}</div>
+          ${((p.realDestinations||[]).length || p.operatorId) ? `<div style="margin:5px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center">${realDestBadgesHtml(p.realDestinations, 3)} ${operatorBadgeHtml(p.operatorId, p.operatorName, "hot")}</div>` : ""}
+          ${resolvedLinksInlineHtml(p.resolvedLinks, 2)}
           ${(p.hashtags || []).length ? `<div class="tfeed-tags">${p.hashtags.map(t => `<span class="badge b-purple">${esc(t)}</span>`).join("")}</div>` : ""}
           ${doms.length ? `<div class="tfeed-links">${doms.map(d => `<a class="badge b-blue" href="${esc(d.url)}" target="_blank" rel="noopener noreferrer" title="${esc(d.url)}">🔗 ${esc(d.host)}</a>`).join("")}</div>` : ""}
           <div class="post-metrics">
