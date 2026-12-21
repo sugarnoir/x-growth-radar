@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
 # 最新データを暗号化して GitHub Pages (sugarnoir/x-growth-radar, main) に反映する
-# 使い方: ./publish.sh [データJSONのパス]
+# 使い方:
+#   ./publish.sh [データJSONのパス]
+#   ./publish.sh --merge <delta.json>
 set -euo pipefail
 cd "$(dirname "$0")"
-DATA="${1:-/workspace/x-growth-radar-live.json}"
+if [ "${1:-}" = "--merge" ] && [ -n "${2:-}" ]; then
+  node merge-and-publish.mjs --merge "$2" --no-push
+  DATA="/workspace/x-growth-radar-live.json"
+else
+  DATA="${1:-/workspace/x-growth-radar-live.json}"
+fi
 node build.mjs "$DATA"
 if [ ! -d .git ]; then
   git init -q -b main

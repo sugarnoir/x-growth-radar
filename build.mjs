@@ -7,6 +7,7 @@ import path from "node:path";
 import zlib from "node:zlib";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { computeAnalytics } from "./analytics.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const dataPath = process.argv[2] || process.env.XGR_DATA || "/workspace/x-growth-radar-live.json";
@@ -17,9 +18,12 @@ const pw = (process.env.DASHBOARD_PASSWORD || fs.readFileSync(pwFile, "utf8")).t
 if (!pw) { console.error("パスワードが空です"); process.exit(1); }
 
 const raw = fs.readFileSync(dataPath, "utf8");
-const data = JSON.parse(raw);
+let data = JSON.parse(raw);
 for (const k of ["tags", "accounts", "posts", "reposts"]) {
   if (!Array.isArray(data[k])) { console.error("データ形式エラー: " + k + " が配列ではありません"); process.exit(1); }
+}
+if (!data.analytics) {
+  data = computeAnalytics(data);
 }
 
 const tpl = fs.readFileSync(path.join(ROOT, "src/app.html"), "utf8");
@@ -51,5 +55,5 @@ for (const n of plainNeedles) if (n && out.includes(n)) { console.error("平文�
 if (out.includes(pw)) { console.error("パスワードが出力に含まれています"); process.exit(2); }
 
 console.log(JSON.stringify({ ok: true, data: dataPath, syncedAt: data.syncedAt, tags: data.tags.length,
-  accounts: data.accounts.length, posts: data.posts.length, reposts: data.reposts.length,
-  iterations: ITER, indexBytes: Buffer.byteLength(out) }));
+  regionalTags: (data.regionalTags || []).length, accounts: data.accounts.length, posts: data.posts.length,
+  reposts: data.reposts.length, iterations: ITER, indexBytes: Buffer.byteLength(out) }));

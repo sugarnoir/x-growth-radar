@@ -1,228 +1,999 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8">
+<html lang="ja">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
 <title>X Growth Radar</title>
 <style>
-:root{--bg:#070d1a;--card:#111a2c;--card2:#16213a;--fg:#eef2f8;--mut:#8fa0b8;--bd:#22304a;--ac:#34d399;--acbg:#0f3b2e;--blue:#60a5fa;--org:#fb923c}
-*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;background:var(--bg);color:var(--fg)}
-body{font:14px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
+:root{
+  --bg:#070d1a;--bg2:#0b1324;--card:#11192a;--card2:#162238;--fg:#f1f5f9;--mut:#94a3b8;
+  --bd:#24324a;--ac:#10b981;--ac-bg:#0d3b2e;--blue:#38bdf8;--amber:#f59e0b;--rose:#fb7185;--purple:#a78bfa;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}
 a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1440px;margin:0 auto;padding:16px 18px 60px}
-header.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:flex-start}
-h1{font-size:24px;margin:0}.sub{color:var(--mut);font-size:13px;margin-top:2px}
-.meta{color:var(--mut);font-size:12.5px;margin-top:6px}.meta b{color:#cbd5e1;font-weight:600}
-.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:13px;font-weight:600;cursor:pointer}
-.btn:hover{filter:brightness(1.2)}
-.btn.ok{background:var(--acbg);border-color:#0f7a5a;color:#6ee7b7}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0;padding-bottom:12px;border-bottom:1px solid var(--bd)}
-.tab{min-height:36px;padding:6px 16px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:#cbd5e1;font-size:13.5px;font-weight:600;cursor:pointer}
-.tab.on{background:var(--acbg);border-color:#0f7a5a;color:#6ee7b7}
-.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
-.kpi{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px}
-.kpi .l{color:var(--mut);font-size:12.5px;font-weight:600}.kpi .v{font-size:28px;white-space:nowrap;font-weight:800;margin-top:4px;letter-spacing:.5px}
-.kpi .n{color:var(--mut);font-size:11.5px}
-.grid{display:grid;gap:12px}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:2fr 1fr}
-.panel{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;min-width:0}
-.panel h2{font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.panel h2 small{color:var(--mut);font-weight:500;font-size:12px}
-.rank{list-style:none;margin:0;padding:0}.rank li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--bd);font-size:13.5px}
-.rank li:first-child{border-top:0}.rank .r{color:var(--mut);margin-right:4px}.rank .val{font-weight:700;white-space:nowrap}
-.bar{height:8px;background:#1d2a44;border-radius:99px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#10b981,#34d399);border-radius:99px}
-.tblwrap{overflow:auto;border-radius:10px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
-th{color:var(--mut);font-weight:600;font-size:12.5px;white-space:nowrap;position:sticky;top:0;background:var(--card)}
-th.s{cursor:pointer}th.s:hover{color:var(--fg)}
-td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.uname{font-weight:700;color:var(--fg)}.dname{color:var(--mut);font-size:12px}
-.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11.5px;border:1px solid var(--bd);color:#cbd5e1;margin:1px 2px 1px 0;white-space:nowrap}
-.pill.g{background:var(--acbg);border-color:#0f7a5a;color:#6ee7b7}.pill.o{border-color:#9a4a12;color:var(--org)}
+button,select,input{font:inherit;color:var(--fg)}
+.wrap{max-width:1280px;margin:0 auto;padding:12px 16px 48px}
+header.top{position:sticky;top:0;z-index:30;background:rgba(7,13,26,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd)}
+.top-in{max-width:1280px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px}
+.brand h1{font-size:18px;margin:0;letter-spacing:.2px}
+.meta{font-size:12px;color:var(--mut)}
+.acts{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{padding:6px 12px;border-radius:999px;border:1px solid var(--bd);background:var(--card);color:var(--fg);font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{border-color:#475569;background:var(--card2)}
+.btn.ac{border-color:#0f7a5a;background:var(--ac-bg);color:#6ee7b7}
+.btn.sm{padding:4px 9px;font-size:11px}
+.btn.on{border-color:var(--blue);background:#0c2d48;color:#7dd3fc}
+.btn.danger{border-color:#9f1239;background:#3b0a1b;color:#fda4af}
+nav.tabs{max-width:1280px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a.tab{padding:9px 13px;font-size:13px;font-weight:600;color:var(--mut);border-bottom:2px solid transparent;white-space:nowrap;text-decoration:none}
+nav.tabs a.tab:hover{color:var(--fg)}
+nav.tabs a.tab.active{color:#6ee7b7;border-bottom-color:var(--ac)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.kpi .lb{font-size:11px;color:var(--mut);margin-bottom:3px}
+.kpi .vl{font-size:22px;font-weight:800;letter-spacing:-.3px}
+.kpi .sb{font-size:11px;color:var(--mut);margin-top:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px;margin:14px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.card h3{font-size:13px;margin:12px 0 6px;color:#cbd5e1}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-input[type=search],select{min-height:38px;padding:6px 10px;border-radius:10px;border:1px solid var(--bd);background:var(--card2);color:var(--fg);font-size:14px}
-input[type=search]{min-width:220px;flex:1}
-.txt{white-space:pre-wrap;word-break:break-word;max-width:520px;min-width:240px}
+.filters input[type=search],.filters select{background:var(--bg2);border:1px solid var(--bd);border-radius:9px;padding:6px 10px;font-size:12px;min-height:34px}
+.filters input[type=search]{min-width:190px;flex:1;max-width:300px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 9px;border-bottom:1px solid #1b263b;text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:11.5px;white-space:nowrap;background:var(--bg2)}
+tr:hover td{background:rgba(30,41,59,.35)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid var(--bd);background:var(--bg2);color:#cbd5e1;white-space:nowrap}
+.b-ac{background:#0d3b2e;border-color:#0f7a5a;color:#6ee7b7}
+.b-blue{background:#0c2d48;border-color:#0369a1;color:#7dd3fc}
+.b-amber{background:#3b2606;border-color:#b45309;color:#fcd34d}
+.b-rose{background:#3b0a1b;border-color:#be123c;color:#fda4af}
+.b-purple{background:#2a1746;border-color:#6d28d9;color:#ddd6fe}
+.score-pill{display:inline-flex;align-items:center;justify-content:center;min-width:36px;padding:2px 8px;border-radius:8px;font-weight:800;font-size:13px}
+.sc-hi{background:#0d3b2e;color:#6ee7b7;border:1px solid #0f7a5a}
+.sc-md{background:#0c2d48;color:#7dd3fc;border:1px solid #0369a1}
+.sc-lo{background:#1e293b;color:#cbd5e1;border:1px solid #334155}
+.post-list{display:grid;gap:10px}
+.post-card{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px 14px}
+.post-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.post-text{white-space:pre-wrap;word-break:break-word;font-size:13px;color:#e2e8f0;margin:6px 0 8px;line-height:1.55}
+.post-metrics{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:#cbd5e1;align-items:center}
+.post-factors{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.scatter-wrap{position:relative;width:100%;overflow:hidden;background:var(--bg2);border:1px solid var(--bd);border-radius:12px;padding:8px}
+.scatter-tip{position:absolute;pointer-events:none;background:#0f172a;border:1px solid #475569;border-radius:8px;padding:7px 10px;font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none;z-index:10;max-width:240px}
+.detail-box{background:var(--bg2);border:1px solid #334155;border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.bar-row{display:flex;align-items:center;gap:8px;font-size:12px;margin:4px 0}
+.bar-track{flex:1;height:7px;background:#1e293b;border-radius:99px;overflow:hidden}
+.bar-fill{height:100%;border-radius:99px;background:var(--ac)}
+.region-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+.reg-card{background:var(--card2);border:1px solid var(--bd);border-radius:12px;padding:12px;cursor:pointer;transition:border-color .15s}
+.reg-card:hover,.reg-card.active{border-color:var(--ac)}
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.toast{position:fixed;bottom:18px;right:18px;background:#0d3b2e;border:1px solid #10b981;color:#ecfdf5;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transform:translateY(8px);transition:all .2s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:translateY(0)}
 .muted{color:var(--mut)}.small{font-size:12px}
-.spark{display:flex;align-items:flex-end;gap:2px;height:28px}.spark i{width:7px;background:#3b82f6;border-radius:2px 2px 0 0;opacity:.85}.spark i:last-child{background:#34d399}
-.note{color:var(--mut);font-size:12px;margin-top:8px}
-.empty{color:var(--mut);padding:20px;text-align:center}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f3b2e;border:1px solid #0f7a5a;color:#d1fae5;padding:10px 16px;border-radius:10px;font-size:13px;display:none;z-index:9}
-@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.g3{grid-template-columns:1fr}.g2{grid-template-columns:1fr}}
-@media (max-width:640px){.wrap{padding:12px 10px 50px}h1{font-size:21px}.kpis{grid-template-columns:repeat(2,1fr);gap:8px}.kpi{padding:10px 12px}.kpi .v{font-size:24px}input[type=search]{min-width:0;width:100%}.txt{min-width:200px}}
-</style></head>
+.delta-up{color:#34d399;font-weight:700}.delta-dn{color:#fb7185;font-weight:700}
+@media(max-width:640px){
+  .wrap{padding:10px 10px 40px}
+  .top-in{padding:8px 10px}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
+</head>
 <body>
-<div class="wrap">
 <header class="top">
- <div><h1>X Growth Radar</h1><div class="sub">伸びる垢・投稿・タグの観測ダッシュボード</div><div class="meta" id="meta"></div></div>
- <div class="acts">
-  <span class="btn ok" id="srcBadge">🔒 暗号化データ（GitHub Pages）</span>
-  <label class="btn" for="imp">JSON取り込み</label><input type="file" id="imp" accept="application/json,.json" hidden>
-  <button class="btn" id="resetImp" hidden>取り込みを戻す</button>
-  <button class="btn" id="lockBtn" title="記憶を消してロックします">🔒 ロック</button>
- </div>
+  <div class="top-in">
+    <div class="brand">
+      <h1>X Growth Radar</h1>
+      <span class="meta" id="sync-meta"></span>
+    </div>
+    <div class="acts">
+      <label class="btn" style="cursor:pointer">JSON取り込み<input type="file" id="json-in" accept=".json,application/json" hidden></label>
+      <button type="button" class="btn" id="lock-btn">🔒 ロック</button>
+    </div>
+  </div>
+  <nav class="tabs" id="nav-tabs" role="tablist">
+    <a class="tab" href="#summary" data-tab="summary">概要</a>
+    <a class="tab" href="#tags" data-tab="tags">タグ</a>
+    <a class="tab" href="#hot" data-tab="hot">投稿</a>
+    <a class="tab" href="#accounts" data-tab="accounts">垢</a>
+    <a class="tab" href="#region" data-tab="region">地域</a>
+    <a class="tab" href="#groups" data-tab="groups">つながり</a>
+    <a class="tab" href="#cands" data-tab="cands">候補と除外</a>
+    <a class="tab" href="#guide" data-tab="guide">見方・指標</a>
+  </nav>
 </header>
-<nav class="tabs" id="tabs"></nav>
-<main id="main"></main>
-</div>
+<main class="wrap" id="app-root"></main>
 <div class="toast" id="toast"></div>
 <script id="xgr-data" type="application/json">/*__DATA__*/</script>
 <script>
 (function(){
-var ORIG=JSON.parse(document.getElementById('xgr-data').textContent);
-var D=ORIG, imported=false;
-var TABS=[['overview','概要'],['tags','タグ'],['posts','投稿'],['accounts','垢'],['reposts','リポスト']];
-var state={tab:'overview',pq:'',ptag:'',psort:'impressions',aq:'',atag:'',asort:'followersCount',tq:'',tsort:'counts7d'};
-var $=function(id){return document.getElementById(id)};
-function unent(s){return String(s==null?'':s).replace(/&gt;/g,'>').replace(/&lt;/g,'<').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&')}
-function esc(s){s=unent(s);return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function num(n){return (n==null||isNaN(n))?'—':Number(n).toLocaleString('ja-JP')}
-function jst(iso,withYear){if(!iso)return '—';var d=new Date(iso);if(isNaN(d))return '—';
- var o={timeZone:'Asia/Tokyo',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false};if(withYear)o.year='numeric';
- return new Intl.DateTimeFormat('ja-JP',o).format(d).replace(/\//g,'/')}
-function xuser(u){return 'https://x.com/'+encodeURIComponent(u)}
-function xpost(u,id){return 'https://x.com/'+encodeURIComponent(u)+'/status/'+encodeURIComponent(id)}
-function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display='none'},3500)}
+  const VALID_TABS = ["summary","tags","hot","accounts","region","groups","cands","guide"];
+  let DATA = JSON.parse(document.getElementById("xgr-data").textContent);
 
-// ---- derived model ----
-var M;
-function build(){
- var accBy={};(D.accounts||[]).forEach(function(a){accBy[String(a.username).toLowerCase()]=a});
- var posts=(D.posts||[]).map(function(p){var a=accBy[String(p.authorUsername).toLowerCase()];var f=a?a.followersCount:null;
-  var eng=(p.likes||0)+(p.retweets||0)+(p.replies||0)+(p.quotes||0)+(p.bookmarks||0);
-  return Object.assign({},p,{author:a||null,followers:f,eng:eng,er:p.impressions>0?eng/p.impressions:0,mult:(f&&f>0)?p.impressions/f:0})});
- var postBy={};posts.forEach(function(p){postBy[p.xPostId]=p});
- var cnt={};posts.forEach(function(p){var k=String(p.authorUsername).toLowerCase();cnt[k]=(cnt[k]||0)+1});
- var tagsOf={};posts.forEach(function(p){var k=String(p.authorUsername).toLowerCase();var s=tagsOf[k]||(tagsOf[k]={});(p.hashtags||[]).forEach(function(h){s[h]=1})});
- var accounts=(D.accounts||[]).map(function(a){var k=String(a.username).toLowerCase();return Object.assign({},a,{postCount:cnt[k]||0,tags:Object.keys(tagsOf[k]||{})})});
- var reposts=(D.reposts||[]).map(function(r){return Object.assign({},r,{post:postBy[r.xPostId]||null})});
- var tags=(D.tags||[]).slice();
- M={posts:posts,accounts:accounts,reposts:reposts,tags:tags};
-}
-function dayLabels(){var s=new Date(D.syncedAt||Date.now());var out=[];var n=(M.tags[0]&&M.tags[0].dailyCounts||[]).length||7;
- for(var i=n-1;i>=0;i--){var d=new Date(s.getTime()-i*864e5);out.push(new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric',day:'numeric'}).format(d))}return out}
+  const STATE = {
+    tab: "summary",
+    // #tags
+    tagCat: "ALL", tagLife: "ALL", tagAdult: "ALL", tagQ: "", tagSort: "score", selectedTag: null,
+    // #hot
+    hotPeriod: "ALL", hotVelMode: "ALL", hotTag: "ALL", hotMedia: "ALL", hotFactor: "ALL", hotQ: "", hotSort: "velocity", hotLimit: 60,
+    // #accounts
+    accSub: "all", accStatus: "ALL", accFunnel: "ALL", accAutoOnly: false, accQ: "", accSort: "imp", accLimit: 80,
+    // #region
+    selectedRegion: "ALL",
+    // #groups
+    pairMinScore: 25,
+    // #cands
+    candFilter: "ALL",
+  };
 
-function renderMeta(){
- $('meta').innerHTML='データ取得 <b>'+esc(jst(D.syncedAt,true))+' JST</b>　観測タグ <b>'+M.tags.length+'</b>　追跡アカウント <b>'+M.accounts.length+'</b>　投稿 <b>'+M.posts.length+'</b>　リポスト <b>'+M.reposts.length+'</b>'+(imported?'　<span class="pill o">取り込みデータ表示中</span>':'');
- $('srcBadge').textContent=imported?'📂 取り込みデータ（このブラウザのみ）':'🔒 暗号化データ（GitHub Pages）';
- $('resetImp').hidden=!imported;
-}
-function renderTabs(){$('tabs').innerHTML=TABS.map(function(t){return '<button class="tab'+(state.tab===t[0]?' on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')}
+  const DEC_KEY = "xgr_cand_decisions_v1";
+  let candDecisions = {};
+  try { candDecisions = JSON.parse(localStorage.getItem(DEC_KEY) || "{}"); } catch {}
+  function saveDecisions() { try { localStorage.setItem(DEC_KEY, JSON.stringify(candDecisions)); } catch {} }
 
-function tagBars(limit){var tags=M.tags.slice().sort(function(a,b){return b.counts7d-a.counts7d});var max=Math.max.apply(null,tags.map(function(t){return t.counts7d}).concat([1]));
- return tags.slice(0,limit||tags.length).map(function(t,i){return '<li style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><span><span class="r">'+(i+1)+'.</span>'+esc(t.name)+' <span class="pill">'+esc(t.category||'')+'</span></span><span class="val">'+num(t.counts7d)+'</span></div><div class="bar"><i style="width:'+(t.counts7d/max*100).toFixed(1)+'%"></i></div></li>'}).join('')}
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function fmtN(n) { return (Number(n)||0).toLocaleString("ja-JP"); }
+  function fmtJst(iso) {
+    if (!iso) return "-";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    const j = new Date(d.getTime() + 9 * 3600000);
+    const pad = x => String(x).padStart(2, "0");
+    return (j.getUTCMonth()+1) + "/" + j.getUTCDate() + " " + pad(j.getUTCHours()) + ":" + pad(j.getUTCMinutes()) + " JST";
+  }
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+  function copyText(txt) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast("コピーしました: " + txt)).catch(() => fallbackCopy(txt));
+    } else fallbackCopy(txt);
+  }
+  function fallbackCopy(txt) {
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); toast("コピーしました: " + txt); } catch {}
+    ta.remove();
+  }
 
-function postRow(p,i){return '<li><span style="min-width:0"><span class="r">'+(i+1)+'.</span><a href="'+xuser(p.authorUsername)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a> <span class="muted small">'+esc((p.text||'').replace(/\s+/g,' ').slice(0,40))+'</span></span><span class="val"><a href="'+xpost(p.authorUsername,p.xPostId)+'" target="_blank" rel="noopener noreferrer">'+num(p.impressions)+' 表示</a></span></li>'}
+  function scoreClass(sc) { return sc >= 70 ? "sc-hi" : sc >= 45 ? "sc-md" : "sc-lo"; }
+  function lifeBadge(lf) {
+    if (lf === "新興") return '<span class="badge b-purple">新興</span>';
+    if (lf === "上昇中") return '<span class="badge b-ac">上昇中</span>';
+    if (lf === "ピーク") return '<span class="badge b-amber">ピーク</span>';
+    return '<span class="badge b-rose">下降</span>';
+  }
+  function statusBadge(st) {
+    if (st === "生存") return '<span class="badge b-ac">生存</span>';
+    if (st === "鍵") return '<span class="badge b-amber">鍵</span>';
+    if (st === "シャドウバン疑い") return '<span class="badge b-rose">シャドウバン疑い</span>';
+    return '<span class="badge">' + esc(st || "不明") + '</span>';
+  }
+  function sparklineSvg(arr) {
+    if (!arr || arr.length < 2) return "";
+    const w = 84, h = 22;
+    const max = Math.max(...arr, 1), min = Math.min(...arr, 0), span = Math.max(max - min, 1);
+    const pts = arr.map((v, i) => ((i / (arr.length - 1)) * w).toFixed(1) + "," + (h - 2 - ((v - min) / span) * (h - 4)).toFixed(1)).join(" ");
+    return '<svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polyline fill="none" stroke="#10b981" stroke-width="1.8" points="'+pts+'"/></svg>';
+  }
 
-function overview(){
- var sum7=M.tags.reduce(function(s,t){return s+ (t.counts7d||0)},0);
- var alive=M.accounts.filter(function(a){return a.status==='生存'}).length;
- var topImp=M.posts.slice().sort(function(a,b){return b.impressions-a.impressions}).slice(0,6);
- var lowF=M.posts.filter(function(p){return p.followers!=null}).slice().sort(function(a,b){return b.mult-a.mult}).slice(0,6);
- var topEng=M.posts.filter(function(p){return p.impressions>=100}).slice().sort(function(a,b){return b.er-a.er}).slice(0,6);
- var rpCount={};M.reposts.forEach(function(r){rpCount[r.xPostId]=(rpCount[r.xPostId]||0)+1});
- return '<section class="kpis">'+
-  kpi('観測タグ',M.tags.length,'監視中のハッシュタグ')+kpi('追跡アカウント',M.accounts.length,'生存 '+alive)+
-  kpi('収集投稿',M.posts.length,'追跡アカウントの投稿')+kpi('リポスト',M.reposts.length,'観測したリポスト')+
-  kpi('タグ7日投稿 合計',sum7,'観測タグの7日間投稿数')+kpi('最終同期','<span style="font-size:22px">'+esc(jst(D.syncedAt))+'</span>','JST')+
-  '</section>'+
-  '<section class="grid g3">'+
-  '<div class="panel"><h2>タグ別 7日投稿数 <small>投稿数</small></h2><ul class="rank">'+tagBars()+'</ul></div>'+
-  '<div class="panel"><h2>急上昇投稿 <small>表示回数順</small></h2><ul class="rank">'+topImp.map(postRow).join('')+'</ul></div>'+
-  '<div class="panel"><h2>少フォロワーバズ投稿 <small>表示÷フォロワー</small></h2><ul class="rank">'+lowF.map(function(p,i){return '<li><span><span class="r">'+(i+1)+'.</span><a href="'+xpost(p.authorUsername,p.xPostId)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a> <span class="muted small">フォロワー '+num(p.followers)+'</span></span><span class="val">'+p.mult.toFixed(1)+'倍</span></li>'}).join('')+'</ul></div>'+
-  '</section>'+
-  '<section class="grid g2" style="margin-top:12px">'+
-  '<div class="panel"><h2>エンゲージメント率が高い投稿 <small>表示100以上・(いいね+RP+返信+引用+保存)÷表示</small></h2><ul class="rank">'+topEng.map(function(p,i){return '<li><span style="min-width:0"><span class="r">'+(i+1)+'.</span><a href="'+xpost(p.authorUsername,p.xPostId)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a> <span class="muted small">'+esc((p.text||'').replace(/\s+/g,' ').slice(0,50))+'</span></span><span class="val">'+(p.er*100).toFixed(1)+'%</span></li>'}).join('')+'</ul></div>'+
-  '<div class="panel"><h2>リポストされた投稿 <small>'+M.reposts.length+'件</small></h2><ul class="rank">'+(Object.keys(rpCount).length?Object.keys(rpCount).map(function(id,i){var p=M.posts.filter(function(x){return x.xPostId===id})[0];return '<li><span><span class="r">'+(i+1)+'.</span>'+(p?'<a href="'+xpost(p.authorUsername,id)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a>':'<span class="muted">'+esc(id)+'</span>')+'</span><span class="val">'+rpCount[id]+' 回</span></li>'}).join(''):'<li class="muted">なし</li>')+'</ul></div>'+
-  '</section>';
-}
-function kpi(l,v,n){return '<div class="kpi"><div class="l">'+l+'</div><div class="v">'+(typeof v==='number'?num(v):String(v).indexOf('<span')===0?v:esc(v))+'</div><div class="n">'+esc(n||'')+'</div></div>'}
+  function getTabFromHash() {
+    const raw = (location.hash || window.__XGR_INIT_HASH || "#summary").replace(/^#/, "").split("?")[0].trim();
+    return VALID_TABS.includes(raw) ? raw : "summary";
+  }
 
-function spark(arr){if(!arr||!arr.length)return '';var m=Math.max.apply(null,arr.concat([1]));return '<span class="spark" title="'+esc(arr.join(' / '))+'">'+arr.map(function(v){return '<i style="height:'+Math.max(2,v/m*28)+'px"></i>'}).join('')+'</span>'}
-function tagsView(){
- var labels=dayLabels();
- var rows=M.tags.filter(function(t){return !state.tq||t.name.toLowerCase().indexOf(state.tq.toLowerCase())>=0||String(t.category||'').indexOf(state.tq)>=0});
- var k=state.tsort;rows.sort(function(a,b){return (b[k]||0)-(a[k]||0)});
- var max=Math.max.apply(null,M.tags.map(function(t){return t.counts7d}).concat([1]));
- function th(key,label){return '<th class="num s" data-tsort="'+key+'">'+label+(k===key?' ▼':'')+'</th>'}
- return '<div class="panel"><h2>タグのトレンド <small>7日間の投稿数と日別推移</small></h2>'+
-  '<div class="filters"><input type="search" id="tq" placeholder="タグ・カテゴリで検索" value="'+esc(state.tq)+'"></div>'+
-  '<div class="tblwrap"><table><thead><tr><th>#</th><th>タグ</th><th>カテゴリ</th>'+th('counts7d','7日投稿')+'<th>割合</th>'+th('countPrev3d','前3日')+th('countToday','今日')+'<th>日別推移（'+esc(labels[0])+'〜'+esc(labels[labels.length-1])+'）</th></tr></thead><tbody>'+
-  rows.map(function(t,i){return '<tr><td>'+(i+1)+'</td><td><a href="https://x.com/search?q='+encodeURIComponent(t.name)+'&f=live" target="_blank" rel="noopener noreferrer"><b>'+esc(t.name)+'</b></a></td><td><span class="pill">'+esc(t.category||'')+'</span></td><td class="num"><b>'+num(t.counts7d)+'</b></td><td style="min-width:120px"><div class="bar"><i style="width:'+(t.counts7d/max*100).toFixed(1)+'%"></i></div></td><td class="num">'+num(t.countPrev3d)+'</td><td class="num">'+num(t.countToday)+'</td><td>'+spark(t.dailyCounts)+' <span class="muted small">'+esc((t.dailyCounts||[]).join(' / '))+'</span></td></tr>'}).join('')+
-  '</tbody></table></div><div class="note">「今日」は同期時点までの当日分です。</div></div>';
-}
+  function setHeaderMeta() {
+    const an = DATA.analytics || {};
+    document.getElementById("sync-meta").textContent =
+      "更新: " + fmtJst(DATA.syncedAt) + " ｜ タグ " + (DATA.tags?.length||0) + "+" + (an.regionalTagCount||0) + "地域 ｜ 垢 " + fmtN(DATA.accounts?.length||0) + " ｜ 投稿 " + fmtN(DATA.posts?.length||0);
+  }
 
-function tagOptions(sel){var set={};M.tags.forEach(function(t){set[t.name]=1});M.posts.forEach(function(p){(p.hashtags||[]).forEach(function(h){set[h]=1})});
- return '<option value="">タグすべて</option>'+Object.keys(set).map(function(h){return '<option value="'+esc(h)+'"'+(h===sel?' selected':'')+'>'+esc(h)+'</option>'}).join('')}
-var PSORTS=[['impressions','表示回数'],['likes','いいね'],['replies','返信'],['retweets','リポスト'],['bookmarks','保存'],['er','エンゲージメント率'],['mult','フォロワー倍率'],['createdAt','新しい順']];
-function postsView(){
- var q=state.pq.toLowerCase();
- var rows=M.posts.filter(function(p){return (!state.ptag||(p.hashtags||[]).indexOf(state.ptag)>=0)&&(!q||(p.text||'').toLowerCase().indexOf(q)>=0||String(p.authorUsername).toLowerCase().indexOf(q)>=0||(p.author&&String(p.author.name||'').toLowerCase().indexOf(q)>=0))});
- var k=state.psort;rows.sort(function(a,b){if(k==='createdAt')return String(b.createdAt).localeCompare(String(a.createdAt));return (b[k]||0)-(a[k]||0)});
- function th(key,label){return '<th class="num s" data-psort="'+key+'">'+label+(k===key?' ▼':'')+'</th>'}
- return '<div class="panel"><h2>注目投稿 <small>'+rows.length+' / '+M.posts.length+' 件</small></h2>'+
-  '<div class="filters"><input type="search" id="pq" placeholder="本文・@ユーザー名・名前で検索" value="'+esc(state.pq)+'"><select id="ptag">'+tagOptions(state.ptag)+'</select><select id="psort">'+PSORTS.map(function(s){return '<option value="'+s[0]+'"'+(s[0]===k?' selected':'')+'>並び替え: '+s[1]+'</option>'}).join('')+'</select></div>'+
-  (rows.length?'<div class="tblwrap"><table><thead><tr><th>投稿者</th><th>本文</th><th>タグ</th>'+th('createdAt','日時')+'<th class="num">フォロワー</th>'+th('impressions','表示')+th('likes','いいね')+th('replies','返信')+th('retweets','RP')+th('er','反応率')+th('mult','倍率')+'<th></th></tr></thead><tbody>'+
-  rows.map(function(p){return '<tr><td><a class="uname" href="'+xuser(p.authorUsername)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a>'+(p.author?'<div class="dname">'+esc(p.author.name)+'</div>':'')+(p.mediaType?'<span class="pill">'+(p.mediaType==='photo'?'画像':p.mediaType==='video'?'動画':esc(p.mediaType))+'</span>':'')+'</td>'+
-   '<td class="txt">'+esc(p.text)+'</td><td>'+(p.hashtags||[]).map(function(h){return '<span class="pill'+(M.tags.some(function(t){return t.name===h})?' g':'')+'">'+esc(h)+'</span>'}).join('')+'</td>'+
-   '<td class="num small">'+esc(jst(p.createdAt))+'</td><td class="num">'+num(p.followers)+'</td><td class="num"><b>'+num(p.impressions)+'</b></td><td class="num">'+num(p.likes)+'</td><td class="num">'+num(p.replies)+'</td><td class="num">'+num(p.retweets)+'</td><td class="num">'+(p.er*100).toFixed(1)+'%</td><td class="num">'+(p.followers?p.mult.toFixed(1)+'倍':'—')+'</td>'+
-   '<td><a class="btn" style="min-height:30px;padding:3px 10px" href="'+xpost(p.authorUsername,p.xPostId)+'" target="_blank" rel="noopener noreferrer">X で開く</a></td></tr>'}).join('')+
-  '</tbody></table></div>':'<div class="empty">該当する投稿がありません</div>')+'</div>';
-}
+  function updateNav() {
+    document.querySelectorAll("#nav-tabs a.tab").forEach(a => {
+      a.classList.toggle("active", a.dataset.tab === STATE.tab);
+    });
+  }
 
-var ASORTS=[['followersCount','フォロワー'],['followingCount','フォロー中'],['tweetCount','総投稿'],['postCount','収集投稿'],['createdAt','登録が新しい']];
-function accountsView(){
- var q=state.aq.toLowerCase();
- var rows=M.accounts.filter(function(a){return (!state.atag||a.tags.indexOf(state.atag)>=0)&&(!q||String(a.username).toLowerCase().indexOf(q)>=0||String(a.name||'').toLowerCase().indexOf(q)>=0||String(a.description||'').toLowerCase().indexOf(q)>=0)});
- var k=state.asort;rows.sort(function(a,b){if(k==='createdAt')return String(b.createdAt).localeCompare(String(a.createdAt));return (b[k]||0)-(a[k]||0)});
- function th(key,label){return '<th class="num s" data-asort="'+key+'">'+label+(k===key?' ▼':'')+'</th>'}
- return '<div class="panel"><h2>追跡アカウント <small>'+rows.length+' / '+M.accounts.length+' 件</small></h2>'+
-  '<div class="filters"><input type="search" id="aq" placeholder="@ユーザー名・名前・プロフィールで検索" value="'+esc(state.aq)+'"><select id="atag">'+tagOptions(state.atag)+'</select><select id="asort">'+ASORTS.map(function(s){return '<option value="'+s[0]+'"'+(s[0]===k?' selected':'')+'>並び替え: '+s[1]+'</option>'}).join('')+'</select></div>'+
-  (rows.length?'<div class="tblwrap"><table><thead><tr><th>垢</th><th>プロフィール</th>'+th('followersCount','フォロワー')+th('followingCount','フォロー中')+th('tweetCount','総投稿')+th('postCount','収集投稿')+'<th>状態</th><th>使ったタグ</th><th>開設</th></tr></thead><tbody>'+
-  rows.map(function(a){return '<tr><td><a class="uname" href="'+xuser(a.username)+'" target="_blank" rel="noopener noreferrer">@'+esc(a.username)+'</a><div class="dname">'+esc(a.name)+'</div>'+(a.isProtected?'<span class="pill o">鍵</span>':'')+'</td>'+
-   '<td class="txt small" style="max-width:380px">'+esc(a.description)+'</td><td class="num"><b>'+num(a.followersCount)+'</b></td><td class="num">'+num(a.followingCount)+'</td><td class="num">'+num(a.tweetCount)+'</td><td class="num">'+num(a.postCount)+'</td>'+
-   '<td><span class="pill '+(a.status==='生存'?'g':'')+'">'+esc(a.status||'—')+'</span></td><td>'+a.tags.map(function(h){return '<span class="pill">'+esc(h)+'</span>'}).join('')+'</td><td class="num small">'+esc(a.createdAt?jst(a.createdAt,true).split(' ')[0]:'—')+'</td></tr>'}).join('')+
-  '</tbody></table></div>':'<div class="empty">該当するアカウントがありません</div>')+'</div>';
-}
+  // ===== RENDER #summary =====
+  function renderSummary() {
+    const an = DATA.analytics || {};
+    const topPosts = [...(DATA.posts||[])].sort((a,b) => (b.impressionsPerHour||0) - (a.impressionsPerHour||0)).slice(0, 5);
+    const topTags = [...(DATA.tags||[])].sort((a,b) => (b.score||0) - (a.score||0)).slice(0, 5);
+    const changes = (an.scoreChanges || []).slice(0, 8);
+    const promo = (an.promotedTags || []).slice(0, 6);
+    const org = (an.organicGrowthAccounts || []).slice(0, 5);
+    const fast = (an.newFastAccounts || []).slice(0, 5);
 
-function repostsView(){
- return '<div class="panel"><h2>リポスト <small>'+M.reposts.length+' 件</small></h2>'+
-  (M.reposts.length?'<div class="tblwrap"><table><thead><tr><th>リポストした垢</th><th class="num">フォロワー</th><th class="num">フォロー中</th><th class="num">総投稿</th><th>元の投稿</th><th>元の投稿者</th><th class="num">表示</th><th class="num">いいね</th></tr></thead><tbody>'+
-  M.reposts.map(function(r){var p=r.post;return '<tr><td><a class="uname" href="'+xuser(r.reposterUsername)+'" target="_blank" rel="noopener noreferrer">@'+esc(r.reposterUsername)+'</a></td><td class="num">'+num(r.reposterFollowers)+'</td><td class="num">'+num(r.reposterFollowing)+'</td><td class="num">'+num(r.reposterTweetCount)+'</td>'+
-   '<td class="txt small">'+(p?esc(p.text):'<span class="muted">（収集データ外の投稿）</span>')+'</td><td>'+(p?'<a href="'+xpost(p.authorUsername,p.xPostId)+'" target="_blank" rel="noopener noreferrer">@'+esc(p.authorUsername)+'</a>':'<a href="https://x.com/i/status/'+encodeURIComponent(r.xPostId)+'" target="_blank" rel="noopener noreferrer">投稿を開く</a>')+'</td><td class="num">'+(p?num(p.impressions):'—')+'</td><td class="num">'+(p?num(p.likes):'—')+'</td></tr>'}).join('')+
-  '</tbody></table></div>':'<div class="empty">リポストはありません</div>')+'</div>';
-}
+    return `
+      <div class="kpis">
+        <div class="kpi"><div class="lb">監視タグ（コア＋地域）</div><div class="vl">${DATA.tags.length} <span class="small muted">+${an.regionalTagCount||0}</span></div><div class="sb">自動昇格候補 ${(an.promotedTags||[]).length}件</div></div>
+        <div class="kpi"><div class="lb">追跡アカウント</div><div class="vl">${fmtN(DATA.accounts.length)}</div><div class="sb">自動化疑い ${DATA.accounts.filter(a=>a.autoFlagged).length}垢</div></div>
+        <div class="kpi"><div class="lb">保存投稿</div><div class="vl">${fmtN(DATA.posts.length)}</div><div class="sb">直近追従速度 ${an.followUpPostCount||0}件</div></div>
+        <div class="kpi"><div class="lb">リポスト・つながり</div><div class="vl">${fmtN(DATA.reposts.length)}</div><div class="sb">同一運営疑い ${(an.suspicionPairs||[]).length}ペア</div></div>
+        <div class="kpi"><div class="lb">安全除外（21歳未満等）</div><div class="vl">${(an.exclusions?.under21||[]).length}</div><div class="sb">DM勧誘除外 ${(an.exclusions?.dmSolicit||[]).length}件</div></div>
+      </div>
 
-function render(){build();renderMeta();renderTabs();var m=$('main');
- m.innerHTML=state.tab==='overview'?overview():state.tab==='tags'?tagsView():state.tab==='posts'?postsView():state.tab==='accounts'?accountsView():repostsView();}
-function rerenderKeepFocus(id){var el=$(id);var pos=el?el.selectionStart:null;render();var n=$(id);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+      <div class="grid2">
+        <div class="card">
+          <h2>今伸びている投稿 TOP 5 <a class="btn sm" href="#hot">すべて見る →</a></h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>アカウント</th><th class="num">インプ/時</th><th class="num">表示</th><th class="num">倍率</th><th>伸び要因</th></tr></thead>
+            <tbody>${topPosts.map(p => `
+              <tr>
+                <td><a href="https://x.com/${esc(p.authorUsername)}/status/${esc(p.xPostId)}" target="_blank" rel="noopener">@${esc(p.authorUsername)}</a><div class="muted small">${fmtN(p.authorFollowers)}f</div></td>
+                <td class="num"><b>${fmtN(p.impressionsPerHour)}</b><div class="small muted">${p.velocityMode==="follow"?"追従":"平均"}</div></td>
+                <td class="num">${fmtN(p.impressions)}</td>
+                <td class="num">${p.impPerFollower}x</td>
+                <td><span class="small">${esc(p.factorSummary)}</span></td>
+              </tr>`).join("")}</tbody>
+          </table></div>
+        </div>
 
-document.addEventListener('click',function(e){
- var t=e.target.closest('[data-tab]');if(t){state.tab=t.getAttribute('data-tab');render();window.scrollTo(0,0);return}
- var s=e.target.closest('[data-psort]');if(s){state.psort=s.getAttribute('data-psort');render();return}
- s=e.target.closest('[data-asort]');if(s){state.asort=s.getAttribute('data-asort');render();return}
- s=e.target.closest('[data-tsort]');if(s){state.tsort=s.getAttribute('data-tsort');render();return}
-});
-document.addEventListener('input',function(e){var id=e.target.id;
- if(id==='pq'){state.pq=e.target.value;rerenderKeepFocus('pq')}
- else if(id==='aq'){state.aq=e.target.value;rerenderKeepFocus('aq')}
- else if(id==='tq'){state.tq=e.target.value;rerenderKeepFocus('tq')}});
-document.addEventListener('change',function(e){var id=e.target.id;
- if(id==='ptag'){state.ptag=e.target.value;render()}
- else if(id==='psort'){state.psort=e.target.value;render()}
- else if(id==='atag'){state.atag=e.target.value;render()}
- else if(id==='asort'){state.asort=e.target.value;render()}
- else if(id==='imp'){var f=e.target.files&&e.target.files[0];if(!f)return;var rd=new FileReader();
-  rd.onload=function(){try{var j=JSON.parse(rd.result);if(!j||!Array.isArray(j.tags)||!Array.isArray(j.accounts)||!Array.isArray(j.posts))throw new Error('形式が違います');
-    if(!Array.isArray(j.reposts))j.reposts=[];D=j;imported=true;render();toast('取り込みました: タグ '+j.tags.length+' / 垢 '+j.accounts.length+' / 投稿 '+j.posts.length+' / リポスト '+j.reposts.length)}
-   catch(err){toast('JSONを読み込めませんでした: '+(err.message||err))}};
-  rd.readAsText(f);e.target.value=''}});
-$('resetImp').addEventListener('click',function(){D=ORIG;imported=false;render();toast('公開時のデータに戻しました')});
-$('lockBtn').addEventListener('click',function(){
- try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('xgr_k_')===0)localStorage.removeItem(k)})}catch(e){}
- try{Object.keys(sessionStorage).forEach(function(k){if(k.indexOf('xgr_s_')===0)sessionStorage.removeItem(k)})}catch(e){}
- location.reload()});
-render();
+        <div class="card">
+          <h2>タグ総合スコア TOP 5 <a class="btn sm" href="#tags">4象限図を見る →</a></h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>タグ</th><th class="num">スコア</th><th>状態</th><th class="num">少f倍率</th><th>推奨時間</th></tr></thead>
+            <tbody>${topTags.map(t => `
+              <tr>
+                <td><b>${esc(t.name)}</b><div class="muted small">${esc(t.category)}</div></td>
+                <td class="num"><span class="score-pill ${scoreClass(t.score)}">${t.score}</span></td>
+                <td>${lifeBadge(t.lifecycle)}</td>
+                <td class="num">${t.lowFollowerPush}x</td>
+                <td class="small">${esc((t.recommendedHours||[]).join(", "))}</td>
+              </tr>`).join("")}</tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>スコア変動ログ（前回比）</h2>
+          ${changes.length ? `<div class="tbl-wrap"><table>
+            <thead><tr><th>タグ</th><th class="num">前回</th><th class="num">今回</th><th class="num">変動</th></tr></thead>
+            <tbody>${changes.map(c => `
+              <tr>
+                <td><b>${esc(c.tag)}</b></td>
+                <td class="num">${c.prevScore}</td>
+                <td class="num">${c.currScore}</td>
+                <td class="num ${c.delta>0?"delta-up":"delta-dn"}">${c.delta>0?"+":""}${c.delta}</td>
+              </tr>`).join("")}</tbody>
+          </table></div>` : '<p class="muted small">複数回同期が蓄積するとスコア変動ログが表示されます。</p>'}
+        </div>
+
+        <div class="card">
+          <h2>自動昇格候補（未監視タグ） <a class="btn sm" href="#tags">詳細 →</a></h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>タグ</th><th class="num">投稿</th><th class="num">垢数</th><th class="num">基準比</th></tr></thead>
+            <tbody>${promo.map(t => `
+              <tr>
+                <td><b>${esc(t.name)}</b> ${t.meetsStrictCriteria?'<span class="badge b-ac">昇格基準達成</span>':''}</td>
+                <td class="num">${t.posts}</td>
+                <td class="num">${t.accounts}</td>
+                <td class="num"><b>${t.liftVsBaseline}x</b></td>
+              </tr>`).join("")}</tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>拡散なし・タグだけで伸びている垢 <a class="btn sm" href="#accounts">垢タブへ →</a></h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>アカウント</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th>導線</th></tr></thead>
+            <tbody>${org.map(a => `
+              <tr>
+                <td><a href="https://x.com/${esc(a.username)}" target="_blank" rel="noopener">@${esc(a.username)}</a></td>
+                <td class="num">${fmtN(a.followersCount)}</td>
+                <td class="num">${fmtN(a.totalImpressions)}</td>
+                <td class="num"><b>${a.maxImpPerFollower}x</b></td>
+                <td><span class="badge">${esc(a.funnel)}</span></td>
+              </tr>`).join("")}</tbody>
+          </table></div>
+        </div>
+
+        <div class="card">
+          <h2>始動から間もない急成長垢 <a class="btn sm" href="#accounts">垢タブへ →</a></h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>アカウント</th><th class="num">歴</th><th class="num">フォロワー</th><th class="num">最大倍率</th><th>導線</th></tr></thead>
+            <tbody>${fast.map(a => `
+              <tr>
+                <td><a href="https://x.com/${esc(a.username)}" target="_blank" rel="noopener">@${esc(a.username)}</a></td>
+                <td class="num">${a.accountAgeDays}日</td>
+                <td class="num">${fmtN(a.followersCount)}</td>
+                <td class="num"><b>${a.maxImpPerFollower}x</b></td>
+                <td><span class="badge">${esc(a.funnel)}</span></td>
+              </tr>`).join("")}</tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ===== RENDER #tags =====
+  function buildScatterSvg(tags) {
+    const W = 720, H = 310, pad = { l: 54, r: 24, t: 24, b: 36 };
+    const xs = tags.map(t => Math.log10(Math.max(t.counts7d || t.observedPosts || 1, 1)));
+    const ys = tags.map(t => t.lowFollowerPush || 0);
+    const minX = Math.min(...xs, 0.5), maxX = Math.max(...xs, 4);
+    const minY = 0, maxY = Math.max(...ys, 10) * 1.12;
+    const medX = xs.length ? [...xs].sort((a,b)=>a-b)[Math.floor(xs.length/2)] : 2;
+    const medY = ys.length ? [...ys].sort((a,b)=>a-b)[Math.floor(ys.length/2)] : 5;
+    const sx = v => pad.l + ((v - minX) / Math.max(maxX - minX, 0.1)) * (W - pad.l - pad.r);
+    const sy = v => H - pad.b - ((v - minY) / Math.max(maxY - minY, 0.1)) * (H - pad.t - pad.b);
+    const mx = sx(medX), my = sy(medY);
+
+    const colorFor = lf => lf === "新興" ? "#a78bfa" : lf === "上昇中" ? "#10b981" : lf === "ピーク" ? "#f59e0b" : "#fb7185";
+    const dots = tags.map((t, i) => {
+      const cx = sx(xs[i]).toFixed(1), cy = sy(ys[i]).toFixed(1);
+      const r = Math.max(5.5, Math.min(13, 4 + (t.score / 100) * 9)).toFixed(1);
+      const sel = STATE.selectedTag === t.name;
+      return `<g class="sc-dot" data-tag="${esc(t.name)}" style="cursor:pointer">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="${colorFor(t.lifecycle)}" fill-opacity="${sel?1:.82}" stroke="${sel?"#fff":"#070d1a"}" stroke-width="${sel?2.5:1.4}"/>
+        <text x="${cx}" y="${(Number(cy)-Number(r)-4).toFixed(1)}" text-anchor="middle" fill="#cbd5e1" font-size="10">${esc(t.name.replace(/^#/,"").slice(0,9))}</text>
+      </g>`;
+    }).join("");
+
+    return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;max-height:330px">
+      <rect x="${pad.l}" y="${pad.t}" width="${mx-pad.l}" height="${my-pad.t}" fill="rgba(16,185,129,.06)"/>
+      <rect x="${mx}" y="${pad.t}" width="${W-pad.r-mx}" height="${my-pad.t}" fill="rgba(56,189,248,.06)"/>
+      <line x1="${mx.toFixed(1)}" y1="${pad.t}" x2="${mx.toFixed(1)}" y2="${H-pad.b}" stroke="#334155" stroke-dasharray="4 4"/>
+      <line x1="${pad.l}" y1="${my.toFixed(1)}" x2="${W-pad.r}" y2="${my.toFixed(1)}" stroke="#334155" stroke-dasharray="4 4"/>
+      <line x1="${pad.l}" y1="${H-pad.b}" x2="${W-pad.r}" y2="${H-pad.b}" stroke="#475569"/>
+      <line x1="${pad.l}" y1="${pad.t}" x2="${pad.l}" y2="${H-pad.b}" stroke="#475569"/>
+      <text x="${pad.l+8}" y="${pad.t+15}" fill="#6ee7b7" font-size="11" font-weight="700">穴場・少フォロワー狙い目</text>
+      <text x="${W-pad.r-8}" y="${pad.t+15}" text-anchor="end" fill="#7dd3fc" font-size="11" font-weight="700">王道・高伸び</text>
+      <text x="${pad.l+8}" y="${H-pad.b-8}" fill="#94a3b8" font-size="11">様子見・低調</text>
+      <text x="${W-pad.r-8}" y="${H-pad.b-8}" text-anchor="end" fill="#fcd34d" font-size="11">飽和・激戦</text>
+      <text x="${(pad.l+W-pad.r)/2}" y="${H-8}" text-anchor="middle" fill="#94a3b8" font-size="11">7日投稿量（対数スケール →）</text>
+      <text x="14" y="${(pad.t+H-pad.b)/2}" text-anchor="middle" fill="#94a3b8" font-size="11" transform="rotate(-90 14 ${(pad.t+H-pad.b)/2})">少フォロワー押し (imp/f ↑)</text>
+      ${dots}
+    </svg>`;
+  }
+
+  function renderTags() {
+    const allTags = DATA.tags || [];
+    const cats = [...new Set(allTags.map(t => t.category).filter(Boolean))];
+    let list = allTags.filter(t => {
+      if (STATE.tagCat !== "ALL" && t.category !== STATE.tagCat) return false;
+      if (STATE.tagLife !== "ALL" && t.lifecycle !== STATE.tagLife) return false;
+      if (STATE.tagAdult === "NO" && t.isAdult) return false;
+      if (STATE.tagAdult === "ONLY" && !t.isAdult) return false;
+      if (STATE.tagQ && !t.name.toLowerCase().includes(STATE.tagQ.toLowerCase())) return false;
+      return true;
+    });
+    const sortMap = {
+      score: (a,b) => b.score - a.score,
+      lowFol: (a,b) => b.lowFollowerPush - a.lowFollowerPush,
+      vol: (a,b) => (b.counts7d||0) - (a.counts7d||0),
+      vel: (a,b) => b.initialVelocity - a.initialVelocity,
+      trend: (a,b) => (b.trend3d||0) - (a.trend3d||0),
+    };
+    list.sort(sortMap[STATE.tagSort] || sortMap.score);
+
+    const sel = allTags.find(t => t.name === STATE.selectedTag) || list[0] || null;
+    const promo = DATA.analytics?.promotedTags || [];
+
+    return `
+      <div class="card">
+        <h2>4象限散布図（量 × 伸び） <span class="small muted">点をクリックで詳細表示</span></h2>
+        <div class="scatter-wrap" id="scatter-box">
+          ${buildScatterSvg(list)}
+          <div class="scatter-tip" id="scatter-tip"></div>
+        </div>
+      </div>
+
+      ${sel ? `<div class="detail-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+          <div>
+            <span class="score-pill ${scoreClass(sel.score)}" style="margin-right:8px">${sel.score}</span>
+            <b style="font-size:16px">${esc(sel.name)}</b>
+            <span class="badge" style="margin-left:6px">${esc(sel.category)}</span>
+            ${lifeBadge(sel.lifecycle)}
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button type="button" class="btn ac sm" data-copy="${esc(sel.copyTagSet)}">📋 タグセットをコピー</button>
+            <button type="button" class="btn sm" data-goto-hot="${esc(sel.name)}">このタグの投稿を見る →</button>
+          </div>
+        </div>
+        <div class="grid2" style="margin:10px 0 0">
+          <div>
+            <div class="small muted" style="margin-bottom:4px">6指標スコア内訳（パーセンタイル）</div>
+            ${[
+              ["少フォロワー押し (+30)", sel.scoreBreakdown?.lowFollowerPush||0, "#10b981"],
+              ["7日投稿量 (+20)", sel.scoreBreakdown?.volume||0, "#38bdf8"],
+              ["同規模垢伸び (+20)", sel.scoreBreakdown?.peerSizeGrowth||0, "#60a5fa"],
+              ["初速・伸び速度 (+15)", sel.scoreBreakdown?.initialVelocity||0, "#a78bfa"],
+              ["過密ペナルティ (-10)", sel.scoreBreakdown?.crowding||0, "#f59e0b"],
+              ["垢死リスク (-5)", sel.scoreBreakdown?.deathRisk||0, "#fb7185"],
+            ].map(([lb, v, col]) => `<div class="bar-row"><span style="width:140px" class="small">${lb}</span><div class="bar-track"><div class="bar-fill" style="width:${v}%;background:${col}"></div></div><span class="num small" style="width:32px">${v}</span></div>`).join("")}
+          </div>
+          <div>
+            <div class="small"><b>推奨投稿時間帯 (JST):</b> ${esc((sel.recommendedHours||[]).join(" / "))}</div>
+            <div class="small" style="margin-top:6px"><b>コピー用セット:</b> <code>${esc(sel.copyTagSet)}</code></div>
+            <div class="small" style="margin-top:8px"><b>強い複合タグ:</b></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">
+              ${(sel.comboTags||[]).map(c => `<span class="badge b-blue">${esc(c.tag)} (${c.count}件 / 中央${fmtN(c.medianImp)})</span>`).join("") || '<span class="muted small">データ収集中</span>'}
+            </div>
+          </div>
+        </div>
+      </div>` : ""}
+
+      <div class="card">
+        <h2>監視タグ一覧 (${list.length}件)</h2>
+        <div class="filters">
+          <input type="search" id="f-tag-q" placeholder="タグ名で検索…" value="${esc(STATE.tagQ)}">
+          <select id="f-tag-cat"><option value="ALL">全ジャンル</option>${cats.map(c=>`<option value="${esc(c)}" ${STATE.tagCat===c?"selected":""}>${esc(c)}</option>`).join("")}</select>
+          <select id="f-tag-life"><option value="ALL">全ライフサイクル</option>${["新興","上昇中","ピーク","下降"].map(l=>`<option value="${l}" ${STATE.tagLife===l?"selected":""}>${l}</option>`).join("")}</select>
+          <select id="f-tag-adult"><option value="ALL" ${STATE.tagAdult==="ALL"?"selected":""}>大人系含む</option><option value="NO" ${STATE.tagAdult==="NO"?"selected":""}>一般のみ</option><option value="ONLY" ${STATE.tagAdult==="ONLY"?"selected":""}>裏垢・大人系のみ</option></select>
+          <select id="f-tag-sort">
+            <option value="score" ${STATE.tagSort==="score"?"selected":""}>総合スコア順</option>
+            <option value="lowFol" ${STATE.tagSort==="lowFol"?"selected":""}>少フォロワー押し順</option>
+            <option value="vol" ${STATE.tagSort==="vol"?"selected":""}>7日投稿量順</option>
+            <option value="vel" ${STATE.tagSort==="vel"?"selected":""}>初速(imp/h)順</option>
+            <option value="trend" ${STATE.tagSort==="trend"?"selected":""}>3日トレンド順</option>
+          </select>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>タグ</th><th class="num">総合</th><th>状態</th><th class="num">7日量</th><th>7日推移</th><th class="num">少f倍率</th><th class="num">初速/時</th><th>推奨時間</th><th>操作</th></tr></thead>
+          <tbody>${list.map(t => `
+            <tr data-sel-tag="${esc(t.name)}" style="cursor:pointer">
+              <td><b>${esc(t.name)}</b><div class="muted small">${esc(t.category)}${t.isAdult?" ・大人":""}</div></td>
+              <td class="num"><span class="score-pill ${scoreClass(t.score)}">${t.score}</span></td>
+              <td>${lifeBadge(t.lifecycle)}<div class="small ${t.trend3d>=0?"delta-up":"delta-dn"}">${t.trend3d>=0?"+":""}${t.trend3d}%</div></td>
+              <td class="num">${fmtN(t.counts7d)}</td>
+              <td>${sparklineSvg(t.dailyCounts)}</td>
+              <td class="num"><b>${t.lowFollowerPush}x</b></td>
+              <td class="num">${fmtN(t.initialVelocity)}</td>
+              <td class="small">${esc((t.recommendedHours||[]).join(", "))}</td>
+              <td><button type="button" class="btn sm" data-copy="${esc(t.copyTagSet)}">コピー</button></td>
+            </tr>`).join("")}</tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>自動昇格候補（未監視タグ: 5投稿以上・3垢以上）</h2>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>タグ</th><th>判定</th><th class="num">投稿数</th><th class="num">垢数</th><th class="num">中央インプ</th><th class="num">中央倍率</th><th class="num">基準比</th></tr></thead>
+          <tbody>${promo.map(t => `
+            <tr>
+              <td><b>${esc(t.name)}</b></td>
+              <td>${t.meetsStrictCriteria?'<span class="badge b-ac">昇格基準達成 (>=1.5x)</span>':'<span class="badge">候補</span>'}</td>
+              <td class="num">${t.posts}</td>
+              <td class="num">${t.accounts}</td>
+              <td class="num">${fmtN(t.medianImpressions)}</td>
+              <td class="num">${t.medianImpPerFollower}x</td>
+              <td class="num"><b>${t.liftVsBaseline}x</b></td>
+            </tr>`).join("")}</tbody>
+        </table></div>
+      </div>
+    `;
+  }
+
+  // ===== RENDER #hot =====
+  function renderHot() {
+    const now = new Date(DATA.syncedAt || Date.now()).getTime();
+    const allTags = [...new Set([...(DATA.tags||[]).map(t=>t.name), ...(DATA.regionalTags||[]).map(t=>t.name)])];
+    const allFactors = [...new Set((DATA.posts||[]).flatMap(p => p.factors || []))];
+
+    let list = (DATA.posts || []).filter(p => {
+      if (STATE.hotPeriod !== "ALL") {
+        const ageH = (now - new Date(p.createdAt).getTime()) / 3600000;
+        if (STATE.hotPeriod === "today" && ageH > 18) return false;
+        if (STATE.hotPeriod === "24h" && ageH > 24) return false;
+        if (STATE.hotPeriod === "3d" && ageH > 72) return false;
+        if (STATE.hotPeriod === "7d" && ageH > 168) return false;
+      }
+      if (STATE.hotVelMode !== "ALL" && p.velocityMode !== STATE.hotVelMode) return false;
+      if (STATE.hotTag !== "ALL" && !(p.hashtags||[]).some(h => h.toLowerCase() === STATE.hotTag.toLowerCase()) && p.sourceTag !== STATE.hotTag) return false;
+      if (STATE.hotMedia === "photo" && p.mediaType !== "photo") return false;
+      if (STATE.hotMedia === "video" && p.mediaType !== "video" && p.mediaType !== "animated_gif") return false;
+      if (STATE.hotMedia === "text" && p.mediaType) return false;
+      if (STATE.hotFactor !== "ALL" && !(p.factors||[]).includes(STATE.hotFactor)) return false;
+      if (STATE.hotQ) {
+        const q = STATE.hotQ.toLowerCase();
+        if (!(p.text||"").toLowerCase().includes(q) && !(p.authorUsername||"").toLowerCase().includes(q)) return false;
+      }
+      return true;
+    });
+
+    const sortMap = {
+      velocity: (a,b) => (b.impressionsPerHour||0) - (a.impressionsPerHour||0),
+      imp: (a,b) => (b.impressions||0) - (a.impressions||0),
+      ratio: (a,b) => (b.impPerFollower||0) - (a.impPerFollower||0),
+      eng: (a,b) => (b.engagementRate||0) - (a.engagementRate||0),
+      likes: (a,b) => (b.likes||0) - (a.likes||0),
+      newest: (a,b) => new Date(b.createdAt) - new Date(a.createdAt),
+    };
+    list.sort(sortMap[STATE.hotSort] || sortMap.velocity);
+    const shown = list.slice(0, STATE.hotLimit);
+
+    return `
+      <div class="card">
+        <h2>伸びている投稿 (#hot) <span class="small muted">${fmtN(list.length)}件ヒット（追従速度算出済み ${list.filter(p=>p.velocityMode==="follow").length}件）</span></h2>
+        <div class="filters">
+          <input type="search" id="f-hot-q" placeholder="本文・@ユーザー名で検索…" value="${esc(STATE.hotQ)}">
+          <select id="f-hot-period">
+            <option value="ALL" ${STATE.hotPeriod==="ALL"?"selected":""}>全期間</option>
+            <option value="today" ${STATE.hotPeriod==="today"?"selected":""}>今日 (18h)</option>
+            <option value="24h" ${STATE.hotPeriod==="24h"?"selected":""}>24時間以内</option>
+            <option value="3d" ${STATE.hotPeriod==="3d"?"selected":""}>3日以内</option>
+            <option value="7d" ${STATE.hotPeriod==="7d"?"selected":""}>7日以内</option>
+          </select>
+          <select id="f-hot-vel">
+            <option value="ALL" ${STATE.hotVelMode==="ALL"?"selected":""}>速度: すべて</option>
+            <option value="follow" ${STATE.hotVelMode==="follow"?"selected":""}>直近追従速度のみ</option>
+            <option value="avg" ${STATE.hotVelMode==="avg"?"selected":""}>投稿後平均のみ</option>
+          </select>
+          <select id="f-hot-tag"><option value="ALL">全タグ</option>${allTags.map(t=>`<option value="${esc(t)}" ${STATE.hotTag===t?"selected":""}>${esc(t)}</option>`).join("")}</select>
+          <select id="f-hot-media">
+            <option value="ALL" ${STATE.hotMedia==="ALL"?"selected":""}>メディア: すべて</option>
+            <option value="photo" ${STATE.hotMedia==="photo"?"selected":""}>画像あり</option>
+            <option value="video" ${STATE.hotMedia==="video"?"selected":""}>動画あり</option>
+            <option value="text" ${STATE.hotMedia==="text"?"selected":""}>テキストのみ</option>
+          </select>
+          <select id="f-hot-factor"><option value="ALL">要因: すべて</option>${allFactors.map(f=>`<option value="${esc(f)}" ${STATE.hotFactor===f?"selected":""}>${esc(f)}</option>`).join("")}</select>
+          <select id="f-hot-sort">
+            <option value="velocity" ${STATE.hotSort==="velocity"?"selected":""}>インプ/時（伸び速度）順</option>
+            <option value="imp" ${STATE.hotSort==="imp"?"selected":""}>表示回数順</option>
+            <option value="ratio" ${STATE.hotSort==="ratio"?"selected":""}>インプ÷フォロワー順</option>
+            <option value="eng" ${STATE.hotSort==="eng"?"selected":""}>反応率順</option>
+            <option value="likes" ${STATE.hotSort==="likes"?"selected":""}>いいね順</option>
+            <option value="newest" ${STATE.hotSort==="newest"?"selected":""}>新着順</option>
+          </select>
+        </div>
+
+        <div class="post-list">
+          ${shown.map(p => `
+            <div class="post-card">
+              <div class="post-head">
+                <div>
+                  <a href="https://x.com/${esc(p.authorUsername)}" target="_blank" rel="noopener"><b>@${esc(p.authorUsername)}</b></a>
+                  <span class="muted small"> (${esc(p.authorName)} / フォロワー ${fmtN(p.authorFollowers)})</span>
+                  ${p.region ? `<span class="badge b-purple" style="margin-left:4px">${esc(p.prefecture||p.region)}</span>` : ""}
+                  ${p.mediaType ? `<span class="badge b-blue" style="margin-left:4px">${p.mediaType==="photo"?"画像":"動画"}</span>` : ""}
+                </div>
+                <div class="small muted">
+                  ${fmtJst(p.createdAt)} ・ <a href="https://x.com/${esc(p.authorUsername)}/status/${esc(p.xPostId)}" target="_blank" rel="noopener">Xで開く ↗</a>
+                </div>
+              </div>
+              <div class="post-text">${esc(p.text)}</div>
+              <div class="post-metrics">
+                <span class="badge ${p.velocityMode==="follow"?"b-ac":"b-blue"}">⚡ ${fmtN(p.impressionsPerHour)} imp/時 (${p.velocityMode==="follow"?"直近追従 +"+fmtN(p.velocityDeltaImp)+"/"+p.velocityDeltaHours+"h":"投稿後平均"})</span>
+                <span>👁 <b>${fmtN(p.impressions)}</b></span>
+                <span>📈 <b>${p.impPerFollower}x</b> (imp/f)</span>
+                <span>💬 反応率 <b>${p.engagementRate}%</b></span>
+                <span>♥ ${fmtN(p.likes)}</span>
+                <span>↻ ${fmtN(p.retweets)}</span>
+                <span>💭 ${fmtN(p.replies)}</span>
+                <span>🔖 ${fmtN(p.bookmarks)}</span>
+              </div>
+              <div class="post-factors">
+                <span class="small muted">伸び要因:</span>
+                ${(p.factors||[]).map(f => `<span class="badge b-amber">${esc(f)}</span>`).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+        ${list.length > STATE.hotLimit ? `<div style="text-align:center;margin-top:12px"><button type="button" class="btn" id="hot-more">さらに表示（残り ${list.length-STATE.hotLimit}件）</button></div>` : ""}
+      </div>
+    `;
+  }
+
+  // ===== RENDER #accounts =====
+  function renderAccounts() {
+    const an = DATA.analytics || {};
+    const funnels = ["LINE誘導","リンク集","ASP・アフィ","DM誘導","Discord誘導","note・有料","外部SNS","配信アプリ","外部LP","なし"];
+    const funnelCounts = funnels.map(f => ({ name: f, count: (DATA.accounts||[]).filter(a => a.funnel === f).length }));
+
+    let bodyHtml = "";
+    if (STATE.accSub === "organic") {
+      const rows = an.organicGrowthAccounts || [];
+      bodyHtml = `<p class="small muted">リポスト拡散なし（RT=0）でタグ流入だけで伸びているアカウント上位 ${rows.length}件</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>アカウント</th><th>状態</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th>導線</th></tr></thead>
+          <tbody>${rows.map(a => `<tr>
+            <td><a href="https://x.com/${esc(a.username)}" target="_blank" rel="noopener">@${esc(a.username)}</a> <span class="muted small">${esc(a.name)}</span></td>
+            <td>${statusBadge(a.status)}</td><td class="num">${fmtN(a.followersCount)}</td><td class="num"><b>${fmtN(a.totalImpressions)}</b></td><td class="num"><b>${a.maxImpPerFollower}x</b></td><td><span class="badge">${esc(a.funnel)}</span></td>
+          </tr>`).join("")}</tbody></table></div>`;
+    } else if (STATE.accSub === "newfast") {
+      const rows = an.newFastAccounts || [];
+      bodyHtml = `<p class="small muted">作成90日以内または投稿150件以下で急成長しているアカウント上位 ${rows.length}件</p>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>アカウント</th><th class="num">アカウント歴</th><th class="num">投稿数</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th>導線</th></tr></thead>
+          <tbody>${rows.map(a => `<tr>
+            <td><a href="https://x.com/${esc(a.username)}" target="_blank" rel="noopener">@${esc(a.username)}</a> <span class="muted small">${esc(a.name)}</span></td>
+            <td class="num">${a.accountAgeDays}日</td><td class="num">${fmtN(a.tweetCount)}</td><td class="num">${fmtN(a.followersCount)}</td><td class="num">${fmtN(a.totalImpressions)}</td><td class="num"><b>${a.maxImpPerFollower}x</b></td><td><span class="badge">${esc(a.funnel)}</span></td>
+          </tr>`).join("")}</tbody></table></div>`;
+    } else if (STATE.accSub === "funnel") {
+      const maxF = Math.max(...funnelCounts.map(x => x.count), 1);
+      bodyHtml = `<p class="small muted">10分類の誘導手法（ファネル）別アカウント分布</p>
+        <div>${funnelCounts.map(f => `<div class="bar-row" style="margin:8px 0">
+          <span style="width:110px"><b>${esc(f.name)}</b></span>
+          <div class="bar-track" style="height:12px"><div class="bar-fill" style="width:${(f.count/maxF*100).toFixed(1)}%"></div></div>
+          <span class="num" style="width:70px">${f.count}垢 (${((f.count/Math.max(DATA.accounts.length,1))*100).toFixed(1)}%)</span>
+        </div>`).join("")}</div>`;
+    } else {
+      let list = (DATA.accounts || []).filter(a => {
+        if (STATE.accStatus !== "ALL" && a.status !== STATE.accStatus) return false;
+        if (STATE.accFunnel !== "ALL" && a.funnel !== STATE.accFunnel) return false;
+        if (STATE.accAutoOnly && !a.autoFlagged) return false;
+        if (STATE.accQ) {
+          const q = STATE.accQ.toLowerCase();
+          if (!(a.username||"").toLowerCase().includes(q) && !(a.name||"").toLowerCase().includes(q) && !(a.description||"").toLowerCase().includes(q)) return false;
+        }
+        return true;
+      });
+      const sm = {
+        imp: (a,b) => (b.totalImpressions||0) - (a.totalImpressions||0),
+        ratio: (a,b) => (b.maxImpPerFollower||0) - (a.maxImpPerFollower||0),
+        fol: (a,b) => (b.followersCount||0) - (a.followersCount||0),
+        auto: (a,b) => (b.autoScore||0) - (a.autoScore||0),
+        vel: (a,b) => (b.medianVelocity||0) - (a.medianVelocity||0),
+      };
+      list.sort(sm[STATE.accSort] || sm.imp);
+      const shown = list.slice(0, STATE.accLimit);
+      bodyHtml = `
+        <div class="filters">
+          <input type="search" id="f-acc-q" placeholder="@ユーザー名・プロフィール検索…" value="${esc(STATE.accQ)}">
+          <select id="f-acc-status"><option value="ALL">全状態</option>${["生存","鍵","シャドウバン疑い","凍結","削除"].map(s=>`<option value="${s}" ${STATE.accStatus===s?"selected":""}>${s}</option>`).join("")}</select>
+          <select id="f-acc-funnel"><option value="ALL">全誘導手法</option>${funnels.map(f=>`<option value="${f}" ${STATE.accFunnel===f?"selected":""}>${f}</option>`).join("")}</select>
+          <label class="small" style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="f-acc-auto" ${STATE.accAutoOnly?"checked":""}> 自動化疑い(>=40)のみ</label>
+          <select id="f-acc-sort">
+            <option value="imp" ${STATE.accSort==="imp"?"selected":""}>総インプ順</option>
+            <option value="ratio" ${STATE.accSort==="ratio"?"selected":""}>最大倍率順</option>
+            <option value="vel" ${STATE.accSort==="vel"?"selected":""}>中央伸び速度順</option>
+            <option value="fol" ${STATE.accSort==="fol"?"selected":""}>フォロワー順</option>
+            <option value="auto" ${STATE.accSort==="auto"?"selected":""}>自動化スコア順</option>
+          </select>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>アカウント</th><th>状態</th><th>誘導手法</th><th class="num">自動化</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th class="num">中央imp/h</th></tr></thead>
+          <tbody>${shown.map(a => `<tr>
+            <td><a href="https://x.com/${esc(a.username)}" target="_blank" rel="noopener"><b>@${esc(a.username)}</b></a><div class="muted small">${esc((a.description||"").slice(0,55))}</div></td>
+            <td>${statusBadge(a.status)}</td>
+            <td><span class="badge ${a.funnel!=="なし"?"b-blue":""}">${esc(a.funnel)}</span></td>
+            <td class="num"><span class="badge ${a.autoFlagged?"b-rose":""}">${a.autoScore}</span>${a.autoReasons?.length?`<div class="muted small">${esc(a.autoReasons.slice(0,2).join("・"))}</div>`:""}</td>
+            <td class="num">${fmtN(a.followersCount)}</td>
+            <td class="num"><b>${fmtN(a.totalImpressions)}</b></td>
+            <td class="num">${a.maxImpPerFollower}x</td>
+            <td class="num">${fmtN(a.medianVelocity)}</td>
+          </tr>`).join("")}</tbody>
+        </table></div>
+        ${list.length > STATE.accLimit ? `<div style="text-align:center;margin-top:12px"><button type="button" class="btn" id="acc-more">さらに表示（残り ${list.length-STATE.accLimit}件）</button></div>` : ""}
+      `;
+    }
+
+    return `
+      <div class="card">
+        <h2>アカウント分析 (${fmtN(DATA.accounts.length)}垢)</h2>
+        <div class="subtabs">
+          <button type="button" class="btn ${STATE.accSub==="all"?"on":""}" data-acc-sub="all">全アカウント</button>
+          <button type="button" class="btn ${STATE.accSub==="organic"?"on":""}" data-acc-sub="organic">拡散なし・タグだけで伸びている垢 (${(an.organicGrowthAccounts||[]).length})</button>
+          <button type="button" class="btn ${STATE.accSub==="newfast"?"on":""}" data-acc-sub="newfast">始動から間もない急成長垢 (${(an.newFastAccounts||[]).length})</button>
+          <button type="button" class="btn ${STATE.accSub==="funnel"?"on":""}" data-acc-sub="funnel">誘導手法（ファネル）分布</button>
+        </div>
+        ${bodyHtml}
+      </div>
+    `;
+  }
+
+  // ===== RENDER #region =====
+  function renderRegion() {
+    const regions = DATA.analytics?.regions || [];
+    const active = STATE.selectedRegion === "ALL" ? null : regions.find(r => r.region === STATE.selectedRegion);
+    const shownRegions = active ? [active] : regions;
+
+    return `
+      <div class="card">
+        <h2>地域別ダッシュボード（全国8地方・14主要エリア） ${active ? '<button type="button" class="btn sm" data-reg="ALL">全国に戻す</button>' : ''}</h2>
+        <div class="region-grid">
+          ${regions.map(r => `
+            <div class="reg-card ${STATE.selectedRegion===r.region?"active":""}" data-reg="${esc(r.region)}">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <b>${esc(r.region)}</b>
+                <span class="badge b-ac">${r.posts}投稿</span>
+              </div>
+              <div class="small muted" style="margin:4px 0">垢 ${r.accounts} ｜ 総インプ ${fmtN(r.totalImpressions)} ｜ 中央 ${fmtN(r.medianImpressions)}</div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:6px">
+                ${(r.prefectures||[]).slice(0,4).map(p => `<span class="badge">${esc(p.prefecture)} ${p.posts}</span>`).join("")}
+              </div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      ${shownRegions.map(r => `
+        <div class="card">
+          <h2>${esc(r.region)} の共起タグ・自動追跡候補</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            ${(r.topTags||[]).map(t => `<span class="badge b-blue">${esc(t.tag)} (${t.count})</span>`).join("") || '<span class="muted small">共起タグなし</span>'}
+          </div>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>候補アカウント</th><th>エリア</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th>導線</th></tr></thead>
+            <tbody>${(r.regionalCandidates||[]).map(a => `<tr>
+              <td><a href="https://x.com/${esc(a.username)}" target="_blank" rel="noopener">@${esc(a.username)}</a> <span class="muted small">${esc(a.name)}</span></td>
+              <td><span class="badge b-purple">${esc(a.prefecture)}</span></td>
+              <td class="num">${fmtN(a.followersCount)}</td>
+              <td class="num">${fmtN(a.totalImpressions)}</td>
+              <td class="num"><b>${a.maxImpPerFollower}x</b></td>
+              <td><span class="badge">${esc(a.funnel)}</span></td>
+            </tr>`).join("") || '<tr><td colspan="6" class="muted">候補なし</td></tr>'}</tbody>
+          </table></div>
+        </div>
+      `).join("")}
+    `;
+  }
+
+  // ===== RENDER #groups =====
+  function renderGroups() {
+    const an = DATA.analytics || {};
+    const groups = an.diffusionGroups || [];
+    const pairs = (an.suspicionPairs || []).filter(p => p.score >= STATE.pairMinScore);
+
+    return `
+      <div class="card">
+        <h2>拡散グループ（リポスト網: ${groups.length}垢）</h2>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>拡散元アカウント</th><th>分類</th><th class="num">拡散先垢数</th><th class="num">RT回数</th><th class="num">フォロワー</th><th class="num">総投稿</th><th>拡散対象</th></tr></thead>
+          <tbody>${groups.map(g => `<tr>
+            <td><a href="https://x.com/${esc(g.reposterUsername)}" target="_blank" rel="noopener"><b>@${esc(g.reposterUsername)}</b></a></td>
+            <td><span class="badge ${g.type==="複数垢拡散"?"b-rose":g.type==="拡散専用疑い"?"b-amber":""}">${esc(g.type)}</span></td>
+            <td class="num"><b>${g.targetCount}</b></td>
+            <td class="num">${g.repostCount}</td>
+            <td class="num">${fmtN(g.reposterFollowers)}</td>
+            <td class="num">${fmtN(g.reposterTweetCount)}</td>
+            <td class="small">${g.targets.map(t => "@"+esc(t)).join(", ")}</td>
+          </tr>`).join("") || '<tr><td colspan="7" class="muted">リポストデータなし</td></tr>'}</tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>同一運営疑いペア (${pairs.length}組)</h2>
+        <div class="filters">
+          <label class="small">最低スコア: <b>${STATE.pairMinScore}</b> <input type="range" id="f-pair-min" min="25" max="80" step="5" value="${STATE.pairMinScore}" style="vertical-align:middle"></label>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>アカウント A</th><th>アカウント B</th><th class="num">疑い度</th><th>検出根拠</th></tr></thead>
+          <tbody>${pairs.map(p => `<tr>
+            <td><a href="https://x.com/${esc(p.accountA)}" target="_blank" rel="noopener">@${esc(p.accountA)}</a></td>
+            <td><a href="https://x.com/${esc(p.accountB)}" target="_blank" rel="noopener">@${esc(p.accountB)}</a></td>
+            <td class="num"><span class="score-pill ${p.score>=60?"b-rose":p.score>=40?"b-amber":"sc-lo"}">${p.score}</span></td>
+            <td>${(p.reasons||[]).map(r => `<span class="badge">${esc(r)}</span> `).join("")}</td>
+          </tr>`).join("") || '<tr><td colspan="4" class="muted">条件に一致するペアはありません</td></tr>'}</tbody>
+        </table></div>
+      </div>
+    `;
+  }
+
+  // ===== RENDER #cands =====
+  function renderCands() {
+    const an = DATA.analytics || {};
+    const cands = (an.candidates || []).filter(c => {
+      const d = candDecisions[c.username.toLowerCase()] || "pending";
+      if (STATE.candFilter !== "ALL" && d !== STATE.candFilter) return false;
+      return true;
+    });
+    const under21 = an.exclusions?.under21 || [];
+    const dmEx = an.exclusions?.dmSolicit || [];
+
+    return `
+      <div class="card">
+        <h2>
+          候補アカウント (${cands.length}件)
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <select id="f-cand-st" style="background:var(--bg2);border:1px solid var(--bd);border-radius:8px;padding:4px 8px;font-size:12px">
+              <option value="ALL" ${STATE.candFilter==="ALL"?"selected":""}>すべて</option>
+              <option value="pending" ${STATE.candFilter==="pending"?"selected":""}>未判断</option>
+              <option value="add" ${STATE.candFilter==="add"?"selected":""}>監視に追加済み</option>
+              <option value="exclude" ${STATE.candFilter==="exclude"?"selected":""}>除外済み</option>
+            </select>
+            <button type="button" class="btn ac sm" id="export-cands">⬇ 判断をJSON書き出し</button>
+          </div>
+        </h2>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>アカウント</th><th>発見元</th><th class="num">スコア</th><th class="num">フォロワー</th><th class="num">総インプ</th><th class="num">最大倍率</th><th>判断（端末保存）</th></tr></thead>
+          <tbody>${cands.map(c => {
+            const k = c.username.toLowerCase();
+            const d = candDecisions[k] || "pending";
+            return `<tr>
+              <td><a href="https://x.com/${esc(c.username)}" target="_blank" rel="noopener"><b>@${esc(c.username)}</b></a></td>
+              <td><span class="badge">${esc(c.source)}</span></td>
+              <td class="num"><span class="score-pill ${scoreClass(c.score)}">${c.score}</span></td>
+              <td class="num">${fmtN(c.followersCount)}</td>
+              <td class="num">${fmtN(c.totalImpressions)}</td>
+              <td class="num">${c.maxImpPerFollower}x</td>
+              <td style="white-space:nowrap">
+                <button type="button" class="btn sm ${d==="add"?"ac":""}" data-cand-act="add" data-u="${esc(k)}">＋追加</button>
+                <button type="button" class="btn sm ${d==="exclude"?"danger":""}" data-cand-act="exclude" data-u="${esc(k)}">✕除外</button>
+              </td>
+            </tr>`;
+          }).join("")}</tbody>
+        </table></div>
+      </div>
+
+      <div class="grid2">
+        <div class="card">
+          <h2>21歳未満・未成年 自動除外ログ (${under21.length}件)</h2>
+          <p class="small muted">プロフィールや投稿に21歳未満・未成年を示唆する記載があったアカウントは自動除外し、投稿本文は一切保存していません。</p>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>ユーザー名</th><th>経由タグ</th><th>検出時刻</th></tr></thead>
+            <tbody>${under21.slice(0, 40).map(e => `<tr>
+              <td>@${esc(e.username)}</td>
+              <td class="small">${esc(e.tag||"-")}</td>
+              <td class="small muted">${fmtJst(e.detectedAt)}</td>
+            </tr>`).join("") || '<tr><td colspan="3" class="muted">除外記録なし</td></tr>'}</tbody>
+          </table></div>
+        </div>
+
+        <div class="card">
+          <h2>DM勧誘・商業スパム除外リスト (${dmEx.length}件)</h2>
+          <div class="tbl-wrap"><table>
+            <thead><tr><th>アカウント</th><th class="num">フォロワー</th><th>理由</th></tr></thead>
+            <tbody>${dmEx.map(e => `<tr>
+              <td>@${esc(e.username)}</td>
+              <td class="num">${fmtN(e.followersCount)}</td>
+              <td class="small">${esc(e.reason)}</td>
+            </tr>`).join("") || '<tr><td colspan="3" class="muted">該当アカウントなし</td></tr>'}</tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+  }
+
+  // ===== RENDER #guide =====
+  function renderGuide() {
+    return `
+      <div class="card">
+        <h2>X Growth Radar 見方・指標ガイド</h2>
+        <h3>1. タグ総合スコア (0–100)</h3>
+        <p class="small">監視タグ間のパーセンタイル順位に以下の重みを掛けて算出します：<b>少フォロワー押し (+30)</b>・<b>7日投稿量 (+20)</b>・<b>同規模垢伸び (+20)</b>・<b>初速/伸び速度 (+15)</b>・<b>過密 (-10)</b>・<b>垢死リスク (-5)</b>。</p>
+        <h3>2. 4象限散布図（量 × 伸び）</h3>
+        <p class="small">横軸＝7日投稿量（対数）、縦軸＝少フォロワー押し（フォロワー1,000人以下・非RT投稿の <code>インプ÷フォロワー</code> 中央値）。左上が「穴場・少フォロワー狙い目」、右上が「王道・高伸び」です。</p>
+        <h3>3. #hot の伸び速度（インプ/時）と要因考察</h3>
+        <p class="small">2時間おきの追従スナップショットが2回以上ある投稿は<b>直近追従速度</b>（<code>Δインプ ÷ Δ時間</code>）を表示し、初回観測のみの投稿は<b>投稿後平均</b>として明確に区別しています。少フォロワー高倍率・画像/動画・強い複合タグ・時間帯などから伸びた要因を自動タグ付けします。</p>
+        <h3>4. アカウント状態・誘導手法（10分類）・自動化疑い（7パターン）</h3>
+        <p class="small">状態は <code>生存 / 鍵 / シャドウバン疑い / 凍結 / 削除</code> を判定。誘導手法は <code>LINE誘導 / リンク集 / ASP・アフィ / DM誘導 / Discord誘導 / note・有料 / 外部SNS / 配信アプリ / 外部LP / なし</code> に自動分類します。自動化疑い（0–100、40以上でフラグ）は固定分投稿・等間隔・定型文・同一タグセット・24時間稼働・高頻度・同時刻一斉投稿の7指標で算出します。</p>
+        <h3>5. つながり・同一運営疑い・安全除外</h3>
+        <p class="small">同一メディアキー、同一リンク/LINE指紋、文面類似度、同時刻同一複合タグ投稿から同一運営疑いペアをスコア化します。また、21歳未満・未成年と読めるアカウントは収集時に自動除外し、投稿内容は一切保存しません。</p>
+      </div>
+    `;
+  }
+
+  function render() {
+    setHeaderMeta();
+    updateNav();
+    const root = document.getElementById("app-root");
+    if (STATE.tab === "summary") root.innerHTML = renderSummary();
+    else if (STATE.tab === "tags") root.innerHTML = renderTags();
+    else if (STATE.tab === "hot") root.innerHTML = renderHot();
+    else if (STATE.tab === "accounts") root.innerHTML = renderAccounts();
+    else if (STATE.tab === "region") root.innerHTML = renderRegion();
+    else if (STATE.tab === "groups") root.innerHTML = renderGroups();
+    else if (STATE.tab === "cands") root.innerHTML = renderCands();
+    else root.innerHTML = renderGuide();
+    bindEvents();
+  }
+
+  function bindEvents() {
+    const root = document.getElementById("app-root");
+    root.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", ev => {
+      ev.stopPropagation(); copyText(b.dataset.copy);
+    }));
+    root.querySelectorAll("[data-goto-hot]").forEach(b => b.addEventListener("click", () => {
+      STATE.hotTag = b.dataset.gotoHot; location.hash = "#hot";
+    }));
+    root.querySelectorAll("[data-sel-tag]").forEach(tr => tr.addEventListener("click", () => {
+      STATE.selectedTag = tr.dataset.selTag; render();
+    }));
+    // Scatter hover + click
+    const tip = document.getElementById("scatter-tip");
+    const box = document.getElementById("scatter-box");
+    if (tip && box) {
+      box.querySelectorAll(".sc-dot").forEach(g => {
+        const tag = (DATA.tags||[]).find(t => t.name === g.dataset.tag);
+        if (!tag) return;
+        g.addEventListener("mouseenter", ev => {
+          tip.innerHTML = "<b>" + esc(tag.name) + "</b> (スコア " + tag.score + ")<br>7日量: " + fmtN(tag.counts7d) + "<br>少f押し: " + tag.lowFollowerPush + "x / 初速: " + tag.initialVelocity + "/時";
+          tip.style.display = "block";
+        });
+        g.addEventListener("mousemove", ev => {
+          const r = box.getBoundingClientRect();
+          tip.style.left = Math.min(ev.clientX - r.left + 12, r.width - 210) + "px";
+          tip.style.top = Math.max(ev.clientY - r.top - 50, 8) + "px";
+        });
+        g.addEventListener("mouseleave", () => { tip.style.display = "none"; });
+        g.addEventListener("click", () => { STATE.selectedTag = tag.name; render(); });
+      });
+    }
+    // Tag filters
+    const bindVal = (id, key, evName="change") => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(evName, () => { STATE[key] = el.type === "checkbox" ? el.checked : (el.type === "range" ? Number(el.value) : el.value); render(); });
+    };
+    bindVal("f-tag-q", "tagQ", "input"); bindVal("f-tag-cat", "tagCat"); bindVal("f-tag-life", "tagLife"); bindVal("f-tag-adult", "tagAdult"); bindVal("f-tag-sort", "tagSort");
+    bindVal("f-hot-q", "hotQ", "input"); bindVal("f-hot-period", "hotPeriod"); bindVal("f-hot-vel", "hotVelMode"); bindVal("f-hot-tag", "hotTag"); bindVal("f-hot-media", "hotMedia"); bindVal("f-hot-factor", "hotFactor"); bindVal("f-hot-sort", "hotSort");
+    bindVal("f-acc-q", "accQ", "input"); bindVal("f-acc-status", "accStatus"); bindVal("f-acc-funnel", "accFunnel"); bindVal("f-acc-auto", "accAutoOnly"); bindVal("f-acc-sort", "accSort");
+    bindVal("f-pair-min", "pairMinScore", "change");
+    bindVal("f-cand-st", "candFilter");
+
+    const hm = document.getElementById("hot-more");
+    if (hm) hm.addEventListener("click", () => { STATE.hotLimit += 60; render(); });
+    const am = document.getElementById("acc-more");
+    if (am) am.addEventListener("click", () => { STATE.accLimit += 80; render(); });
+
+    root.querySelectorAll("[data-acc-sub]").forEach(b => b.addEventListener("click", () => { STATE.accSub = b.dataset.accSub; render(); }));
+    root.querySelectorAll("[data-reg]").forEach(b => b.addEventListener("click", () => { STATE.selectedRegion = b.dataset.reg; render(); }));
+    root.querySelectorAll("[data-cand-act]").forEach(b => b.addEventListener("click", () => {
+      const u = b.dataset.u, act = b.dataset.candAct;
+      candDecisions[u] = candDecisions[u] === act ? "pending" : act;
+      saveDecisions(); render();
+    }));
+    const expBtn = document.getElementById("export-cands");
+    if (expBtn) expBtn.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), decisions: candDecisions }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "xgr-candidate-decisions.json"; a.click();
+      toast("候補判断JSONを書き出しました");
+    });
+  }
+
+  // Lock button
+  document.getElementById("lock-btn").addEventListener("click", () => {
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("xgr_k_")) localStorage.removeItem(k);
+      }
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith("xgr_s_")) sessionStorage.removeItem(k);
+      }
+    } catch {}
+    location.reload();
+  });
+
+  // Client-side JSON import
+  document.getElementById("json-in").addEventListener("change", async ev => {
+    const f = ev.target.files?.[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (!Array.isArray(parsed.tags) || !Array.isArray(parsed.posts)) throw new Error("形式不正");
+      DATA = parsed;
+      toast("JSONを読み込みました (" + parsed.posts.length + "投稿)");
+      render();
+    } catch (e) { toast("読み込みエラー: " + e.message); }
+    ev.target.value = "";
+  });
+
+  window.addEventListener("hashchange", () => {
+    STATE.tab = getTabFromHash();
+    render();
+  });
+
+  // Boot with preserved hash
+  STATE.tab = getTabFromHash();
+  if (!location.hash && window.__XGR_INIT_HASH) {
+    try { history.replaceState(null, "", window.__XGR_INIT_HASH); } catch {}
+  }
+  render();
 })();
 </script>
-</body></html>
+</body>
+</html>

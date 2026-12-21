@@ -41,7 +41,7 @@ async function gunzip(buf){if(typeof DecompressionStream!=='function')throw new 
  return await new Response(ds.readable).arrayBuffer()}
 async function dec(key){var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64(P.i)},key,b64(P.c));
  var raw=P.z?await gunzip(pt):pt;return new TextDecoder().decode(raw)}
-function show(html){var doc=new DOMParser().parseFromString(html,'text/html');
+function show(html){var __h=location.hash;window.__XGR_INIT_HASH=__h;var doc=new DOMParser().parseFromString(html,'text/html');
  var root=document.importNode(doc.documentElement,true);document.replaceChild(root,document.documentElement);
  var ss=root.querySelectorAll('script');for(var i=0;i<ss.length;i++){var o=ss[i],n=document.createElement('script');
   for(var j=0;j<o.attributes.length;j++)n.setAttribute(o.attributes[j].name,o.attributes[j].value);n.textContent=o.textContent;o.parentNode.replaceChild(n,o)}}
