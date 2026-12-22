@@ -202,6 +202,7 @@ function detectRegionForText(text) {
 
 
 export const TACTIC_DEFINITIONS = [
+  { key: "myfans誘導", short: "myfans", color: "#f43f5e", desc: "myfans（マイファンズ）への誘導：リンク実遷移先・転送リンクが myfans.jp / mfco.link に到達、またはプロフ・投稿文・リンク先タイトルで myfans / マイファンズ に言及" },
   { key: "TikTok Lite誘導", short: "TikTok Lite", color: "#00f2ea", desc: "リンク実遷移先がTikTok Lite招待/キャンペーンへ到達する投稿・垢（直リンク・リダイレクト・LP経由を検証済）" },
   { key: "ランダムチャット誘導", short: "ランチャ誘導", color: "#f59e0b", desc: "ランダムチャット・斎藤さん・オルカ・ひまチャット等の通話/見せ合い誘導" },
   { key: "ネカマ・裏垢導線", short: "ネカマ・裏垢", color: "#ec4899", desc: "裏垢女子・おな電・ちん凸・鍵垢誘導・ネカマ型テンプレ運用" },
@@ -610,6 +611,32 @@ function resolveUrlsWithCache(rawUrls, linkCache) {
     tiktokLiteUrl,
     tiktokLiteVia,
   };
+}
+
+// myfans誘導 — リンク実遷移先/転送リンク (myfans.jp, mfco.link) または プロフ・投稿文・リンク先の myfans / マイファンズ 言及
+const MYFANS_DOMAIN_RE = /(?:myfans\.jp|mfco\.link)/i;
+const MYFANS_TEXT_RE = /(?:my\s?fans|マイファン)/i;
+function myfansLinkBlob(res) {
+  if (!res) return "";
+  const parts = [...(res.expandedUrlStrings || []), ...(res.realDomains || [])];
+  for (const l of res.resolvedLinks || []) {
+    parts.push(l.sourceUrl, l.finalUrl, l.sourceDomain, l.finalDomain, l.title, ...(l.chainDomains || []), ...(l.outboundDomains || []));
+  }
+  return parts.filter(Boolean).join(" ");
+}
+export function isMyfansRelated({ texts = [], urls = [], res = null, sourceTags = [] } = {}) {
+  const urlBlob = [...(urls || []).filter(Boolean), myfansLinkBlob(res)].join(" ");
+  if (MYFANS_DOMAIN_RE.test(urlBlob)) return true;
+  if (MYFANS_TEXT_RE.test(urlBlob)) return true;
+  if ((texts || []).some(t => t && MYFANS_TEXT_RE.test(String(t)))) return true;
+  if ((sourceTags || []).some(t => /^tactic:(?:myfans_|adaafi_myfans)/.test(String(t || "")))) return true;
+  return false;
+}
+function addMyfansTactic(tactics, hit) {
+  if (!hit) return tactics;
+  const set = new Set((tactics || []).filter(t => t !== "通常・タグ運用"));
+  set.add("myfans誘導");
+  return TACTIC_DEFINITIONS.map(d => d.key).filter(k => set.has(k));
 }
 
 function applyResolvedDestToTactics(tactics, realDestinations, isTikTokLite) {
@@ -1069,7 +1096,13 @@ export function computeAnalytics(rawData) {
       inRing: ringPostIds.has(p.xPostId) || ringAccountKeys.has((p.authorUsername || "").toLowerCase()),
       sourceTag: p.sourceTag || "",
     });
-    const pTactics = applyResolvedDestToTactics(pTacticsWithUrls, postRes.realDestinations, postRes.isTikTokLite);
+    let pTactics = applyResolvedDestToTactics(pTacticsWithUrls, postRes.realDestinations, postRes.isTikTokLite);
+    pTactics = addMyfansTactic(pTactics, isMyfansRelated({
+      texts: [p.text || "", acc?.description || "", acc?.name || ""],
+      urls: [...(p.expandedUrls || []), ...(acc?.bioUrls || []), acc?.url || ""],
+      res: postRes,
+      sourceTags: [p.sourceTag || ""],
+    }));
 
     return {
       ...p,
@@ -1194,7 +1227,13 @@ export function computeAnalytics(rawData) {
       inRing: ringAccountKeys.has(k),
     });
     for (const t of directAccTactics) if (t !== "通常・タグ運用") accTacticSet.add(t);
-    const accTactics = applyResolvedDestToTactics([...accTacticSet], accRes.realDestinations, accRes.isTikTokLite);
+    let accTactics = applyResolvedDestToTactics([...accTacticSet], accRes.realDestinations, accRes.isTikTokLite);
+    accTactics = addMyfansTactic(accTactics, ap.some(p => (p.tactics || []).includes("myfans誘導")) || isMyfansRelated({
+      texts: [acc.description || "", acc.name || "", ...ap.map(p => p.text || "")],
+      urls: [...(acc.bioUrls || []), acc.url || "", ...ap.flatMap(p => p.expandedUrls || [])],
+      res: accRes,
+      sourceTags: ap.map(p => p.sourceTag || ""),
+    }));
 
     // Automation suspicion (0-100 across 7 patterns) with detailed breakdown
     const autoBreakdown = [];
