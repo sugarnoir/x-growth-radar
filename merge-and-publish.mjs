@@ -161,7 +161,24 @@ function enforcePermanentFilters(hist) {
   const rawAccMap = new Map((hist.accounts || []).map(a => [a.username.toLowerCase(), a]));
   const maleAccSet = new Set();
   const offTopicAccSet = new Set();
+  const minorAccSet = new Set();
+  if (!hist.exclusions || typeof hist.exclusions !== "object") hist.exclusions = { under21: [] };
+  if (!Array.isArray(hist.exclusions.under21)) hist.exclusions.under21 = [];
+  const exMap = new Map(hist.exclusions.under21.map(e => [String(e.username || "").toLowerCase(), e]));
+  const markMinor = (username, tag) => {
+    if (!username) return;
+    const key = username.toLowerCase();
+    minorAccSet.add(key);
+    if (!exMap.has(key)) {
+      exMap.set(key, { username, reason: "21歳未満/未成年疑い", tag: tag || "", detectedAt: new Date().toISOString() });
+    }
+  };
   for (const [k, a] of rawAccMap.entries()) {
+    if (exMap.has(k) || isMinor(a.description) || isMinor(a.name)) {
+      markMinor(a.username, "");
+      rawAccMap.delete(k);
+      continue;
+    }
     if (isMaleSideAccount(a)) {
       maleAccSet.add(k);
       rawAccMap.delete(k);
@@ -178,6 +195,10 @@ function enforcePermanentFilters(hist) {
   for (const p of hist.posts || []) {
     const uKey = (p.authorUsername || "").toLowerCase();
     const acc = rawAccMap.get(uKey);
+    if (minorAccSet.has(uKey) || exMap.has(uKey) || isMinor(p.text)) {
+      markMinor(p.authorUsername, p.sourceTag || "");
+      continue;
+    }
     if (maleAccSet.has(uKey) || isMaleSidePost(p, acc)) {
       stats.removedMalePosts++;
       continue;
@@ -216,7 +237,9 @@ function enforcePermanentFilters(hist) {
       stats.prunedZeroPostAccounts++;
     }
   }
-  hist.accounts = finalAccounts;
+  hist.accounts = finalAccounts.filter(a => !minorAccSet.has((a.username || "").toLowerCase()) && !exMap.has((a.username || "").toLowerCase()));
+  hist.exclusions.under21 = [...exMap.values()];
+  stats.removedMinorAccounts = minorAccSet.size;
   return stats;
 }
 
