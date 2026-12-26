@@ -223,7 +223,7 @@ function enforcePermanentFilters(hist) {
   const keptPostIds = new Set(hist.posts.map(p => p.xPostId));
   hist.reposts = (hist.reposts || []).filter(r => {
     const rk = (r.reposterUsername || "").toLowerCase();
-    return keptPostIds.has(r.xPostId) && !maleAccSet.has(rk);
+    return keptPostIds.has(r.xPostId) && !maleAccSet.has(rk) && !minorAccSet.has(rk) && !exMap.has(rk);
   });
 
   // 5. Drop accounts with 0 qualifying posts (unless active RT-ring member for a qualifying post)
