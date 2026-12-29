@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 import { computeAnalytics, MINOR_RE } from "./analytics.mjs";
 import { runResolveLinks } from "./resolve-links.mjs";
 import { enforceMonetizingOnly } from "./monetize-filter.mjs";
+import { applyPersistentExclusions } from "./persistent-exclusions.mjs";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = "/workspace/x-growth-radar-data";
@@ -415,7 +416,7 @@ function mergeIntoHistory(hist, delta, runKind = "sync") {
   }
   hist.reposts = [...rpMap.values()];
 
-  hist.exclusions = { under21: [...exMap.values()] };
+  hist.exclusions = { ...hist.exclusions, under21: [...exMap.values()] };
   hist.syncedAt = ts;
   hist.runs = [...(hist.runs || []), { ts, kind: runKind, posts: hist.posts.length, accounts: hist.accounts.length, tags: hist.tags.length }].slice(-60);
   return hist;
@@ -450,8 +451,31 @@ if (isMain) {
     process.exit(1);
   }
 
+  // Apply persistent exclusions before other filters so removed content is recorded.
+  let initialCache = {};
+  try {
+    const cachePath = path.join(DATA_DIR, "link-cache.json");
+    if (fs.existsSync(cachePath)) initialCache = JSON.parse(fs.readFileSync(cachePath, "utf8"));
+  } catch (err) {
+    console.warn("[merge-and-publish] link-cache read warning:", err?.message || err);
+  }
+  const initialPersistentStats = applyPersistentExclusions(hist, initialCache, { persist: true });
+
+  // Remember accounts removed by the existing safety filters before they are discarded.
+  const previouslyStored = hist.persistentExclusions;
+  for (const a of hist.accounts || []) {
+    const reason = isMaleSideAccount(a) ? "male" : (isMinor(a.description) || isMinor(a.name)) ? "under21" : null;
+    if (!reason) continue;
+    if (!previouslyStored.accounts.some(e => String(e.username).toLowerCase() === a.username.toLowerCase())) {
+      previouslyStored.accounts.push({ username:a.username, ...(a.xUserId ? {xUserId:String(a.xUserId)} : {}), reason });
+    }
+  }
+  const existingFilterPersistentStats = applyPersistentExclusions(hist, initialCache, { persist:true });
+  for (const k of Object.keys(initialPersistentStats)) initialPersistentStats[k] += existingFilterPersistentStats[k];
+
   // Always enforce permanent quality filters on the full history
   const filterStats = enforcePermanentFilters(hist);
+  applyPersistentExclusions(hist, initialCache, { persist:true });
 
   // Resolve any newly collected external URLs (skips URLs cached within 7 days)
   fs.writeFileSync(HISTORY_PATH, JSON.stringify(hist, null, 2));
@@ -472,8 +496,13 @@ if (isMain) {
   } catch (err) {
     console.warn("[merge-and-publish] link-cache read warning:", err?.message || err);
   }
+  const linkedPersistentStats = applyPersistentExclusions(hist, linkCache, { persist:true });
   const monetStats = enforceMonetizingOnly(hist, linkCache);
+  const finalPersistentStats = applyPersistentExclusions(hist, linkCache, { persist:true });
   Object.assign(filterStats, monetStats);
+  for (const k of Object.keys(initialPersistentStats)) {
+    filterStats[k] = initialPersistentStats[k] + linkedPersistentStats[k] + finalPersistentStats[k];
+  }
   fs.writeFileSync(HISTORY_PATH, JSON.stringify(hist, null, 2));
 
   // Compute full analytics & append latest tag score snapshot

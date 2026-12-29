@@ -1,0 +1,608 @@
+{
+  "version": 1,
+  "description": "Persistent safety exclusions. Identifiers and generic reasons only.",
+  "accounts": [
+    {
+      "username": "renancassin1",
+      "xUserId": "2911916307",
+      "reason": "under21-content",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "DilbendRenas",
+      "xUserId": "3795403403",
+      "reason": "under21-content",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "uf3lw",
+      "xUserId": "1542865030705983488",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "cafemokacoffee3",
+      "xUserId": "2120834453434224641",
+      "reason": "under21",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "px_q_",
+      "xUserId": "1846623225121243136",
+      "reason": "under21",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "mona__xx078",
+      "xUserId": "2128066888840392704",
+      "reason": "under21",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "527Mirai",
+      "xUserId": "2543140530",
+      "reason": "under21",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "eR7o5fYh0TlWWCp",
+      "xUserId": "1521057947534512128",
+      "reason": "under21",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "yuchi_dede",
+      "xUserId": "1879569678185738241",
+      "reason": "under21",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "counterattac19",
+      "xUserId": "1459764232145498114",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "jgc2022",
+      "xUserId": "1407465037921280006",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "tinpojunky",
+      "xUserId": "1846196007765467136",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "flirtstephx",
+      "xUserId": "468007664",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "GRAN_TOKIWA",
+      "xUserId": "1340681315859853314",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "natsuki_696",
+      "xUserId": "1783736229315436546",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "rljipc8zqxc",
+      "xUserId": "547784121",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "ganzkhotnamhee",
+      "xUserId": "1475719296609181703",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "bob290941050125",
+      "xUserId": "1750592454615560192",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "nonkedandy",
+      "xUserId": "2134929034790461440",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "Satorucchi0307",
+      "xUserId": "1694361217870237696",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "toyboys1919",
+      "xUserId": "1067611355484585984",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "mkuktjh",
+      "xUserId": "1649385901502652418",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "icepalette_haru",
+      "xUserId": "983920896992686082",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "Zeus_dominate",
+      "xUserId": "2127648563845111808",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "coalman00uf",
+      "xUserId": "1601307173723709440",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    },
+    {
+      "username": "u7_arw",
+      "xUserId": "2027804810775564292",
+      "reason": "male",
+      "addedAt": "2026-12-29"
+    }
+  ],
+  "posts": [
+    {
+      "id": "2133453191866196229",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2133405934433223018",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2133450888475980287",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2137168516868399563",
+      "reason": "under21"
+    },
+    {
+      "id": "2137004433150181681",
+      "reason": "under21"
+    },
+    {
+      "id": "2136937355466653858",
+      "reason": "male"
+    },
+    {
+      "id": "2136597867326513517",
+      "reason": "male"
+    },
+    {
+      "id": "2136573552912740416",
+      "reason": "male"
+    },
+    {
+      "id": "2136089005946974546",
+      "reason": "male"
+    },
+    {
+      "id": "2135887099845075125",
+      "reason": "male"
+    },
+    {
+      "id": "2135757840669356331",
+      "reason": "male"
+    },
+    {
+      "id": "2135565426772037777",
+      "reason": "male"
+    },
+    {
+      "id": "2135390801400406454",
+      "reason": "male"
+    },
+    {
+      "id": "2135188785721917860",
+      "reason": "male"
+    },
+    {
+      "id": "2135159463405592617",
+      "reason": "male"
+    },
+    {
+      "id": "2135134484517523837",
+      "reason": "male"
+    },
+    {
+      "id": "2134800396753457190",
+      "reason": "male"
+    },
+    {
+      "id": "2134800297004609922",
+      "reason": "male"
+    },
+    {
+      "id": "2134800211562426808",
+      "reason": "male"
+    },
+    {
+      "id": "2134764163188879560",
+      "reason": "male"
+    },
+    {
+      "id": "2134536282600784023",
+      "reason": "male"
+    },
+    {
+      "id": "2134487725625561347",
+      "reason": "male"
+    },
+    {
+      "id": "2134447852558671906",
+      "reason": "male"
+    },
+    {
+      "id": "2134121404438347935",
+      "reason": "male"
+    },
+    {
+      "id": "2132126612246397410",
+      "reason": "male"
+    },
+    {
+      "id": "2131765580294459518",
+      "reason": "male"
+    },
+    {
+      "id": "2128889257649754461",
+      "reason": "male"
+    },
+    {
+      "id": "2128126070532853766",
+      "reason": "male"
+    },
+    {
+      "id": "2127764882158465395",
+      "reason": "male"
+    },
+    {
+      "id": "2133318712866550152",
+      "reason": "under21"
+    },
+    {
+      "id": "2124667056440389912",
+      "reason": "male"
+    },
+    {
+      "id": "2135703933477961804",
+      "reason": "under21"
+    },
+    {
+      "id": "2135005349782647133",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2135163114102706259",
+      "reason": "male"
+    },
+    {
+      "id": "2135524672334925943",
+      "reason": "male"
+    },
+    {
+      "id": "2135398662394294480",
+      "reason": "male"
+    },
+    {
+      "id": "2135390670777127194",
+      "reason": "male"
+    },
+    {
+      "id": "2135389647639605516",
+      "reason": "male"
+    },
+    {
+      "id": "2135887420516430043",
+      "reason": "male"
+    },
+    {
+      "id": "2136250552879313205",
+      "reason": "male"
+    },
+    {
+      "id": "2136612226794684509",
+      "reason": "male"
+    },
+    {
+      "id": "2126708301467648237",
+      "reason": "male"
+    },
+    {
+      "id": "2130678846169203150",
+      "reason": "male"
+    },
+    {
+      "id": "2135280945951641918",
+      "reason": "male"
+    },
+    {
+      "id": "2137222920242094346",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2136968974126678279",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2136050551460933646",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2135795972534116859",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2135795799309295952",
+      "reason": "related-content"
+    },
+    {
+      "id": "2135635680034476359",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2135521611344449987",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2135391729486590018",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2135161056486170823",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2135161013968531550",
+      "reason": "related-content"
+    },
+    {
+      "id": "2135160972264559076",
+      "reason": "related-content"
+    },
+    {
+      "id": "2134800870575599907",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2134767471181930771",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2134621377164689824",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2134436643713270159",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2134334532631629877",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2133577368069619776",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2133446463577571387",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2133418908573188501",
+      "reason": "under21"
+    },
+    {
+      "id": "2132622317440418058",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2132290480931266959",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2131765920368640226",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2131765814554738745",
+      "reason": "related-content"
+    },
+    {
+      "id": "2131402306004640245",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2131039764048642208",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2130084597711126681",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2128501560586146161",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2127380264640975102",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2127054035014557813",
+      "reason": "under21-content"
+    },
+    {
+      "id": "2136477736915148961",
+      "reason": "related-content"
+    },
+    {
+      "id": "2133324416427892908",
+      "reason": "under21"
+    },
+    {
+      "id": "2133319457204560280",
+      "reason": "under21"
+    },
+    {
+      "id": "2133318850901164371",
+      "reason": "under21"
+    },
+    {
+      "id": "2133318954387210620",
+      "reason": "under21"
+    },
+    {
+      "id": "2135323072169496895",
+      "reason": "under21"
+    }
+  ],
+  "urls": [
+    "https://book.dmm.co.jp/product/4172201/b104atint01318",
+    "https://book.dmm.co.jp/product/4528806/b425aakkg00593",
+    "https://book.dmm.co.jp/product/6251697/b104atint02513",
+    "https://book.dmm.co.jp/product/6313479/s886atrlw04901",
+    "https://book.dmm.co.jp/product/758523/b425aakkg00140",
+    "https://candfans.jp/posts/comment/show/1350006/sample",
+    "https://mfco.link/r/1mM3LwZPNShAi6CRk1C977AQ",
+    "https://mfco.link/r/8PVidzWhuZWJUA9ZXRCaRvN4",
+    "https://mfco.link/r/EFMnFwUkTfYNqd4MSzcP6gWH",
+    "https://mfco.link/r/HayUmPn9djWWLb8Rg3HeUAjF",
+    "https://mfco.link/r/RmTceGWQCuJrsqkcitmMB3me",
+    "https://mfco.link/r/TchvMXUVc8dcBGEqhSzvzvHZ",
+    "https://mfco.link/r/gTzEgkrGBZTavE2rsYmtJavn",
+    "https://mfco.link/xZcP7wAw",
+    "https://myfans.jp/posts/056721ee-9501-4cd6-b5d1-d60937f77c90",
+    "https://myfans.jp/posts/1a161ae4-3fbc-4372-a61a-44633616b912",
+    "https://myfans.jp/posts/34c2c90e-854b-46cb-86fe-cc1877c7d9a4",
+    "https://myfans.jp/posts/62a17496-40d2-496c-8b30-68fb3d7e2229",
+    "https://myfans.jp/posts/64dd1ac0-dfb0-4760-a1e7-67880338f2c4",
+    "https://myfans.jp/posts/78dd3fbf-62d8-4743-8347-5722e7301401",
+    "https://myfans.jp/posts/8124cce0-2d99-4e9a-be24-655f480f7cd6",
+    "https://myfans.jp/posts/881ca200-a4a7-4adb-a62d-ecf428e6fd70",
+    "https://myfans.jp/posts/88fdd9a9-c1f4-48ef-8af9-a4417af2d090",
+    "https://myfans.jp/posts/9b65d8e1-6a64-4242-ac3a-4317dfb19cf9",
+    "https://myfans.jp/posts/a5b73634-eba2-4518-9679-ec36364137f7",
+    "https://myfans.jp/posts/c1cd58a4-af10-4a68-a09f-31d3d4b9d9c4",
+    "https://myfans.jp/posts/c6600fb8-e581-4894-bdd3-596575d8f1cc",
+    "https://myfans.jp/posts/c6aebcf6-700c-4693-a80f-589ed481d9a0",
+    "https://myfans.jp/posts/e9d2f1d7-2251-41fe-9f56-2e22dd0e3ea9",
+    "https://myfans.jp/posts/ed7ec807-5b6b-4b8f-a27e-311c992c4fb6",
+    "https://myfans.jp/posts/f887abaf-7867-4905-afd4-1e73bff52c2f",
+    "https://myfans.jp/posts/f9dd9073-37df-4fc3-9402-9ef148713892",
+    "https://t.co/0KXHzw6Qqa",
+    "https://t.co/2kG7zAvP1T",
+    "https://t.co/46yilSJGAv",
+    "https://t.co/4VXcq7GmBd",
+    "https://t.co/5npHENCOz1",
+    "https://t.co/9Rb5gXkwff",
+    "https://t.co/A4BN1Z9aN7",
+    "https://t.co/B20TvtS2VF",
+    "https://t.co/C3DmpJgvSa",
+    "https://t.co/Cvj9lAUPsV",
+    "https://t.co/Iu7gNGxRNs",
+    "https://t.co/JTC0Xv1oTG",
+    "https://t.co/JY3xFYvBAn",
+    "https://t.co/L481RYTUIl",
+    "https://t.co/LG1uCgW8kk",
+    "https://t.co/LYfddzWkIk",
+    "https://t.co/MdFcWaKl13",
+    "https://t.co/NjduvGr4E3",
+    "https://t.co/OFwy11bgA2",
+    "https://t.co/OU3h8wNVLU",
+    "https://t.co/OaYkRNVTal",
+    "https://t.co/R2quGsee2M",
+    "https://t.co/Sadp7vjh3N",
+    "https://t.co/XmK7EdY1LY",
+    "https://t.co/YQo05nzcAA",
+    "https://t.co/cEaLkH8krI",
+    "https://t.co/dQigMrPWbF",
+    "https://t.co/eYau99JxUn",
+    "https://t.co/fY7jpcvU9U",
+    "https://t.co/gibeSKDMGF",
+    "https://t.co/i9193Gb1RD",
+    "https://t.co/kq4Da77jv7",
+    "https://t.co/l47kJYty2Q",
+    "https://t.co/lAmBiqKi8Q",
+    "https://t.co/lwXZLDgYZj",
+    "https://t.co/m3UGrZYICt",
+    "https://t.co/mosRmtwi1P",
+    "https://t.co/oUYoCjdQKr",
+    "https://t.co/tRxT1NJa3Z",
+    "https://t.co/tiaFNBHwSw",
+    "https://t.co/xgXLyopwTJ",
+    "https://t.co/yPzK7k13eY",
+    "https://t.co/yvVMoabO95",
+    "https://video-twimg.link/himitsucall",
+    "https://video-twimg.site/52a2f24a",
+    "https://video-twimg.site/52dfb42f",
+    "https://video-twimg.site/563319a7",
+    "https://video-twimg.site/8948cc1b",
+    "https://x.com/i/status/2131402306004640245",
+    "https://x.com/i/status/2132290480931266959",
+    "https://x.com/i/status/2133229315999555782",
+    "https://x.com/i/status/2133577368069619776",
+    "https://x.com/i/status/2134269634350334367",
+    "https://x.com/i/status/2134334532631629877",
+    "https://x.com/i/status/2135703933477961804",
+    "https://x.com/i/status/2137168516868399563",
+    "https://x.com/i/status/2137222920242094346"
+  ],
+  "media": [
+    "13_2131401812045598720",
+    "13_2133229293992054784",
+    "13_2133577263295946753",
+    "13_2134269567149244416",
+    "13_2134334485588291584",
+    "3_2132290474874679296",
+    "3_2135703925705801728",
+    "3_2135703925726838784",
+    "3_2137168508220039168",
+    "3_2137222866508845057"
+  ],
+  "contentHashes": [
+    "0c6b975413bfbef7c467023eacc4188bfb7ff9c11e9d753a8b2a53db64f39218",
+    "13e13fd09a929f300461aba71808cd585b6050615d92802813d6c181eb8b75a8",
+    "16e8155db841b5fc68d61c1ec42e5a2a1b2e13c4fc3e39a695352f9e85b0e20e",
+    "24850a0f9fb46a4d4d78c495952462aa93f2ea2ec3c48a93d5977444e0a65ac8",
+    "48a7f0037076ce1227d47c46e0ec75510bfc05d1f8a744233858684f35ce1e1b",
+    "49e7dff98bc09754c10ba06ca7261aec5478a1df7f3cdf11a38da2389f143c68",
+    "525caabf0484708f3b525eb1bcb0744105c2668e8d28ccf5e2e16503f6529527",
+    "59573cfc7063f2f01b867ce2d1ea0ec7a97a89ee03444185c281ee53d1ba5132",
+    "64e499174ebdbfedcdbdcc0d9d663b4bdd6bc25feb999078b15ad477064e2ff6",
+    "80e588974de9e172b5cfb9dfdd32202c31cc956471e206322537f60038abb762",
+    "8b88543d2f7389a3d5a5c012ba24d0dee3980d5240de4e55127ad6b9ce319492",
+    "903cdd93ad6acdd9e7fde5c821845e4e38bd0dc615cd518a607879f85255fe07",
+    "9722664dd03d66195617caa75d515bc0524f68692673ab58ce48d0ee97730323",
+    "a5b0974b5590b13f0c0a3614eff3cdb93577743905a95d516761afaffc711ed1",
+    "b1e9b8a5aec57459d217968608d0a867a64b281317f07f42830755ab99003413",
+    "b8eb5cc7d158379335d52e0b4c71f78ed71c9a14e9832a44d93f718b7cc27f0d",
+    "bcf686a87e11773dc5b80496eb27cc2ba1e3f5b4c402a2a612e34e80e3b37c23",
+    "c07beb6d3262df39a0e33eb600a26dedb11bb5de5d5728b2a1398908df0d6c52",
+    "cacbb0306054a7d4a7fcdc4092cdcb420eed291eb9d81368c9beba5294d6c4d7",
+    "e51b5955eadf38d8edc07e866d5d9196601219a48135334683ff42f4487c1065",
+    "efc7b9211f597e6fdd2292d9998c891f55245389165ae9ccee41cff9e0deb288",
+    "fc17af09aa6da7c460f989205c47e52afecbffcbc9c5d0407d3775bdb10498df",
+    "fda8fdc30f94091f0063eb6e4ff933efec8ecf13a16ee63c228c3016e88d3ca0"
+  ]
+}

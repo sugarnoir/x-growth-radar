@@ -1,3 +1,4 @@
+import { applyPersistentExclusions } from "./persistent-exclusions.mjs";
 // X Growth Radar — 「ちゃんとマネタイズしてるアカウントだけ」恒久フィルタ
 // 判定材料: link-cache.json に解決済みの実遷移先（プロフ bioUrls / account.url / 各投稿の expandedUrls・本文URL・resolvedLinks）
 //          ＋ リンク無しでも確認できるマネタイズ行動（PayPay乞食・有料垢/動画販売/下着販売 等）
@@ -129,6 +130,7 @@ export function isMonetizingAccount(acc, accPosts, linkCache) {
  * 拡散専用（投稿なしのリポスト役）は、マネタイズ確認済みアカウントの投稿を実際に RT している場合のみ残す。
  */
 export function enforceMonetizingOnly(hist, linkCache) {
+  applyPersistentExclusions(hist, linkCache || {}, { persist:true });
   const stats = {
     removedNonMonetizingAccounts: 0,
     removedNonMonetizingPosts: 0,
